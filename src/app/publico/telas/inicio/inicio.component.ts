@@ -56,8 +56,7 @@ export class InicioComponent implements OnInit {
   erroMesa = false;
   erroAceite = false;
 
-  // TODO: colocar o link da Política de Privacidade quando existir
-  politicaPrivacidadeUrl = '';
+  politicaPrivacidadeUrl = '/privacidade';
 
   ngOnInit() {
     this.route.queryParamMap.subscribe(params => {

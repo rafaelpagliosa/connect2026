@@ -50,7 +50,13 @@
       </ng-template>
     </div>
 
-    <footer class="rodape">© {{ ano }} CONNECT</footer>
+    <footer class="rodape">
+      <a routerLink="/termos">Termos de uso</a>
+      <span class="ponto">·</span>
+      <a routerLink="/privacidade">Privacidade</a>
+      <span class="ponto">·</span>
+      <span>© {{ ano }} CONNECT</span>
+    </footer>
   </main>
 
   <!-- popup "Conhecer o CONNECT": destaques no topo, conteúdo embaixo -->

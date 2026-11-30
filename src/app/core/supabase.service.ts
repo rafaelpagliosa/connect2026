@@ -76,6 +76,53 @@ export class SupabaseService {
     this.definir(data.user);
   }
 
+  // ------------------------------------------------------ esqueci a senha
+  /** Veio pelo link "redefinir senha" do e-mail (a sessão já é da conta). */
+  recuperandoSenha = false;
+  /** O link do e-mail veio vencido/inválido (mensagem pra tela). */
+  erroLinkSenha = '';
+
+  /** Manda o e-mail com o link pra criar uma senha nova. */
+  async enviarRecuperacao(email: string): Promise<void> {
+    const { error } = await this.cliente.auth.resetPasswordForEmail(email.trim().toLowerCase(), {
+      redirectTo: location.origin + '/conta/nova-senha',
+    });
+    if (error) throw new Error(traduzirErro(error.message));
+  }
+
+  /** Grava a senha nova da conta logada (depois de abrir o link do e-mail). */
+  async trocarSenha(senha: string): Promise<void> {
+    const { error } = await this.cliente.auth.updateUser({ password: senha });
+    if (error) throw new Error(traduzirErro(error.message));
+    this.recuperandoSenha = false;
+  }
+
+  /**
+   * O link do e-mail volta pro app com os tokens depois do "#":
+   *   /conta/nova-senha#access_token=…&refresh_token=…&type=recovery
+   * (ou #error=…&error_code=otp_expired se venceu). Lê, entra e limpa o endereço.
+   */
+  private async lerLinkDoEmail(): Promise<void> {
+    const hash = location.hash.startsWith('#') ? location.hash.slice(1) : '';
+    if (!hash || !/access_token=|error=/.test(hash)) return;
+    const p = new URLSearchParams(hash);
+    history.replaceState(history.state, '', location.pathname + location.search); // tira os tokens da barra
+    if (p.get('error')) {
+      this.erroLinkSenha = p.get('error_code') === 'otp_expired'
+        ? 'Esse link venceu ou já foi usado. Peça um novo.'
+        : 'Não deu pra abrir esse link. Peça um novo.';
+      return;
+    }
+    const access_token = p.get('access_token'), refresh_token = p.get('refresh_token');
+    if (!access_token || !refresh_token) return;
+    const { error } = await this.cliente.auth.setSession({ access_token, refresh_token });
+    if (error) {
+      this.erroLinkSenha = 'Esse link venceu ou já foi usado. Peça um novo.';
+      return;
+    }
+    if (p.get('type') === 'recovery') this.recuperandoSenha = true;
+  }
+
   /** Sai da conta e volta a ser "público" (anônimo). */
   async sairConta(): Promise<void> {
     await this.cliente.auth.signOut();
@@ -114,6 +161,7 @@ export class SupabaseService {
    */
   async iniciar(limiteMs = 6000, criarAnonimo = true): Promise<void> {
     const tentar = async () => {
+      await this.lerLinkDoEmail();
       const { data } = await this.cliente.auth.getSession();
       let usuario = data.session?.user ?? null;
       if (!usuario && criarAnonimo) {
@@ -146,7 +194,10 @@ function traduzirErro(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes('invalid login credentials')) return 'E-mail ou senha não conferem.';
   if (m.includes('already registered') || m.includes('already been registered')) return 'Esse e-mail já tem conta. Entra com ele!';
-  if (m.includes('password should be at least')) return 'A senha precisa de pelo menos 6 caracteres.';
+  if (m.includes('password should be at least')) return 'A senha precisa de pelo menos 8 caracteres.';
+  if (m.includes('should be different from the old')) return 'A senha nova precisa ser diferente da antiga.';
+  if (m.includes('weak') || m.includes('pwned') || m.includes('leaked')) return 'Essa senha é muito fácil ou já vazou na internet. Escolha outra.';
+  if (m.includes('session') && m.includes('missing')) return 'O link venceu. Peça um novo e-mail de recuperação.';
   if (m.includes('email not confirmed')) return 'Confirme seu e-mail pelo link que enviamos antes de entrar.';
   if (m.includes('unable to validate email') || m.includes('invalid format')) return 'Esse e-mail não parece válido.';
   if (m.includes('rate limit') || m.includes('too many')) return 'Muitas tentativas seguidas. Espera um pouquinho e tenta de novo.';

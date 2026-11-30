@@ -4,15 +4,17 @@
   <main class="cf-wrap">
     <section class="topo">
       <span class="selo"><ion-icon name="sparkles-outline"></ion-icon> Para artistas, palestrantes, comediantes e parceiros</span>
-      <h1 class="titulo">{{ modo === 'entrar' ? 'Bem-vindo de volta' : 'Crie sua conta' }}</h1>
+      <h1 class="titulo">{{ modo === 'entrar' ? 'Bem-vindo de volta' : modo === 'cadastro' ? 'Crie sua conta' : 'Esqueceu a senha?' }}</h1>
       <p class="sub">
         {{ modo === 'entrar'
           ? 'Entre para gerenciar seus eventos e acompanhar a plateia ao vivo.'
-          : 'Em menos de um minuto você cria seu perfil e o primeiro evento.' }}
+          : modo === 'cadastro'
+            ? 'Em menos de um minuto você cria seu perfil e o primeiro evento.'
+            : 'Sem problema. Digite o e-mail da sua conta e enviamos um link para você criar uma senha nova.' }}
       </p>
     </section>
 
-    <div class="alternar" role="tablist" aria-label="Entrar ou criar conta">
+    <div *ngIf="modo !== 'esqueci'" class="alternar" role="tablist" aria-label="Entrar ou criar conta">
       <button type="button" role="tab" [class.on]="modo === 'entrar'" [attr.aria-selected]="modo === 'entrar'" (click)="trocarModo('entrar')">Entrar</button>
       <button type="button" role="tab" [class.on]="modo === 'cadastro'" [attr.aria-selected]="modo === 'cadastro'" (click)="trocarModo('cadastro')">Criar conta</button>
     </div>
@@ -40,6 +42,7 @@
           </button>
         </div>
         <small *ngIf="erros.senha" class="msg-erro">{{ erros.senha }}</small>
+        <button type="button" class="link esqueci" (click)="trocarModo('esqueci')">Esqueci minha senha</button>
       </div>
 
       <p *ngIf="erro" class="alerta" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> {{ erro }}</p>
@@ -50,6 +53,36 @@
 
       <p class="rodape-form">Ainda não tem conta? <button type="button" class="link" (click)="trocarModo('cadastro')">Criar conta grátis</button></p>
     </form>
+
+    <!-- ============================================ ESQUECI A SENHA -->
+    <form *ngIf="modo === 'esqueci' && !enviado" class="cartao" (ngSubmit)="enviarRecuperacao()" autocomplete="on" novalidate>
+      <div class="campo" [class.com-erro]="erros.email">
+        <label for="r-email">E-mail da conta</label>
+        <div class="entrada">
+          <ion-icon name="mail-outline"></ion-icon>
+          <input id="r-email" name="email" type="email" [(ngModel)]="email" (ngModelChange)="erros.email = ''"
+            autocomplete="email" inputmode="email" placeholder="voce&#64;email.com">
+        </div>
+        <small *ngIf="erros.email" class="msg-erro">{{ erros.email }}</small>
+      </div>
+
+      <p *ngIf="erro" class="alerta" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> {{ erro }}</p>
+
+      <button type="submit" class="cf-btn cf-btn--block" [disabled]="carregando">
+        {{ carregando ? 'Enviando…' : 'Enviar link' }} <ion-icon *ngIf="!carregando" name="send-outline"></ion-icon>
+      </button>
+
+      <p class="rodape-form">Lembrou? <button type="button" class="link" (click)="trocarModo('entrar')">Voltar para entrar</button></p>
+    </form>
+
+    <div *ngIf="modo === 'esqueci' && enviado" class="cartao enviado" role="status">
+      <span class="enviado-icone"><ion-icon name="mail-open-outline"></ion-icon></span>
+      <h2>Confira seu e-mail</h2>
+      <p>Se existir uma conta com <b>{{ email.trim().toLowerCase() }}</b>, você vai receber um link para criar uma senha nova.
+        Olhe também a caixa de spam.</p>
+      <button type="button" class="cf-btn cf-btn--block" (click)="trocarModo('entrar')">Voltar para entrar</button>
+      <p class="rodape-form">Não chegou? <button type="button" class="link" (click)="enviado = false">Enviar de novo</button></p>
+    </div>
 
     <!-- ==================================================== CADASTRO -->
     <form *ngIf="modo === 'cadastro'" class="cartao" (ngSubmit)="cadastrar()" autocomplete="off" novalidate>
@@ -99,7 +132,7 @@
         <div class="entrada">
           <ion-icon name="lock-closed-outline"></ion-icon>
           <input id="c-senha" name="senha" [type]="verSenha ? 'text' : 'password'" [(ngModel)]="senha"
-            (ngModelChange)="erros.senha = ''" autocomplete="new-password" placeholder="Mínimo de 6 caracteres">
+            (ngModelChange)="erros.senha = ''" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
           <button type="button" class="olho" (click)="verSenha = !verSenha" [attr.aria-label]="verSenha ? 'Ocultar senha' : 'Mostrar senha'">
             <ion-icon [name]="verSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
           </button>
@@ -114,7 +147,8 @@
       <label class="aceite" [class.com-erro]="erros.aceite">
         <input type="checkbox" name="aceite" [(ngModel)]="aceite" (ngModelChange)="erros.aceite = ''">
         <span class="aceite-box"><ion-icon name="checkmark"></ion-icon></span>
-        <span>Li e aceito os <b>Termos de uso</b> e a <b>Política de privacidade</b> do CONNECT.</span>
+        <span>Li e aceito os <a routerLink="/termos" target="_blank" (click)="$event.stopPropagation()">Termos de uso</a> e a
+          <a routerLink="/privacidade" target="_blank" (click)="$event.stopPropagation()">Política de privacidade</a> do CONNECT.</span>
       </label>
       <small *ngIf="erros.aceite" class="msg-erro">{{ erros.aceite }}</small>
 

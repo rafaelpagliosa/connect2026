@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <rect width="512" height="512" rx="112" fill="#000"/><g transform="translate(256 256) scale(1.25)">
+  <defs>
+    <linearGradient id="se-g" x1="-20" y1="90" x2="150" y2="-90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#00C6FF"/><stop offset="1" stop-color="#7CFF5B"/>
+    </linearGradient>
+    <linearGradient id="se-m" x1="-150" y1="90" x2="20" y2="-90" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#FFFFFF"/><stop offset="1" stop-color="#C7CDD8"/>
+    </linearGradient>
+    <clipPath id="se-cima"><circle cx="24.4" cy="-31.5" r="34.5"/></clipPath>
+    <clipPath id="se-baixo"><circle cx="-24.4" cy="31.5" r="34.5"/></clipPath>
+    <!-- o colorido some onde o claro passa por cima (metade de cima) -->
+    <mask id="se-mB" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800">
+      <rect x="-400" y="-400" width="800" height="800" fill="#fff"/>
+      <g clip-path="url(#se-cima)" fill="none" stroke="#000" stroke-width="48"><rect x="-156" y="-46" width="196" height="92" rx="46" transform="rotate(-45 -58 0)"/></g>
+    </mask>
+    <!-- o claro some onde o colorido passa por cima (metade de baixo) -->
+    <mask id="se-mA" maskUnits="userSpaceOnUse" x="-400" y="-400" width="800" height="800">
+      <rect x="-400" y="-400" width="800" height="800" fill="#fff"/>
+      <g clip-path="url(#se-baixo)" fill="none" stroke="#000" stroke-width="48"><rect x="-40" y="-46" width="196" height="92" rx="46" transform="rotate(-45 58 0)"/></g>
+    </mask>
+  </defs>
+  <g fill="none" stroke-width="30">
+    <g mask="url(#se-mA)" stroke="url(#se-m)"><rect x="-156" y="-46" width="196" height="92" rx="46" transform="rotate(-45 -58 0)"/></g>
+    <g mask="url(#se-mB)" stroke="url(#se-g)"><rect x="-40" y="-46" width="196" height="92" rx="46" transform="rotate(-45 58 0)"/></g>
+  </g></g>
+</svg>

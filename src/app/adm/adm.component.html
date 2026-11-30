@@ -1,0 +1,415 @@
+<div class="cf-page adm">
+  <!-- ============================================================ topo -->
+  <header class="adm-topo">
+    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="marca">
+      <app-logo></app-logo>
+      <span class="marca-adm">admin</span>
+    </div>
+    <div class="topo-dir">
+      <span *ngIf="estado === 'painel' && adm.conta" class="quem so-pc">{{ adm.conta.email }}</span>
+      <button *ngIf="adm.conta" type="button" class="topo-btn" (click)="sair()" aria-label="Sair" title="Sair"><ion-icon name="log-out-outline"></ion-icon></button>
+    </div>
+  </header>
+
+  <main class="adm-corpo">
+
+    <!-- ======================================================= carregando -->
+    <div *ngIf="estado === 'carregando'" class="acesso">
+      <app-skeleton tipo="lista" [itens]="4"></app-skeleton>
+    </div>
+
+    <!-- ========================================================= entrar -->
+    <section *ngIf="estado === 'entrar'" class="acesso">
+      <span class="acesso-icone"><ion-icon name="shield-half-outline"></ion-icon></span>
+      <h1>Administração</h1>
+      <p class="sub">Área restrita da equipe do CONNECT.</p>
+
+      <div class="alternar" role="tablist">
+        <button type="button" role="tab" [class.on]="modoAcesso === 'entrar'" (click)="modoAcesso = 'entrar'; erroAcesso = ''">Entrar</button>
+        <button type="button" role="tab" [class.on]="modoAcesso === 'criar'" (click)="modoAcesso = 'criar'; erroAcesso = ''">Primeiro acesso</button>
+      </div>
+
+      <form class="cartao form" (ngSubmit)="entrar()" novalidate autocomplete="on">
+        <label *ngIf="modoAcesso === 'criar'">Seu nome
+          <input class="cf-field" name="nome" [(ngModel)]="f.nome" maxlength="60" autocomplete="name">
+        </label>
+        <label>E-mail
+          <input class="cf-field" name="email" type="email" [(ngModel)]="f.email" autocomplete="email" inputmode="email">
+        </label>
+        <label>Senha
+          <span class="com-olho">
+            <input class="cf-field" name="senha" [type]="verSenha ? 'text' : 'password'" [(ngModel)]="f.senha"
+              [autocomplete]="modoAcesso === 'criar' ? 'new-password' : 'current-password'"
+              [placeholder]="modoAcesso === 'criar' ? 'Mínimo de 8 caracteres' : ''">
+            <button type="button" (click)="verSenha = !verSenha" [attr.aria-label]="verSenha ? 'Ocultar senha' : 'Mostrar senha'">
+              <ion-icon [name]="verSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+          </span>
+        </label>
+        <label *ngIf="modoAcesso === 'criar'">Código secreto
+          <input class="cf-field" name="codigo" type="password" [(ngModel)]="f.codigo" autocomplete="off">
+          <small>O código definido no script 017 do Supabase.</small>
+        </label>
+        <p *ngIf="erroAcesso" class="erro"><ion-icon name="alert-circle-outline"></ion-icon> {{ erroAcesso }}</p>
+        <button type="submit" class="cf-btn cf-btn--block" [disabled]="enviando">
+          {{ enviando ? 'Aguarde…' : (modoAcesso === 'criar' ? 'Criar administrador' : 'Entrar') }}
+        </button>
+      </form>
+    </section>
+
+    <!-- ================================================ conta sem acesso -->
+    <section *ngIf="estado === 'codigo'" class="acesso">
+      <span class="acesso-icone"><ion-icon name="key-outline"></ion-icon></span>
+      <h1>Código secreto</h1>
+      <p class="sub">A conta <b>{{ adm.conta?.email }}</b> ainda não é administradora. Digite o código secreto para liberar.</p>
+      <form class="cartao form" (ngSubmit)="liberar()" novalidate>
+        <label>Código secreto
+          <input class="cf-field" name="codigo" type="password" [(ngModel)]="f.codigo" autocomplete="off">
+        </label>
+        <p *ngIf="erroAcesso" class="erro"><ion-icon name="alert-circle-outline"></ion-icon> {{ erroAcesso }}</p>
+        <button type="submit" class="cf-btn cf-btn--block" [disabled]="enviando || !f.codigo.trim()">{{ enviando ? 'Conferindo…' : 'Liberar acesso' }}</button>
+        <button type="button" class="cf-btn cf-btn--ghost cf-btn--block" (click)="sair()">Entrar com outra conta</button>
+      </form>
+    </section>
+
+    <!-- =========================================================== painel -->
+    <div *ngIf="estado === 'painel'" class="painel">
+      <nav class="menu" appSetas aria-label="Seções do painel">
+        <button type="button" *ngFor="let a of abas" class="menu-item" [class.on]="aba === a.id" (click)="abrir(a.id)" [attr.aria-current]="aba === a.id ? 'page' : null">
+          <ion-icon [name]="a.icone"></ion-icon><span>{{ a.nome }}</span>
+        </button>
+      </nav>
+
+      <section class="area">
+        <header class="area-topo">
+          <h1>{{ tituloAba }}</h1>
+          <button type="button" class="recarregar" (click)="abrir(aba)" [class.girando]="carregandoAba" aria-label="Atualizar"><ion-icon name="refresh-outline"></ion-icon></button>
+        </header>
+
+        <!-- ------------------------------------------------- VISÃO GERAL -->
+        <ng-container *ngIf="aba === 'geral'">
+          <app-skeleton *ngIf="!resumo" tipo="grade" [itens]="8"></app-skeleton>
+          <ng-container *ngIf="resumo">
+            <div class="stats">
+              <button type="button" *ngFor="let c of cartoesResumo" class="stat" (click)="c.aba && abrir(c.aba)" [class.clicavel]="c.aba">
+                <ion-icon [name]="c.icone"></ion-icon>
+                <b>{{ c.valor | number }}</b>
+                <span>{{ c.rotulo }}</span>
+                <small *ngIf="c.extra">{{ c.extra }}</small>
+              </button>
+            </div>
+
+            <div class="duas">
+              <div class="cartao">
+                <h2>Participantes por dia <small>últimos 14 dias</small></h2>
+                <div class="grafico" role="img" aria-label="Participantes por dia nos últimos 14 dias">
+                  <div *ngFor="let d of resumo.por_dia" class="barra" [title]="diaCurto(d.dia) + ': ' + d.participantes">
+                    <span class="valor">{{ d.participantes || '' }}</span>
+                    <i [style.height.%]="d.participantes / maiorDia * 100"></i>
+                    <small>{{ diaCurto(d.dia) }}</small>
+                  </div>
+                </div>
+              </div>
+
+              <div class="cartao">
+                <h2>Eventos de hoje <small>{{ resumo.hoje.length }}</small></h2>
+                <p *ngIf="!resumo.hoje.length" class="vazio">Nenhum evento acontecendo hoje.</p>
+                <ul class="lista-simples">
+                  <li *ngFor="let e of resumo.hoje">
+                    <span class="tag">{{ rotuloTipo(e.tipo) }}</span>
+                    <div class="li-texto">
+                      <b>#{{ e.codigo }} · {{ e.titulo }}</b>
+                      <small>{{ e.dono }} · {{ e.local || 'sem local' }}{{ e.hora ? ' · ' + e.hora : '' }}</small>
+                    </div>
+                    <span class="num"><ion-icon name="people-outline"></ion-icon> {{ e.participantes }}</span>
+                  </li>
+                </ul>
+              </div>
+            </div>
+          </ng-container>
+        </ng-container>
+
+        <!-- ------------------------------------------------------ CONTAS -->
+        <ng-container *ngIf="aba === 'contas'">
+          <div class="ferramentas">
+            <label class="busca"><ion-icon name="search-outline"></ion-icon>
+              <input [(ngModel)]="buscaContas" (ngModelChange)="buscar()" placeholder="Buscar por nome, @ ou e-mail" aria-label="Buscar contas">
+            </label>
+            <div class="chips" appSetas>
+              <button type="button" *ngFor="let x of [['todas','Todas'],['artistas','Artistas'],['parceiros','Parceiros'],['admins','Admins'],['banidos','Banidos'],['incompletos','Cadastro incompleto']]"
+                class="chip" [class.on]="filtroContas === x[0]" (click)="filtroContas = $any(x[0])">{{ x[1] }}</button>
+            </div>
+          </div>
+          <p class="contagem">{{ contasFiltradas.length }} {{ contasFiltradas.length === 1 ? 'conta' : 'contas' }}</p>
+
+          <div class="linhas">
+            <article *ngFor="let c of contasFiltradas" class="linha" [class.apagada]="c.banido">
+              <span class="avatar">
+                <img *ngIf="c.foto" [src]="c.foto" alt="">
+                <ion-icon *ngIf="!c.foto" name="person-outline"></ion-icon>
+              </span>
+              <div class="li-texto">
+                <b>{{ c.nome || '(sem perfil)' }} <span *ngIf="c.handle" class="handle">&#64;{{ c.handle }}</span></b>
+                <small>{{ c.email }}</small>
+                <span class="tags">
+                  <span class="tag">{{ rotuloPapel(c.papel) }}</span>
+                  <span *ngIf="c.admin" class="tag tag--grad">Admin</span>
+                  <span *ngIf="c.banido" class="tag tag--hot">Banido</span>
+                  <span *ngIf="c.papel && c.papel !== 'parceiro' && !c.cadastro_completo" class="tag tag--aviso">Cadastro incompleto</span>
+                  <span class="meta">{{ c.eventos }} {{ c.eventos === 1 ? 'evento' : 'eventos' }} · desde {{ dataBr(c.criado_em) }} · último acesso {{ dataBr(c.ultimo_acesso) }}</span>
+                </span>
+              </div>
+              <div class="acoes">
+                <button type="button" class="acao" (click)="verPrivado(c)" title="Ver dados privados"><ion-icon name="id-card-outline"></ion-icon><span>Dados</span></button>
+                <button *ngIf="!c.admin && !c.banido" type="button" class="acao" (click)="banir(c.id, c.nome || c.email)" title="Banir"><ion-icon name="hand-left-outline"></ion-icon><span>Banir</span></button>
+                <button *ngIf="c.banido" type="button" class="acao" (click)="desbanir(c.id, c.nome || c.email)" title="Desbanir"><ion-icon name="refresh-circle-outline"></ion-icon><span>Desbanir</span></button>
+                <button *ngIf="!c.admin" type="button" class="acao" (click)="promover(c)" title="Dar acesso de admin"><ion-icon name="shield-outline"></ion-icon><span>Admin</span></button>
+                <button *ngIf="!c.admin" type="button" class="acao perigo" (click)="excluirConta(c)" title="Excluir conta"><ion-icon name="trash-outline"></ion-icon><span>Excluir</span></button>
+              </div>
+            </article>
+            <p *ngIf="!carregandoAba && !contasFiltradas.length" class="vazio">Nenhuma conta encontrada.</p>
+          </div>
+        </ng-container>
+
+        <!-- ----------------------------------------------------- EVENTOS -->
+        <ng-container *ngIf="aba === 'eventos'">
+          <div class="ferramentas">
+            <label class="busca"><ion-icon name="search-outline"></ion-icon>
+              <input [(ngModel)]="buscaEventos" (ngModelChange)="buscar()" placeholder="Buscar por número, título, local ou dono" aria-label="Buscar eventos">
+            </label>
+            <div class="chips" appSetas>
+              <button type="button" *ngFor="let x of [['todos','Todos'],['hoje','Hoje'],['futuros','Em breve'],['passados','Já aconteceram'],['finalizados','Finalizados']]"
+                class="chip" [class.on]="filtroEventos === x[0]" (click)="filtroEventos = $any(x[0])">{{ x[1] }}</button>
+            </div>
+          </div>
+          <p class="contagem">{{ eventosFiltrados.length }} {{ eventosFiltrados.length === 1 ? 'evento' : 'eventos' }}</p>
+
+          <div class="linhas">
+            <article *ngFor="let e of eventosFiltrados" class="linha">
+              <span class="capa"><img *ngIf="e.capa" [src]="e.capa" alt=""><ion-icon *ngIf="!e.capa" name="calendar-outline"></ion-icon></span>
+              <div class="li-texto">
+                <b>#{{ e.codigo }} · {{ e.titulo }}</b>
+                <small>{{ e.dono || '—' }}<span *ngIf="e.dono_handle"> (&#64;{{ e.dono_handle }})</span> · {{ e.local || 'sem local' }}</small>
+                <span class="tags">
+                  <span class="tag">{{ rotuloTipo(e.tipo) }}</span>
+                  <span class="tag" [ngClass]="'tag--' + situacao(e).classe">{{ situacao(e).texto }}</span>
+                  <span class="meta">{{ dataBr(e.data) }}{{ e.hora ? ' às ' + e.hora : '' }} · {{ e.participantes }} participantes · {{ e.pedidos }} pedidos · {{ e.fotos }} fotos</span>
+                </span>
+              </div>
+              <div class="acoes">
+                <a class="acao" [routerLink]="'/evento/inicio'" [queryParams]="{ codigo: e.codigo }" target="_blank" title="Abrir como público"><ion-icon name="open-outline"></ion-icon><span>Abrir</span></a>
+                <button type="button" class="acao" (click)="verConteudoDoEvento(e.codigo)" title="Moderar conteúdo do evento"><ion-icon name="images-outline"></ion-icon><span>Conteúdo</span></button>
+                <button *ngIf="!e.encerrado_em" type="button" class="acao" (click)="finalizar(e, true)" title="Finalizar"><ion-icon name="stop-circle-outline"></ion-icon><span>Finalizar</span></button>
+                <button *ngIf="e.encerrado_em" type="button" class="acao" (click)="finalizar(e, false)" title="Reabrir"><ion-icon name="play-circle-outline"></ion-icon><span>Reabrir</span></button>
+                <button type="button" class="acao" (click)="banir(e.dono_id, e.dono)" title="Banir o dono"><ion-icon name="hand-left-outline"></ion-icon><span>Banir dono</span></button>
+                <button type="button" class="acao perigo" (click)="apagarEvento(e)" title="Apagar evento"><ion-icon name="trash-outline"></ion-icon><span>Apagar</span></button>
+              </div>
+            </article>
+            <p *ngIf="!carregandoAba && !eventosFiltrados.length" class="vazio">Nenhum evento encontrado.</p>
+          </div>
+        </ng-container>
+
+        <!-- --------------------------------------------------- MODERAÇÃO -->
+        <ng-container *ngIf="aba === 'conteudo'">
+          <div class="chips tipos" appSetas>
+            <button type="button" *ngFor="let t of tiposConteudo" class="chip" [class.on]="tipoConteudo === t.id" (click)="trocarTipoConteudo(t.id)">
+              <ion-icon [name]="t.icone"></ion-icon> {{ t.nome }}
+            </button>
+          </div>
+          <div class="ferramentas">
+            <label class="busca busca-codigo"><ion-icon name="pricetag-outline"></ion-icon>
+              <input [(ngModel)]="codigoConteudo" (ngModelChange)="buscar()" placeholder="Nº do evento" inputmode="numeric" aria-label="Número do evento"
+                [disabled]="tipoConteudo === 'stories'">
+            </label>
+            <label class="busca"><ion-icon name="search-outline"></ion-icon>
+              <input [(ngModel)]="buscaConteudo" (ngModelChange)="buscar()" placeholder="Buscar no texto ou nome" aria-label="Buscar conteúdo">
+            </label>
+          </div>
+          <p class="contagem">{{ conteudo.length }} mais recentes{{ codigoConteudo ? ' do evento #' + codigoConteudo : '' }}</p>
+
+          <!-- com imagem: grade -->
+          <div *ngIf="tipoConteudo === 'fotos_evento' || tipoConteudo === 'stories' || tipoConteudo === 'publicacoes'" class="grade">
+            <article *ngFor="let i of conteudo" class="midia">
+              <button type="button" class="midia-img" (click)="i.imagem && (ampliada = i.imagem)" [attr.aria-label]="'Ampliar'">
+                <img *ngIf="i.imagem" [src]="img(i.imagem)" alt="" loading="lazy">
+                <span *ngIf="!i.imagem" class="so-texto">{{ i.texto }}</span>
+              </button>
+              <div class="midia-info">
+                <b>{{ i.nome }}</b>
+                <small>{{ i.codigo ? '#' + i.codigo + ' · ' : '' }}{{ dataBr(i.criadoEm) }}</small>
+                <p *ngIf="i.texto && i.imagem">{{ i.texto }}</p>
+              </div>
+              <div class="midia-acoes">
+                <button type="button" class="acao perigo" (click)="apagarItem(i)"><ion-icon name="trash-outline"></ion-icon><span>Apagar</span></button>
+                <button *ngIf="i.autorId" type="button" class="acao" (click)="banir(i.autorId, i.nome)"><ion-icon name="hand-left-outline"></ion-icon><span>Banir</span></button>
+              </div>
+            </article>
+          </div>
+
+          <!-- só texto: lista -->
+          <div *ngIf="tipoConteudo !== 'fotos_evento' && tipoConteudo !== 'stories' && tipoConteudo !== 'publicacoes'" class="linhas">
+            <article *ngFor="let i of conteudo" class="linha">
+              <div class="li-texto">
+                <b>{{ i.nome }} <span class="handle">{{ i.codigo ? '#' + i.codigo : '' }} · {{ dataBr(i.criadoEm) }}</span></b>
+                <p class="texto-item">{{ i.texto }}</p>
+              </div>
+              <div class="acoes">
+                <button type="button" class="acao perigo" (click)="apagarItem(i)"><ion-icon name="trash-outline"></ion-icon><span>Apagar</span></button>
+                <button *ngIf="i.autorId" type="button" class="acao" (click)="banir(i.autorId, i.nome)"><ion-icon name="hand-left-outline"></ion-icon><span>Banir</span></button>
+              </div>
+            </article>
+          </div>
+          <p *ngIf="!carregandoAba && !conteudo.length" class="vazio">Nada por aqui.</p>
+        </ng-container>
+
+        <!-- ------------------------------------------- PALAVRAS PROIBIDAS -->
+        <ng-container *ngIf="aba === 'palavras'">
+          <div class="duas">
+            <div class="cartao">
+              <h2>Adicionar palavras</h2>
+              <p class="ajuda">Uma por linha ou separadas por vírgula. O banco recusa qualquer texto com elas: pedidos, recados, chat, temas, nomes, publicações, perfis e eventos.</p>
+              <textarea class="cf-field" rows="5" [(ngModel)]="novasPalavras" placeholder="palavra1, palavra2&#10;expressão com espaço"></textarea>
+              <button type="button" class="cf-btn cf-btn--sm" (click)="adicionarPalavras()" [disabled]="!novasPalavras.trim()"><ion-icon name="add"></ion-icon> Adicionar</button>
+              <p class="ajuda pequena"><ion-icon name="information-circle-outline"></ion-icon>
+                A comparação ignora acentos e maiúsculas, entende troca de letras por números/símbolos (0→o, 1→i, 3→e, 4→a, 5→s, &#64;→a) e pega a palavra inteira. Cadastre variações (plural, feminino) separadas.</p>
+            </div>
+            <div class="cartao">
+              <h2>Testar um texto</h2>
+              <p class="ajuda">Veja se uma frase seria bloqueada.</p>
+              <input class="cf-field" [(ngModel)]="textoTeste" (ngModelChange)="resultadoTeste = null" (keyup.enter)="testar()" placeholder="Digite uma frase">
+              <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="testar()" [disabled]="!textoTeste.trim()">Testar</button>
+              <p *ngIf="resultadoTeste === true" class="resultado ruim"><ion-icon name="close-circle"></ion-icon> Seria bloqueado.</p>
+              <p *ngIf="resultadoTeste === false" class="resultado bom"><ion-icon name="checkmark-circle"></ion-icon> Passa normalmente.</p>
+            </div>
+          </div>
+
+          <div class="cartao">
+            <h2>Lista <small>{{ palavras.length }}</small></h2>
+            <label class="busca"><ion-icon name="search-outline"></ion-icon>
+              <input [(ngModel)]="buscaPalavras" placeholder="Filtrar a lista" aria-label="Filtrar palavras">
+            </label>
+            <div class="palavras">
+              <span *ngFor="let p of palavrasFiltradas" class="palavra">
+                {{ p.palavra }}
+                <button type="button" (click)="removerPalavra(p.palavra)" [attr.aria-label]="'Remover ' + p.palavra"><ion-icon name="close"></ion-icon></button>
+              </span>
+            </div>
+            <p *ngIf="!palavras.length" class="vazio">A lista está vazia.</p>
+          </div>
+        </ng-container>
+
+        <!-- ----------------------------------------------------- BANIDOS -->
+        <ng-container *ngIf="aba === 'banidos'">
+          <p class="ajuda">Banidos não conseguem mandar nada nem subir imagens. Para banir, use o botão “Banir” em Contas, Eventos ou Moderação.</p>
+          <div class="linhas">
+            <article *ngFor="let b of banidos" class="linha">
+              <span class="avatar"><ion-icon [name]="b.anonimo ? 'phone-portrait-outline' : 'person-outline'"></ion-icon></span>
+              <div class="li-texto">
+                <b>{{ b.nome || '(sem nome)' }}</b>
+                <small>{{ b.anonimo ? 'Público (aparelho)' : b.email }}</small>
+                <span class="tags">
+                  <span *ngIf="b.motivo" class="tag tag--hot">{{ b.motivo }}</span>
+                  <span class="meta">banido em {{ dataBr(b.criado_em) }} por {{ b.por || '—' }}</span>
+                </span>
+              </div>
+              <div class="acoes">
+                <button type="button" class="acao" (click)="desbanir(b.usuario_id, b.nome)"><ion-icon name="refresh-circle-outline"></ion-icon><span>Desbanir</span></button>
+              </div>
+            </article>
+            <p *ngIf="!carregandoAba && !banidos.length" class="vazio">Ninguém banido.</p>
+          </div>
+        </ng-container>
+
+        <!-- ---------------------------------------------------- REGISTRO -->
+        <ng-container *ngIf="aba === 'registro'">
+          <p class="ajuda">Tudo que os administradores fazem fica registrado aqui. O registro não pode ser apagado pelo painel.</p>
+          <div class="linhas">
+            <article *ngFor="let l of registro" class="linha log" (click)="abertoLog = abertoLog === l.id ? null : l.id" [class.aberto]="abertoLog === l.id">
+              <div class="li-texto">
+                <b>{{ descricaoLog(l) }}</b>
+                <small>{{ l.admin }} · {{ dataBr(l.criado_em) }}</small>
+                <pre *ngIf="abertoLog === l.id && l.detalhe">{{ json(l.detalhe) }}</pre>
+              </div>
+              <ion-icon *ngIf="l.detalhe" class="seta" [name]="abertoLog === l.id ? 'chevron-up' : 'chevron-down'"></ion-icon>
+            </article>
+            <p *ngIf="!carregandoAba && !registro.length" class="vazio">Nada registrado ainda.</p>
+          </div>
+        </ng-container>
+
+        <!-- ----------------------------------------------- CONFIGURAÇÕES -->
+        <ng-container *ngIf="aba === 'config'">
+          <div class="duas">
+            <div class="cartao">
+              <h2>Administradores <small>{{ admins.length }}</small></h2>
+              <p class="ajuda">Para dar acesso a outra conta, use o botão “Admin” em Contas, ou a pessoa entra em /adm com o código secreto.</p>
+              <ul class="lista-simples">
+                <li *ngFor="let a of admins">
+                  <span class="avatar"><ion-icon name="shield-checkmark-outline"></ion-icon></span>
+                  <div class="li-texto">
+                    <b>{{ a.nome || a.email }} <span *ngIf="a.eu" class="tag tag--grad">Você</span></b>
+                    <small>{{ a.email }} · último acesso {{ dataBr(a.ultimo_acesso) }}</small>
+                  </div>
+                  <button type="button" class="acao perigo" (click)="removerAdmin(a)" [disabled]="admins.length <= 1"><ion-icon name="remove-circle-outline"></ion-icon><span>Tirar</span></button>
+                </li>
+              </ul>
+            </div>
+
+            <form class="cartao form" (ngSubmit)="trocarCodigo()" novalidate>
+              <h2>Trocar o código secreto</h2>
+              <p class="ajuda">É o código que libera o acesso de administrador em /adm. Guarde em local seguro.</p>
+              <label>Código atual<input class="cf-field" type="password" name="atual" [(ngModel)]="troca.atual" autocomplete="off"></label>
+              <label>Código novo<input class="cf-field" type="password" name="novo" [(ngModel)]="troca.novo" autocomplete="off" placeholder="Mínimo de 8 caracteres"></label>
+              <label>Repita o código novo<input class="cf-field" type="password" name="repetir" [(ngModel)]="troca.repetir" autocomplete="off"></label>
+              <button type="submit" class="cf-btn cf-btn--sm" [disabled]="!troca.atual || !troca.novo">Trocar código</button>
+            </form>
+          </div>
+        </ng-container>
+      </section>
+    </div>
+  </main>
+
+  <!-- ================================================= dados privados -->
+  <div *ngIf="privado as p" class="fundo" (click)="privado = null" appFechaNoVoltar (voltar)="privado = null">
+    <div class="janela" role="dialog" aria-modal="true" aria-label="Dados privados" (click)="$event.stopPropagation()">
+      <header><h2>Dados privados</h2><button type="button" class="topo-btn" (click)="privado = null" aria-label="Fechar"><ion-icon name="close"></ion-icon></button></header>
+      <p class="ajuda"><ion-icon name="eye-outline"></ion-icon> Esta consulta ficou registrada no log.</p>
+      <dl *ngIf="p.dados; else semDados" class="dados">
+        <dt>Conta</dt><dd>{{ p.conta.nome }} · {{ p.conta.email }}</dd>
+        <dt>Nome completo</dt><dd>{{ p.dados.nome_completo }}</dd>
+        <dt>CPF</dt><dd>{{ cpf(p.dados.cpf) }} <button type="button" class="mini" (click)="copiar(p.dados.cpf)"><ion-icon name="copy-outline"></ion-icon></button></dd>
+        <dt>Nascimento</dt><dd>{{ dataBr(p.dados.nascimento) }}</dd>
+        <dt>Celular</dt><dd>{{ tel(p.dados.telefone) }}</dd>
+        <dt>Endereço</dt>
+        <dd>{{ p.dados.logradouro }}, {{ p.dados.numero }}{{ p.dados.complemento ? ' — ' + p.dados.complemento : '' }}<br>
+          {{ p.dados.bairro }} · {{ p.dados.cidade }}/{{ p.dados.uf }} · CEP {{ p.dados.cep }}</dd>
+        <dt>Atualizado</dt><dd>{{ dataBr(p.dados.atualizado_em) }}</dd>
+      </dl>
+      <ng-template #semDados><p class="vazio">Essa conta ainda não completou o cadastro.</p></ng-template>
+    </div>
+  </div>
+
+  <!-- ===================================================== confirmação -->
+  <div *ngIf="confirmacao as c" class="fundo" (click)="responder(false)" appFechaNoVoltar (voltar)="responder(false)">
+    <div class="janela janela--peq" role="alertdialog" aria-modal="true" [attr.aria-label]="c.titulo" (click)="$event.stopPropagation()">
+      <h2>{{ c.titulo }}</h2>
+      <p>{{ c.texto }}</p>
+      <label *ngIf="c.motivo">Motivo <small>(opcional, fica no registro)</small>
+        <input class="cf-field" [(ngModel)]="motivoConfirmacao" maxlength="300">
+      </label>
+      <label *ngIf="c.digitar">Digite <b>{{ c.digitar }}</b> para confirmar
+        <input class="cf-field" [(ngModel)]="textoConfirmacao" (keyup.enter)="responder(true)" autocomplete="off">
+      </label>
+      <div class="botoes">
+        <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="responder(false)">Cancelar</button>
+        <button type="button" class="cf-btn cf-btn--sm" [class.btn-perigo]="c.perigo" (click)="responder(true)"
+          [disabled]="!!c.digitar && textoConfirmacao.trim() !== c.digitar">{{ c.botao }}</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================ imagem ampliada -->
+  <div *ngIf="ampliada" class="fundo escuro" (click)="ampliada = null" appFechaNoVoltar (voltar)="ampliada = null">
+    <img class="ampliada" [src]="ampliada" alt="">
+  </div>
+</div>

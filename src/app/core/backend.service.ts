@@ -30,6 +30,14 @@ export class BackendService {
   /** Dispara a cada mudança nos dados (desta aba ou de outra). */
   readonly mudou$ = new Subject<void>();
 
+  /** O banco recusou algo por uma regra nossa (anti-spam, evento encerrado…): a tela mostra o aviso. */
+  readonly recusa$ = new Subject<string>();
+
+  /** Só repassa as recusas "nossas" (raise exception com errcode P0001) — o resto fica no console. */
+  private avisarRecusa(error: any): void {
+    if (error?.code === 'P0001' && error.message) this.zone.run(() => this.recusa$.next(error.message));
+  }
+
   constructor(private zone: NgZone, private supabase: SupabaseService) {
     this.db = this.ler() || criarSeed();
     this.gravar();
@@ -549,6 +557,7 @@ export class BackendService {
   async validarPinTelao(codigo: string, pin: string): Promise<boolean> {
     if (this.contasNoSupabase) {
       const { data, error } = await this.supabase.cliente.rpc('validar_pin_telao', { p_codigo: codigo, p_pin: String(pin).trim() });
+      if (error) this.avisarRecusa(error); // (ex.: muitas tentativas erradas)
       return !error && data === true;
     }
     const ev = this.evento(codigo);
@@ -1244,7 +1253,7 @@ export class BackendService {
     this.supabase.cliente.from('pedidos')
       .insert({ codigo, nome: temporario.nome, musica: temporario.musica, artista: temporario.artista })
       .then(({ error }) => {
-        if (error) console.warn('[Supabase] pedido recusado:', error.message);
+        if (error) { this.avisarRecusa(error); console.warn('[Supabase] pedido recusado:', error.message); }
         this.agendarBuscaPedidos(codigo, 0);
       });
     return temporario;
@@ -1262,7 +1271,7 @@ export class BackendService {
       ? this.supabase.cliente.from('pedido_hypes').delete().eq('pedido_id', id).eq('participante_id', eu)
       : this.supabase.cliente.from('pedido_hypes').insert({ pedido_id: id, codigo: ped.codigo });
     consulta.then(({ error }) => {
-      if (error) console.warn('[Supabase] hype recusado:', error.message);
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] hype recusado:', error.message); }
       this.agendarBuscaPedidos(ped.codigo, 0);
     });
   }
@@ -1278,7 +1287,7 @@ export class BackendService {
       .update({ status, motivo: ped.motivo ?? null })
       .eq('id', id)
       .then(({ error }) => {
-        if (error) console.warn('[Supabase] status recusado:', error.message);
+        if (error) { this.avisarRecusa(error); console.warn('[Supabase] status recusado:', error.message); }
         this.agendarBuscaPedidos(ped.codigo, 0);
       });
   }
@@ -1371,7 +1380,7 @@ export class BackendService {
     this.mudou$.next();
     this.supabase.cliente.from('recados').insert({ codigo, nome: r.nome, mesa: r.mesa, texto: r.texto })
       .then(({ error }) => {
-        if (error) console.warn('[Supabase] recado recusado:', error.message);
+        if (error) { this.avisarRecusa(error); console.warn('[Supabase] recado recusado:', error.message); }
         this.agendarBuscaShow(codigo, 0);
       });
     return r;
@@ -1390,7 +1399,7 @@ export class BackendService {
       : this.supabase.cliente.from('recado_curtidas').insert({ recado_id: id, codigo: rec.codigo });
     const codigo = rec.codigo;
     consulta.then(({ error }) => {
-      if (error) console.warn('[Supabase] curtida recusada:', error.message);
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] curtida recusada:', error.message); }
       this.agendarBuscaShow(codigo, 0);
     });
   }
@@ -1404,7 +1413,7 @@ export class BackendService {
     this.mudou$.next();
     this.supabase.cliente.from('presentes').insert({ codigo, nome: g.nome, emoji, tipo_nome: tipoNome })
       .then(({ error }) => {
-        if (error) console.warn('[Supabase] presente recusado:', error.message);
+        if (error) { this.avisarRecusa(error); console.warn('[Supabase] presente recusado:', error.message); }
         this.agendarBuscaShow(codigo, 0);
       });
     return g;
@@ -1490,7 +1499,7 @@ export class BackendService {
   /** Grava no banco e, no fim (dando certo ou não), recarrega o evento. */
   private gravarPalestra(codigo: string, oQue: string, consulta: PromiseLike<{ error: any }>): void {
     consulta.then(({ error }) => {
-      if (error) console.warn(`[Supabase] ${oQue} recusado:`, error.message);
+      if (error) { this.avisarRecusa(error); console.warn(`[Supabase] ${oQue} recusado:`, error.message); }
       this.agendarBuscaPalestra(codigo, 0);
     });
   }
@@ -1692,7 +1701,7 @@ export class BackendService {
       const imagem = await this.paraLink(pub.imagem);
       const { error } = await this.supabase.cliente.from('publicacoes')
         .insert({ codigo: pub.codigo || null, texto: pub.texto, imagem: imagem ?? null });
-      if (error) console.warn('[Supabase] publicação recusada:', error.message);
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] publicação recusada:', error.message); }
       this.agendarBuscaSocial(0);
     })();
     return pub;
@@ -1721,7 +1730,7 @@ export class BackendService {
       ? this.supabase.cliente.from('publicacao_curtidas').delete().eq('publicacao_id', id).eq('participante_id', eu)
       : this.supabase.cliente.from('publicacao_curtidas').insert({ publicacao_id: id, codigo: pub.codigo || null });
     consulta.then(({ error }) => {
-      if (error) console.warn('[Supabase] curtida recusada:', error.message);
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] curtida recusada:', error.message); }
       this.agendarBuscaSocial(0);
     });
   }
@@ -1734,6 +1743,7 @@ export class BackendService {
       const imagem = await this.paraLink(s.imagem);
       const { error } = await this.supabase.cliente.from('stories').insert({ imagem, texto: s.texto ?? null });
       if (error) {
+        this.avisarRecusa(error);
         console.warn('[Supabase] story recusado:', error.message);
         await this.supabase.apagarImagem(imagem);
       }
@@ -1838,6 +1848,7 @@ export class BackendService {
       const link = await this.paraLink(imagem);
       const { error } = await this.supabase.cliente.from('fotos_evento').insert({ codigo, nome: f.nome, imagem: link });
       if (error) {
+        this.avisarRecusa(error);
         console.warn('[Supabase] foto recusada:', error.message);
         await this.supabase.apagarImagem(link);
       }
@@ -1997,13 +2008,14 @@ export class BackendService {
         est.minhas = Math.max(0, est.minhas - 1);
         this.mudou$.next();
       });
+      this.avisarRecusa(error);
       if (!/muitas reações/i.test(error.message)) console.warn('[Supabase] reação recusada:', error.message);
     });
   }
 
   private gravarHumor(codigo: string, oQue: string, consulta: PromiseLike<{ error: any }>): void {
     consulta.then(({ error }) => {
-      if (error) console.warn(`[Supabase] ${oQue} recusado:`, error.message);
+      if (error) { this.avisarRecusa(error); console.warn(`[Supabase] ${oQue} recusado:`, error.message); }
       this.agendarBuscaHumor(codigo, 0);
     });
   }

@@ -1,0 +1,226 @@
+<div class="cf-page legal-pagina">
+  <header class="topo">
+    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <span class="topo-titulo">{{ titulo }}</span>
+    <span></span>
+  </header>
+
+  <main class="conteudo">
+    <div class="cabeca">
+      <span class="selo"><ion-icon [name]="doc === 'termos' ? 'document-text-outline' : 'shield-checkmark-outline'"></ion-icon> CONNECT</span>
+      <h1>{{ titulo }}</h1>
+      <p class="data">Última atualização: {{ e.atualizadoEm }}</p>
+      <nav class="trocar" aria-label="Documentos">
+        <a routerLink="/termos" [class.on]="doc === 'termos'" [replaceUrl]="true">Termos de uso</a>
+        <a routerLink="/privacidade" [class.on]="doc === 'privacidade'" [replaceUrl]="true">Privacidade</a>
+      </nav>
+    </div>
+
+    <!-- ================================================================ TERMOS -->
+    <article *ngIf="doc === 'termos'" class="texto">
+      <p class="resumo">
+        <b>Resumo:</b> o CONNECT conecta o público aos artistas, palestrantes e comediantes durante os eventos.
+        Use com respeito, mande só o que é seu e lembre que o organizador do evento pode moderar o que aparece.
+        A versão completa está abaixo.
+      </p>
+
+      <h2 id="t1">1. Quem somos e o que é o CONNECT</h2>
+      <p>
+        O CONNECT é uma plataforma operada por <b>{{ e.nome }}</b>, CNPJ {{ e.cnpj }}, com sede em {{ e.endereco }}
+        (“CONNECT”, “nós”). Pelo app, o público de um evento pode pedir músicas, mandar recados e presentes, enviar fotos,
+        participar de chats, enquetes, reações e sorteios. Os organizadores (artistas, palestrantes, comediantes) e
+        parceiros (bares, patrocinadores) criam e gerenciam os eventos e publicam conteúdo.
+      </p>
+      <p>Ao usar o CONNECT você concorda com estes Termos e com a nossa <a routerLink="/privacidade">Política de privacidade</a>.</p>
+
+      <h2 id="t2">2. Quem pode usar</h2>
+      <ul>
+        <li><b>Público:</b> entra no evento pelo código, informando um nome (pode ser apelido) e a data de nascimento. Não precisa criar conta.</li>
+        <li><b>Organizadores e parceiros:</b> precisam criar uma conta com e-mail e senha e completar o cadastro com dados verdadeiros (nome completo, CPF, data de nascimento, telefone e endereço).</li>
+        <li>Menores de 18 anos só podem usar o CONNECT com autorização dos pais ou responsáveis e devem respeitar a classificação de cada evento.</li>
+      </ul>
+
+      <h2 id="t3">3. Sua conta</h2>
+      <ul>
+        <li>Você é responsável por manter sua senha em segredo e por tudo o que for feito com a sua conta.</li>
+        <li>Se perceber uso indevido, troque a senha (pelo “Esqueci minha senha”) e fale com a gente em {{ e.email }}.</li>
+        <li>Não é permitido criar contas falsas, se passar por outra pessoa ou empresa, nem usar um &#64; que engane o público.</li>
+      </ul>
+
+      <h2 id="t4">4. Regras de convivência</h2>
+      <p>No CONNECT é proibido enviar ou publicar:</p>
+      <ul>
+        <li>conteúdo ilegal, ofensivo, discriminatório, violento, de assédio ou ameaça;</li>
+        <li>nudez, conteúdo sexual ou qualquer conteúdo envolvendo menores de idade de forma imprópria;</li>
+        <li>fotos de outras pessoas expostas de forma vexatória ou sem o consentimento delas;</li>
+        <li>dados pessoais de terceiros (telefone, endereço, documentos);</li>
+        <li>spam, golpes, links maliciosos ou propaganda não autorizada pelo organizador;</li>
+        <li>conteúdo que viole direitos autorais, marcas ou imagem de terceiros.</li>
+      </ul>
+      <p>
+        Também é proibido tentar burlar a segurança, automatizar envios, sobrecarregar o sistema ou acessar dados que não
+        são seus. Para proteger todos, o CONNECT limita a quantidade de envios em sequência.
+      </p>
+
+      <h2 id="t5">5. Moderação</h2>
+      <ul>
+        <li>O organizador de cada evento pode apagar recados, fotos, mensagens e outros envios, além de <b>restringir</b> ou <b>excluir</b> participantes do seu evento.</li>
+        <li>O CONNECT pode remover conteúdo e suspender ou encerrar contas que descumpram estes Termos ou a lei, e pode colaborar com autoridades quando exigido.</li>
+        <li>Viu algo errado? Avise o organizador do evento ou escreva para {{ e.email }}.</li>
+      </ul>
+
+      <h2 id="t6">6. O que você envia</h2>
+      <p>
+        O conteúdo que você manda continua sendo seu. Ao enviar, você autoriza o CONNECT, de forma gratuita e não exclusiva,
+        a armazenar e exibir esse conteúdo dentro da plataforma: no feed e nos stories do evento, no painel do organizador
+        e no <b>telão</b> projetado no local. Você garante que tem direito de usar o que enviou (por exemplo, que a foto é sua
+        e que as pessoas nela concordam em aparecer).
+      </p>
+
+      <h2 id="t7">7. Responsabilidades do organizador e dos parceiros</h2>
+      <ul>
+        <li>O organizador é o responsável pelo evento em si: data, local, segurança, classificação etária, alvarás, venda de bebidas e tudo o que acontece no local.</li>
+        <li>Promoções e ofertas publicadas por parceiros são de responsabilidade de quem publicou. O CONNECT marca essas publicações como “Patrocinado”.</li>
+        <li>O organizador deve usar os dados do público que vê no painel só para conduzir o próprio evento, respeitando a LGPD.</li>
+      </ul>
+
+      <h2 id="t8">8. Funcionalidades pagas</h2>
+      <p>
+        Algumas funções poderão ser pagas no futuro (por exemplo, planos para organizadores ou presentes com valor).
+        Quando existirem, preço, forma de pagamento, reembolso e cancelamento serão informados de forma clara antes da
+        compra, em condições próprias que complementam estes Termos.
+      </p>
+
+      <h2 id="t9">9. Disponibilidade e limites</h2>
+      <p>
+        Trabalhamos para o CONNECT funcionar bem, mas ele depende de internet e de serviços de terceiros e pode ter
+        instabilidades. O CONNECT não se responsabiliza pelo conteúdo enviado por usuários, pela realização dos eventos nem
+        por ofertas de parceiros, dentro dos limites permitidos pela lei, incluindo o Código de Defesa do Consumidor.
+      </p>
+
+      <h2 id="t10">10. Encerrar sua conta</h2>
+      <p>
+        Você pode parar de usar o CONNECT quando quiser e pedir a exclusão da sua conta e dos seus dados pelo e-mail
+        {{ e.email }}. Veja na <a routerLink="/privacidade">Política de privacidade</a> o que pode ser guardado por obrigação legal.
+      </p>
+
+      <h2 id="t11">11. Mudanças nestes Termos</h2>
+      <p>
+        Podemos atualizar estes Termos. Quando a mudança for importante, avisaremos no app. A data da última atualização
+        fica sempre no topo desta página.
+      </p>
+
+      <h2 id="t12">12. Lei e foro</h2>
+      <p>
+        Estes Termos seguem as leis do Brasil. Fica eleito o foro da comarca de {{ e.foro }}, ressalvado o direito do
+        consumidor de propor ação no foro do seu domicílio.
+      </p>
+    </article>
+
+    <!-- =========================================================== PRIVACIDADE -->
+    <article *ngIf="doc === 'privacidade'" class="texto">
+      <p class="resumo">
+        <b>Resumo:</b> pedimos só o necessário para o evento funcionar. Seus dados privados (CPF, endereço, data de
+        nascimento) não aparecem para o público. Não vendemos seus dados. Você pode pedir para ver, corrigir ou apagar o
+        que é seu a qualquer momento.
+      </p>
+
+      <h2 id="p1">1. Quem cuida dos seus dados</h2>
+      <p>
+        O controlador dos dados é <b>{{ e.nome }}</b>, CNPJ {{ e.cnpj }}, {{ e.endereco }}. Para qualquer assunto sobre
+        privacidade, fale com nosso encarregado (DPO) pelo e-mail <b>{{ e.email }}</b>.
+      </p>
+
+      <h2 id="p2">2. Quais dados coletamos</h2>
+      <h3>Se você é público de um evento</h3>
+      <ul>
+        <li><b>Nome ou apelido</b> e <b>número da mesa</b> (quando o evento usa mesas): aparecem para o público e o organizador do evento.</li>
+        <li><b>Data de nascimento:</b> vista só por você e pelo organizador do evento. Usamos para mostrar a idade ao organizador e para avisar de aniversários no dia do evento (o público vê só o seu nome e o aviso de aniversário).</li>
+        <li><b>O que você envia:</b> pedidos de música, recados, presentes, fotos, mensagens, temas, reações, votos e participação em sorteios.</li>
+        <li><b>Identificador do aparelho:</b> um código aleatório criado quando você abre o app, sem e-mail nem senha, para saber quais envios são seus.</li>
+        <li><b>Presença:</b> se você está com o evento aberto agora, para mostrar o número de pessoas online. Não guardamos histórico disso.</li>
+      </ul>
+      <h3>Se você é organizador ou parceiro</h3>
+      <ul>
+        <li><b>Dados da conta:</b> nome, &#64;, e-mail e senha. A senha é guardada criptografada e ninguém consegue lê-la.</li>
+        <li><b>Perfil público:</b> foto, bio, redes sociais, publicações e stories que você decidir mostrar.</li>
+        <li><b>Cadastro privado:</b> nome completo, CPF, data de nascimento, celular e endereço. Só você vê esses dados.</li>
+        <li><b>Eventos:</b> título, data, local e a localização no mapa (do evento, não sua).</li>
+      </ul>
+      <h3>Dados técnicos</h3>
+      <ul>
+        <li>Registros de acesso (como endereço IP e data/hora), guardados pelos nossos provedores por segurança e para cumprir o Marco Civil da Internet.</li>
+        <li>Preferências salvas no seu aparelho (tema claro/escuro e a sessão de login). Não usamos cookies de propaganda.</li>
+        <li>No mapa, o botão “perto de mim” usa a localização do seu aparelho <b>só na sua tela</b>, se você permitir. Ela não é enviada nem guardada.</li>
+      </ul>
+
+      <h2 id="p3">3. Para que usamos e com qual base legal (LGPD)</h2>
+      <ul>
+        <li><b>Fazer o evento funcionar</b> (pedidos, recados, telão, chat, sorteios): execução do serviço que você pediu (art. 7º, V).</li>
+        <li><b>Cadastro completo do organizador</b> (CPF, endereço): identificar quem cria eventos, prevenir fraudes e cumprir obrigações legais e fiscais, inclusive em pagamentos futuros (art. 7º, II, V e IX).</li>
+        <li><b>Segurança</b> (limites anti-spam, bloqueio de tentativas, registros de acesso): legítimo interesse e obrigação legal (art. 7º, II e IX).</li>
+        <li><b>Aniversários do dia:</b> mostrar o aviso no evento, função ligada à data de nascimento que você informou ao entrar.</li>
+      </ul>
+      <p>Não vendemos nem alugamos seus dados e não os usamos para propaganda de terceiros.</p>
+
+      <h2 id="p4">4. Quem pode ver o quê</h2>
+      <ul>
+        <li><b>Público do evento:</b> seu nome/apelido, mesa e o que você enviou (pedidos, recados, fotos…).</li>
+        <li><b>Organizador do evento:</b> o mesmo, mais a sua data de nascimento e a lista de participantes do evento dele, para moderar e conduzir o evento.</li>
+        <li><b>Telão:</b> recados, fotos e outros envios podem ser projetados no local do evento.</li>
+        <li><b>Ninguém além de você:</b> CPF, endereço, celular e e-mail do cadastro do organizador.</li>
+      </ul>
+
+      <h2 id="p5">5. Com quem compartilhamos</h2>
+      <p>Usamos fornecedores que nos ajudam a operar o CONNECT, só para essa finalidade:</p>
+      <ul>
+        <li><b>Supabase:</b> banco de dados, login e armazenamento das imagens. Os servidores podem ficar fora do Brasil; nesses casos, a transferência segue as garantias da LGPD (art. 33).</li>
+        <li><b>OpenStreetMap:</b> imagens do mapa.</li>
+        <li><b>ViaCEP:</b> preenchimento do endereço a partir do CEP (só o CEP é enviado).</li>
+        <li><b>MusicBrainz:</b> busca de músicas (só o texto que você digita na busca é enviado).</li>
+        <li><b>Google Fonts:</b> fontes do app (o navegador baixa as fontes dos servidores do Google).</li>
+      </ul>
+      <p>Também podemos compartilhar dados quando a lei ou uma ordem judicial exigir.</p>
+
+      <h2 id="p6">6. Por quanto tempo guardamos</h2>
+      <ul>
+        <li><b>Stories:</b> saem do ar automaticamente em 24 horas.</li>
+        <li><b>Envios em eventos:</b> ficam enquanto o evento existir. O organizador pode apagá-los, e apagar o evento apaga tudo o que foi enviado nele.</li>
+        <li><b>Conta e cadastro:</b> enquanto a conta estiver ativa. Depois do pedido de exclusão, apagamos, exceto o que a lei mandar guardar (por exemplo, registros de acesso por 6 meses e dados fiscais pelo prazo legal).</li>
+      </ul>
+
+      <h2 id="p7">7. Seus direitos</h2>
+      <p>Pela LGPD (art. 18), você pode a qualquer momento:</p>
+      <ul>
+        <li>confirmar se tratamos seus dados e ter acesso a eles;</li>
+        <li>corrigir dados incompletos ou errados (o organizador pode fazer isso direto em “Dados da conta”);</li>
+        <li>pedir anonimização, bloqueio ou eliminação de dados desnecessários;</li>
+        <li>pedir a portabilidade e a exclusão dos seus dados;</li>
+        <li>saber com quem compartilhamos e revogar consentimentos.</li>
+      </ul>
+      <p>Para isso, escreva para <b>{{ e.email }}</b>. Respondemos em até 15 dias. Você também pode reclamar na ANPD (Autoridade Nacional de Proteção de Dados).</p>
+
+      <h2 id="p8">8. Segurança</h2>
+      <p>
+        Usamos conexão criptografada (HTTPS), senhas criptografadas, regras no banco de dados que impedem uma pessoa de ver
+        ou mudar os dados de outra, limites contra spam e tentativas repetidas, e restrições de tipo e tamanho das imagens.
+        Nenhum sistema é 100% seguro; se acontecer um incidente que traga risco a você, vamos avisar você e a ANPD.
+      </p>
+
+      <h2 id="p9">9. Crianças e adolescentes</h2>
+      <p>
+        O CONNECT não é feito para crianças. Menores de 18 anos só devem usar com autorização dos responsáveis, e os dados
+        de adolescentes são tratados sempre no seu melhor interesse (art. 14 da LGPD). Se você é responsável e acha que um
+        menor nos enviou dados sem autorização, fale com a gente para apagarmos.
+      </p>
+
+      <h2 id="p10">10. Mudanças nesta Política</h2>
+      <p>
+        Podemos atualizar esta Política. Quando a mudança for importante, avisaremos no app. A data da última atualização
+        fica sempre no topo desta página. Veja também os <a routerLink="/termos">Termos de uso</a>.
+      </p>
+    </article>
+
+    <p class="contato"><ion-icon name="mail-outline"></ion-icon> Dúvidas? {{ e.email }}</p>
+  </main>
+</div>

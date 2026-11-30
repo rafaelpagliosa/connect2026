@@ -2,6 +2,7 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavegacaoService } from './core/navegacao.service';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
+import { ToastController } from '@ionic/angular';
 import { filter } from 'rxjs/operators';
 
 import { BackendService } from './core/backend.service';
@@ -19,6 +20,9 @@ const TITULOS: Record<string, string> = {
   compartilhar: 'Chama a galera',
   sobre: 'Sobre',
   perfil: 'Seu perfil',
+  adm: 'Administração',
+  termos: 'Termos de uso',
+  privacidade: 'Privacidade',
 };
 
 /** Mensagens que alternam no título quando a pessoa sai da aba. */
@@ -34,8 +38,12 @@ export class AppComponent implements OnInit, OnDestroy {
     private router: Router,
     private titleService: Title,
     private backend: BackendService,
-    private nav: NavegacaoService // (começa a acompanhar a pilha de telas já na abertura)
+    private nav: NavegacaoService, // (começa a acompanhar a pilha de telas já na abertura)
+    private toast: ToastController
   ) { }
+
+  /** Último aviso de recusa mostrado (pra não repetir o mesmo aviso em sequência). */
+  private ultimaRecusa = { texto: '', em: 0 };
 
   theme: string | null = null;
 
@@ -51,6 +59,15 @@ export class AppComponent implements OnInit, OnDestroy {
     }
     document.body.classList.remove('dark', 'light');
     document.body.classList.add(this.theme);
+
+    // O banco recusou algo (anti-spam, evento encerrado, restringido…): avisa na tela
+    this.backend.recusa$.subscribe(async texto => {
+      const agora = Date.now();
+      if (texto === this.ultimaRecusa.texto && agora - this.ultimaRecusa.em < 4000) return;
+      this.ultimaRecusa = { texto, em: agora };
+      const t = await this.toast.create({ message: texto, duration: 3500, position: 'top', icon: 'alert-circle-outline', color: 'dark' });
+      await t.present();
+    });
 
     // Título da aba muda conforme a tela: "Músicas · #10 · CONNECTfest"
     this.router.events

@@ -1,0 +1,188 @@
+:host {
+  display: block;
+}
+
+.legal-pagina {
+  min-height: 100%;
+  background: var(--cf-bg);
+}
+
+// -------------------------------------------------------------- cabeçalho
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  height: var(--cf-header-h);
+  padding: env(safe-area-inset-top) 8px 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-bg);
+}
+
+.topo-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.topo-titulo {
+  text-align: center;
+  font-weight: 800;
+  font-size: 16px;
+}
+
+// --------------------------------------------------------------- conteúdo
+.conteudo {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 24px 16px 40px;
+}
+
+.cabeca {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin-bottom: 20px;
+
+  h1 {
+    margin: 0;
+    font: 800 28px/1.15 var(--cf-font-body);
+    letter-spacing: -.02em;
+  }
+}
+
+.selo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--cf-muted);
+
+  ion-icon {
+    font-size: 15px;
+    color: var(--cf-accent-text);
+  }
+}
+
+.data {
+  margin: 0;
+  font-size: 13px;
+  color: var(--cf-muted);
+}
+
+.trocar {
+  display: inline-flex;
+  align-self: flex-start;
+  gap: 4px;
+  margin-top: 6px;
+  padding: 4px;
+  border-radius: 999px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+
+  a {
+    padding: 7px 14px;
+    border-radius: 999px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cf-muted);
+    text-decoration: none;
+
+    &.on {
+      background: var(--cf-grad);
+      color: var(--cf-on-grad);
+    }
+  }
+}
+
+// ------------------------------------------------------------------ texto
+.texto {
+  font-size: 15px;
+  line-height: 1.65;
+  color: var(--cf-text);
+
+  h2 {
+    margin: 28px 0 8px;
+    font-size: 18px;
+    font-weight: 800;
+    scroll-margin-top: calc(var(--cf-header-h) + 12px);
+  }
+
+  h3 {
+    margin: 16px 0 6px;
+    font-size: 15px;
+    font-weight: 800;
+    color: var(--cf-accent-text);
+  }
+
+  p {
+    margin: 0 0 10px;
+  }
+
+  ul {
+    margin: 0 0 10px;
+    padding-left: 20px;
+  }
+
+  li {
+    margin-bottom: 6px;
+  }
+
+  li::marker {
+    color: var(--cf-accent-text);
+  }
+
+  a {
+    color: var(--cf-accent-text);
+    font-weight: 700;
+    text-decoration: none;
+  }
+}
+
+.resumo {
+  padding: 14px 16px;
+  border-radius: var(--cf-radius-lg, 16px);
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  border-left: 4px solid var(--cf-accent-text);
+}
+
+.contato {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 28px 0 0;
+  padding-top: 16px;
+  border-top: 1px solid var(--cf-border);
+  font-size: 14px;
+  color: var(--cf-muted);
+
+  ion-icon {
+    font-size: 18px;
+  }
+}
+
+@media (min-width: 1024px) {
+  .conteudo {
+    padding-top: 40px;
+  }
+
+  .cabeca h1 {
+    font-size: 36px;
+  }
+}

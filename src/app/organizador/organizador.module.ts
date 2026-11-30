@@ -13,12 +13,14 @@ import { NovaComponent } from './nova/nova.component';
 import { NovoEventoComponent } from './novo-evento/novo-evento.component';
 import { TelaoComponent } from './telao/telao.component';
 import { CompletarComponent } from './completar/completar.component';
+import { NovaSenhaComponent } from './nova-senha/nova-senha.component';
 import { cadastroCompletoGuard } from '../core/cadastro.guard';
 
 const routes: Routes = [
   // (área do organizador: quem não completou o cadastro vai pra "Complete seu cadastro")
   { path: 'conta', component: PainelComponent, canActivate: [cadastroCompletoGuard] },              // meus eventos
   { path: 'conta/entrar', component: EntrarComponent },       // login / cadastro
+  { path: 'conta/nova-senha', component: NovaSenhaComponent },  // link "redefinir senha" do e-mail
   { path: 'conta/completar', component: CompletarComponent },  // cadastro completo (CPF, endereço…)
   { path: 'conta/perfil', component: ContaPerfilComponent, canActivate: [cadastroCompletoGuard] },  // meu perfil
   { path: 'conta/nova', component: NovaComponent, canActivate: [cadastroCompletoGuard] },           // nova publicação
@@ -40,6 +42,7 @@ const routes: Routes = [
     NovoEventoComponent,
     TelaoComponent,
     CompletarComponent,
+    NovaSenhaComponent,
   ],
 })
 export class OrganizadorModule { }

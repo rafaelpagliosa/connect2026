@@ -13,6 +13,22 @@ const routes: Routes = [
     path: 'mapa',
     loadChildren: () => import('./site/site-mapa.module').then(m => m.SiteMapaModule)
   },
+  // Termos de uso e Política de privacidade
+  {
+    path: 'termos',
+    data: { doc: 'termos' },
+    loadChildren: () => import('./site/site-legal.module').then(m => m.SiteLegalModule)
+  },
+  {
+    path: 'privacidade',
+    data: { doc: 'privacidade' },
+    loadChildren: () => import('./site/site-legal.module').then(m => m.SiteLegalModule)
+  },
+  // Painel administrativo
+  {
+    path: 'adm',
+    loadChildren: () => import('./adm/adm.module').then(m => m.AdmModule)
+  },
   // Público (quem está no evento)
   {
     path: 'evento',

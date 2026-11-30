@@ -4,6 +4,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { BackendService } from '../../core/backend.service';
 import { Papel } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
+import { SupabaseService } from '../../core/supabase.service';
 
 type Campo = 'nome' | 'handle' | 'email' | 'senha' | 'aceite';
 
@@ -19,9 +20,11 @@ export class EntrarComponent {
     private backend: BackendService,
     private sessao: SessaoService,
     private router: Router,
-    private route: ActivatedRoute
+    private route: ActivatedRoute,
+    private supabase: SupabaseService
   ) {
-    if (this.route.snapshot.queryParamMap.get('modo') === 'cadastro') this.modo = 'cadastro';
+    const modo = this.route.snapshot.queryParamMap.get('modo');
+    if (modo === 'cadastro' || modo === 'esqueci') this.modo = modo;
   }
 
   readonly papeis: { id: Papel; icone: string; nome: string; desc: string; rotuloNome: string; exemploNome: string }[] = [
@@ -35,7 +38,9 @@ export class EntrarComponent {
       rotuloNome: 'Nome do estabelecimento', exemploNome: 'Ex.: Bar do Zé' },
   ];
 
-  modo: 'entrar' | 'cadastro' = 'entrar';
+  modo: 'entrar' | 'cadastro' | 'esqueci' = 'entrar';
+  /** E-mail de recuperação já enviado (mostra a confirmação). */
+  enviado = false;
   nome = '';
   handle = '';
   email = '';
@@ -55,8 +60,9 @@ export class EntrarComponent {
     return this.papeis.find(p => p.id === this.papel)!;
   }
 
-  trocarModo(m: 'entrar' | 'cadastro'): void {
+  trocarModo(m: 'entrar' | 'cadastro' | 'esqueci'): void {
     this.modo = m;
+    this.enviado = false;
     this.erro = '';
     this.erros = {};
     this.verSenha = false;
@@ -83,7 +89,7 @@ export class EntrarComponent {
   get forcaSenha(): number {
     const s = this.senha;
     if (!s) return 0;
-    if (s.length < 6) return 1;
+    if (s.length < 8) return 1;
     let pontos = 2;
     if (s.length >= 8 && /[a-zA-Z]/.test(s) && /\d/.test(s)) pontos = 3;
     if (s.length >= 10 && /[a-z]/.test(s) && /[A-Z]/.test(s) && /\d/.test(s) && /[^a-zA-Z0-9]/.test(s)) pontos = 4;
@@ -91,7 +97,7 @@ export class EntrarComponent {
   }
 
   get textoForca(): string {
-    return ['', 'Curta demais (mínimo 6)', 'Aceitável', 'Boa', 'Forte'][this.forcaSenha];
+    return ['', 'Curta demais (mínimo 8)', 'Aceitável', 'Boa', 'Forte'][this.forcaSenha];
   }
 
   // ---------------------------------------------------------------- ações
@@ -119,6 +125,26 @@ export class EntrarComponent {
     }
   }
 
+  /** "Esqueci minha senha": manda o link pro e-mail. */
+  async enviarRecuperacao(): Promise<void> {
+    if (this.carregando) return;
+    this.erro = '';
+    this.erros = {};
+    if (!this.emailValido(this.email)) {
+      this.erros.email = 'Digite o e-mail da sua conta.';
+      return;
+    }
+    this.carregando = true;
+    try {
+      await this.supabase.enviarRecuperacao(this.email);
+      this.enviado = true;
+    } catch (e: any) {
+      this.erro = e.message;
+    } finally {
+      this.carregando = false;
+    }
+  }
+
   async cadastrar(): Promise<void> {
     if (this.carregando) return;
     this.erro = '';
@@ -126,7 +152,7 @@ export class EntrarComponent {
     if (this.nome.trim().length < 2) this.erros.nome = 'Digite o nome que vai aparecer no seu perfil.';
     if (this.handle.length < 3) this.erros.handle = 'O @ precisa de pelo menos 3 letras ou números.';
     if (!this.emailValido(this.email)) this.erros.email = 'Digite um e-mail válido.';
-    if (this.senha.length < 6) this.erros.senha = 'A senha precisa de pelo menos 6 caracteres.';
+    if (this.senha.length < 8) this.erros.senha = 'A senha precisa de pelo menos 8 caracteres.';
     if (!this.aceite) this.erros.aceite = 'Para criar a conta, aceite os termos.';
     if (Object.keys(this.erros).length) return;
 

@@ -1,0 +1,56 @@
+<div class="cf-page tela-form">
+  <app-org-header titulo="" voltarPara="/conta/entrar"></app-org-header>
+
+  <main class="cf-wrap">
+    <section class="topo">
+      <span class="selo"><ion-icon name="key-outline"></ion-icon> Recuperar acesso</span>
+      <h1 class="titulo">{{ linkValido ? 'Crie uma senha nova' : 'Link inválido' }}</h1>
+      <p class="sub">{{ linkValido ? 'Escolha uma senha que você não usa em outros sites.' : erroLink }}</p>
+    </section>
+
+    <form *ngIf="linkValido; else pedirNovo" class="cartao" (ngSubmit)="salvar()" autocomplete="on" novalidate>
+      <div class="campo" [class.com-erro]="erros.senha">
+        <label for="n-senha">Senha nova</label>
+        <div class="entrada">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input id="n-senha" name="senha" [type]="verSenha ? 'text' : 'password'" [(ngModel)]="senha"
+            (ngModelChange)="erros.senha = ''" autocomplete="new-password" placeholder="Mínimo de 8 caracteres">
+          <button type="button" class="olho" (click)="verSenha = !verSenha" [attr.aria-label]="verSenha ? 'Ocultar senha' : 'Mostrar senha'">
+            <ion-icon [name]="verSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+          </button>
+        </div>
+        <div *ngIf="senha" class="forca" [attr.data-nivel]="forcaSenha" aria-live="polite">
+          <span class="barras"><i></i><i></i><i></i><i></i></span>
+          <small>{{ textoForca }}</small>
+        </div>
+        <small *ngIf="erros.senha" class="msg-erro">{{ erros.senha }}</small>
+      </div>
+
+      <div class="campo" [class.com-erro]="erros.confirmar">
+        <label for="n-confirmar">Repita a senha</label>
+        <div class="entrada">
+          <ion-icon name="lock-closed-outline"></ion-icon>
+          <input id="n-confirmar" name="confirmar" [type]="verSenha ? 'text' : 'password'" [(ngModel)]="confirmar"
+            (ngModelChange)="erros.confirmar = ''" autocomplete="new-password" placeholder="Digite de novo">
+        </div>
+        <small *ngIf="erros.confirmar" class="msg-erro">{{ erros.confirmar }}</small>
+      </div>
+
+      <p *ngIf="erro" class="alerta" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> {{ erro }}</p>
+
+      <button type="submit" class="cf-btn cf-btn--block" [disabled]="carregando">
+        {{ carregando ? 'Salvando…' : 'Salvar senha nova' }} <ion-icon *ngIf="!carregando" name="checkmark"></ion-icon>
+      </button>
+    </form>
+
+    <ng-template #pedirNovo>
+      <div class="cartao enviado">
+        <span class="enviado-icone"><ion-icon name="time-outline"></ion-icon></span>
+        <p>Os links de recuperação valem por pouco tempo e só funcionam uma vez.</p>
+        <a class="cf-btn cf-btn--block" routerLink="/conta/entrar" [queryParams]="{ modo: 'esqueci' }" [replaceUrl]="true">Pedir um link novo</a>
+      </div>
+    </ng-template>
+
+    <p class="seguro"><ion-icon name="shield-checkmark-outline"></ion-icon> Sua senha é criptografada. Nem a equipe do CONNECT consegue ver.</p>
+  </main>
+</div>
