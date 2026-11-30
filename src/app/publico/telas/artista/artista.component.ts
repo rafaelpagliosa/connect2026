@@ -87,7 +87,7 @@ export class ArtistaComponent implements OnInit, OnDestroy {
     // (promo de parceiro fica só no feed do evento)
     this.publicacoes = [
       ...this.backend.publicacoes(c).filter(p => p.autorId === this.evento?.donoId),
-      ...(this.dono ? this.backend.publicacoesDoPerfil(this.dono.id) : []),
+      ...(this.dono ? this.backend.publicacoesDoPerfil(this.dono.id).filter(p => p.visivel !== false) : []),
     ];
     this.curtidasTotais = this.publicacoes.reduce((t, p) => t + p.curtidas.length, 0);
     this.presentes = this.presenteService.recentes(c);

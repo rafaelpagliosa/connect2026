@@ -166,3 +166,20 @@
     margin-top: 2px;
   }
 }
+
+.onde-aparece {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cf-muted);
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 16px;
+    color: var(--cf-accent-text);
+  }
+}

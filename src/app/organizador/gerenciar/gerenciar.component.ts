@@ -366,10 +366,13 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   }
 
   // --------------------------------------------------------- publicar
-  async usarPronta(p: Publicacao): Promise<void> {
-    if (!this.conta) return;
-    this.backend.publicarPronta(this.codigo, this.conta.id, p.id);
-    (await this.toast.create({ message: 'Publicação pronta publicada no evento', duration: 1800, position: 'top' })).present();
+  /** Mostra/oculta uma publicação do perfil em todos os eventos. */
+  async alternarVisivel(p: Publicacao): Promise<void> {
+    try {
+      await this.backend.alternarVisibilidade(p.id, p.visivel === false);
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3000, position: 'top' })).present();
+    }
   }
 
   async escolheuImagem(ev: Event): Promise<void> {
@@ -385,12 +388,13 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       return;
     }
     try {
-      this.backend.publicar(this.codigo, this.conta.id, this.textoPub, this.imagemPub);
+      // a publicação é do perfil: aparece em todos os eventos (dá pra ocultar depois)
+      this.backend.salvarNoPerfil(this.conta.id, this.textoPub, this.imagemPub);
       this.textoPub = '';
       this.imagemPub = undefined;
       (await this.toast.create({
-        message: this.ehDono ? 'Publicado no feed do evento' : 'Promoção publicada no feed do evento',
-        duration: 2000, position: 'top',
+        message: this.ehDono ? 'Publicado no feed dos seus eventos' : 'Promoção publicada nos eventos em que você é parceiro',
+        duration: 2200, position: 'top',
       })).present();
     } catch (e: any) {
       (await this.toast.create({ message: e.message, duration: 2500, position: 'top' })).present();

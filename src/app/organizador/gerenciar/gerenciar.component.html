@@ -298,7 +298,7 @@
     <section *ngIf="aba === 'publicar'" class="org-secao">
       <div *ngIf="!ehDono" class="org-aviso">
         <ion-icon name="pricetag"></ion-icon>
-        <span>Suas publicações aparecem no feed do evento como <b>Patrocinado</b>.</span>
+        <span>Suas publicações aparecem no feed dos eventos em que você é parceiro, como <b>Patrocinado</b>.</span>
       </div>
 
       <form class="org-card org-form" (ngSubmit)="publicar()" autocomplete="off">
@@ -324,21 +324,31 @@
           </div>
         </div>
 
+        <span class="meta">Vale pra todos os seus eventos (não precisa publicar em cada um).</span>
         <button type="submit" class="cf-btn cf-btn--block">Publicar</button>
       </form>
 
       <ng-container *ngIf="prontas.length">
-        <h3 class="org-secao-titulo">Suas publicações prontas <a routerLink="/conta/perfil" class="cf-link">ver todas</a></h3>
-        <div class="prontas" appSetas>
-          <div *ngFor="let p of prontas" class="pronta">
-            <img *ngIf="p.imagem" [src]="p.imagem" alt="">
-            <span *ngIf="!p.imagem" class="pronta-txt">{{ p.texto }}</span>
-            <button type="button" class="org-mini-btn primario" (click)="usarPronta(p)">Publicar</button>
+        <h3 class="org-secao-titulo">Suas publicações <a routerLink="/conta/perfil" class="cf-link">ver no perfil</a></h3>
+        <div class="org-lista">
+          <div *ngFor="let p of prontas" class="org-item" [class.oculta]="p.visivel === false">
+            <img *ngIf="p.imagem" [src]="p.imagem" class="pub-thumb" alt="">
+            <span class="org-item-info">
+              <b>{{ p.visivel === false ? 'Oculta' : 'Visível nos eventos' }} <small class="meta">· {{ p.criadoEm | tempo }}</small></b>
+              <span>{{ p.texto }}</span>
+            </span>
+            <button type="button" class="org-mini-btn" (click)="alternarVisivel(p)"
+              [attr.aria-label]="p.visivel === false ? 'Mostrar nos eventos' : 'Ocultar dos eventos'">
+              <ion-icon [name]="p.visivel === false ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+            </button>
+            <button type="button" class="org-mini-btn perigo" (click)="apagarPub(p)" aria-label="Apagar">
+              <ion-icon name="trash-outline"></ion-icon>
+            </button>
           </div>
         </div>
       </ng-container>
 
-      <h3 class="org-secao-titulo">Publicações do evento</h3>
+      <h3 *ngIf="publicacoes.length" class="org-secao-titulo">Publicadas só neste evento</h3>
       <div class="org-lista">
         <div *ngFor="let p of publicacoes" class="org-item">
           <img *ngIf="p.imagem" [src]="p.imagem" class="pub-thumb" alt="">

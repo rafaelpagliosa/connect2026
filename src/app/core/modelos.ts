@@ -106,6 +106,7 @@ export interface Publicacao {
   texto: string;
   imagem?: string;
   promo: boolean;      // promoção de parceiro (aparece como "Patrocinado")
+  visivel?: boolean;   // do perfil: aparece nos eventos? (false = oculta)
   curtidas: string[];  // ids de participantes
   criadoEm: number;
 }

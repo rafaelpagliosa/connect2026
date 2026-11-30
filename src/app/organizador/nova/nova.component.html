@@ -50,23 +50,12 @@
       <textarea name="texto" class="cf-field" rows="3" maxlength="300" [(ngModel)]="texto"
         [placeholder]="ehParceiro ? 'Ex.: Chopp em dobro até as 23h' : 'Escreve uma legenda…'"></textarea>
 
-      <button type="button" class="switch-linha" (click)="guardarNoPerfil = !guardarNoPerfil">
-        <span>Guardar como publicação pronta <small>(reusa em qualquer evento)</small></span>
-        <span class="cf-switch" [class.on]="guardarNoPerfil"></span>
-      </button>
+      <p class="onde-aparece">
+        <ion-icon name="globe-outline"></ion-icon>
+        Aparece no feed de todos os {{ ehParceiro ? 'eventos em que você é parceiro' : 'seus eventos' }}. Dá pra ocultar depois no seu perfil.
+      </p>
 
-      <div *ngIf="eventos.length">
-        <span class="cf-label">Publicar agora em</span>
-        <div class="eventos">
-          <button type="button" *ngFor="let ev of eventos" class="cf-chip ev" [class.cf-chip--grad]="publicarEm.has(ev.codigo)"
-            (click)="alternarEvento(ev.codigo)" [attr.aria-pressed]="publicarEm.has(ev.codigo)">
-            <ion-icon [name]="publicarEm.has(ev.codigo) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
-            #{{ ev.codigo }} · {{ ev.titulo }}
-          </button>
-        </div>
-      </div>
-
-      <button type="submit" class="cf-btn cf-btn--block">Compartilhar</button>
+      <button type="submit" class="cf-btn cf-btn--block">Publicar</button>
     </form>
   </main>
 

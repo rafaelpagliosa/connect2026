@@ -406,3 +406,19 @@
   font-size: 14px;
   cursor: pointer;
 }
+
+// publicação oculta (na grade do perfil)
+.tile-oculta {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .7);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+}

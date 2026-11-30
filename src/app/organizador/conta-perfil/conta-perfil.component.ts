@@ -128,19 +128,17 @@ export class ContaPerfilComponent implements OnInit, OnDestroy {
     this.aberta = p;
   }
 
-  async publicarEm(ev: Evento): Promise<void> {
-    if (!this.conta || !this.aberta) return;
+  /** Mostra/oculta a publicação em todos os eventos. */
+  async alternarVisivel(p: Publicacao): Promise<void> {
     try {
-      this.backend.publicarPronta(ev.codigo, this.conta.id, this.aberta.id);
-      (await this.toast.create({ message: `Publicado no evento #${ev.codigo}`, duration: 1800, position: 'top' })).present();
-      this.aberta = undefined;
+      await this.backend.alternarVisibilidade(p.id, p.visivel === false);
     } catch (e: any) {
-      (await this.toast.create({ message: e.message, duration: 2500, position: 'top' })).present();
+      (await this.toast.create({ message: e.message, duration: 3000, position: 'top' })).present();
     }
   }
 
   apagar(): void {
-    if (this.aberta && confirm('Apagar essa publicação pronta?')) {
+    if (this.aberta && confirm('Apagar essa publicação? Ela some de todos os eventos.')) {
       this.backend.apagarPublicacao(this.aberta.id);
       this.aberta = undefined;
     }

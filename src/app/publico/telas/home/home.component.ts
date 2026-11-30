@@ -115,7 +115,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const jaNoEvento = new Set(doEvento.map(chave));
     const doPerfil = [ev.donoId, ...ev.parceiros]
       .flatMap(id => this.backend.publicacoesDoPerfil(id))
-      .filter(p => !jaNoEvento.has(chave(p)));
+      .filter(p => p.visivel !== false && !jaNoEvento.has(chave(p)));
     return [...doEvento, ...doPerfil].sort((a, b) => b.criadoEm - a.criadoEm);
   }
 

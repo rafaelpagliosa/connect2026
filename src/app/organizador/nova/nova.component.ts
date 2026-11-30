@@ -5,12 +5,12 @@ import { ToastController } from '@ionic/angular';
 import { BackendService } from '../../core/backend.service';
 import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
-import { Conta, Evento } from '../../core/modelos';
+import { Conta } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
 
 /**
  * /conta/nova — nova publicação (estilo Instagram).
- * Guarda como "pronta" no perfil e/ou publica direto em eventos.
+ * A publicação é do perfil: aparece no feed de todos os eventos (dá pra ocultar no perfil).
  */
 @Component({
   selector: 'app-nova',
@@ -33,11 +33,8 @@ export class NovaComponent implements OnInit {
   readonly exemplos = IMAGENS_EXEMPLO;
 
   conta?: Conta;
-  eventos: Evento[] = [];
   imagem?: string;
   texto = '';
-  guardarNoPerfil = true;
-  publicarEm = new Set<string>();
 
   ngOnInit(): void {
     this.conta = this.sessao.conta;
@@ -45,7 +42,6 @@ export class NovaComponent implements OnInit {
       this.router.navigateByUrl('/conta/entrar');
       return;
     }
-    this.eventos = this.backend.eventosDaConta(this.conta.id);
   }
 
   /** O Ionic reaproveita a tela: relê ?tipo=story e limpa o formulário a cada entrada. */
@@ -53,7 +49,6 @@ export class NovaComponent implements OnInit {
     this.modo = this.route.snapshot.queryParamMap.get('tipo') === 'story' ? 'story' : 'publicacao';
     this.texto = '';
     this.imagem = this.modo === 'story' ? this.exemplos[0].url : undefined;
-    this.publicarEm.clear();
     this.ngOnInit();
   }
 
@@ -84,28 +79,15 @@ export class NovaComponent implements OnInit {
     if (arq) this.imagem = await reduzirImagem(arq, 900);
   }
 
-  alternarEvento(codigo: string): void {
-    this.publicarEm.has(codigo) ? this.publicarEm.delete(codigo) : this.publicarEm.add(codigo);
-  }
-
   async compartilhar(): Promise<void> {
     if (!this.conta) return;
     if (!this.texto.trim()) {
       (await this.toast.create({ message: 'Escreve uma legenda.', duration: 1800, position: 'top' })).present();
       return;
     }
-    if (!this.guardarNoPerfil && this.publicarEm.size === 0) {
-      (await this.toast.create({ message: 'Guarda no perfil ou escolhe um evento pra publicar.', duration: 2200, position: 'top' })).present();
-      return;
-    }
-    if (this.guardarNoPerfil) this.backend.salvarNoPerfil(this.conta.id, this.texto, this.imagem);
-    this.publicarEm.forEach(codigo => this.backend.publicar(codigo, this.conta!.id, this.texto, this.imagem));
-
-    const n = this.publicarEm.size;
-    (await this.toast.create({
-      message: n ? `Publicado em ${n} ${n === 1 ? 'evento' : 'eventos'}` : 'Guardado nas suas publicações prontas',
-      duration: 2000, position: 'top',
-    })).present();
+    // a publicação é do perfil: vale pra todos os eventos (dá pra ocultar depois)
+    this.backend.salvarNoPerfil(this.conta.id, this.texto, this.imagem);
+    (await this.toast.create({ message: 'Publicado! Aparece no feed dos seus eventos.', duration: 2000, position: 'top' })).present();
     this.router.navigateByUrl('/conta/perfil');
   }
 }

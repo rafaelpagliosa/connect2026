@@ -16,7 +16,7 @@
           <span class="mais-story" (click)="novoStory($event)" aria-hidden="true"><ion-icon name="add"></ion-icon></span>
         </button>
         <div class="cf-profile-stats">
-          <div><b>{{ prontas.length }}</b><span>prontas</span></div>
+          <div><b>{{ prontas.length }}</b><span>publicações</span></div>
           <div><b>{{ eventos.length }}</b><span>eventos</span></div>
           <div><b>{{ redesPreenchidas.length }}</b><span>links</span></div>
         </div>
@@ -45,7 +45,7 @@
 
       <p class="dica-perfil">
         <ion-icon name="information-circle-outline"></ion-icon>
-        Este perfil vale pra todos os seus eventos. As publicações prontas você publica em qualquer evento com 1 toque.
+        Este perfil e as suas publicações valem pra todos os seus eventos. Oculte uma publicação quando não quiser que ela apareça.
       </p>
     </section>
 
@@ -68,10 +68,10 @@
       </div>
     </section>
 
-    <!-- Grade de publicações prontas -->
+    <!-- Grade de publicações (do perfil: aparecem em todos os eventos) -->
     <section>
       <div class="cf-tabs">
-        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações prontas</span>
+        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações</span>
       </div>
       <div class="cf-grid">
         <button type="button" class="cf-grid-item nova" routerLink="/conta/nova" aria-label="Nova publicação">
@@ -81,6 +81,7 @@
           [attr.aria-label]="p.texto">
           <img *ngIf="p.imagem" [src]="p.imagem" alt="" loading="lazy">
           <span *ngIf="!p.imagem" class="tile-texto">{{ p.texto }}</span>
+          <span *ngIf="p.visivel === false" class="tile-oculta"><ion-icon name="eye-off"></ion-icon> Oculta</span>
         </button>
       </div>
     </section>
@@ -96,21 +97,21 @@
 <!-- Publicação pronta aberta -->
 <div class="sheet" *ngIf="aberta as p" appFechaNoVoltar (voltar)="aberta = undefined">
   <div class="sheet-overlay" (click)="aberta = undefined"></div>
-  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Publicação pronta">
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Publicação">
     <span class="sheet-grip"></span>
     <img *ngIf="p.imagem" [src]="p.imagem" class="pronta-img" alt="">
     <p class="pronta-texto">{{ p.texto }}</p>
 
-    <span class="cf-label">Publicar agora em</span>
-    <div class="eventos-chips">
-      <button type="button" *ngFor="let ev of eventos" class="cf-chip ev-chip" (click)="publicarEm(ev)">
-        #{{ ev.codigo }} · {{ ev.titulo }}
-      </button>
-      <span *ngIf="eventos.length === 0" class="sem-bio">Você ainda não tem eventos.</span>
-    </div>
+    <button type="button" class="switch-linha" (click)="alternarVisivel(p)">
+      <span>
+        Visível nos eventos
+        <small>{{ p.visivel === false ? 'Oculta: não aparece em nenhum evento' : 'Aparece no feed de todos os seus eventos' }}</small>
+      </span>
+      <span class="cf-switch" [class.on]="p.visivel !== false"></span>
+    </button>
 
     <button type="button" class="cf-btn cf-btn--ghost cf-btn--block perigo" (click)="apagar()">
-      <ion-icon name="trash-outline"></ion-icon> Apagar publicação pronta
+      <ion-icon name="trash-outline"></ion-icon> Apagar publicação
     </button>
   </div>
 </div>

@@ -720,6 +720,28 @@ export class BackendService {
     return this.publicar(codigo, contaId, pronta.texto, pronta.imagem);
   }
 
+  /**
+   * Publicação do perfil: mostrar ou ocultar nos eventos (sem apagar).
+   * (no banco precisa do script 015)
+   */
+  async alternarVisibilidade(id: string, visivel: boolean): Promise<void> {
+    if (!this.socialNoSupabase) {
+      const p = this.db.publicacoes.find(x => x.id === id);
+      if (p) { p.visivel = visivel; this.salvar(); }
+      return;
+    }
+    const p = this.acharPublicacao(id);
+    const antes = p?.visivel;
+    if (p) { p.visivel = visivel; this.mudou$.next(); }
+    const { error } = await this.supabase.cliente.from('publicacoes').update({ visivel }).eq('id', id);
+    if (error) {
+      if (p) { p.visivel = antes; this.mudou$.next(); }
+      this.erro(/visivel|schema cache|column/i.test(error.message)
+        ? 'Rode o script 015 no Supabase pra poder ocultar publicações.' : error.message);
+    }
+    this.agendarBuscaSocial(0);
+  }
+
   apagarPublicacao(id: string): void {
     if (this.socialNoSupabase) return this.apagarPublicacaoRemota(id);
     this.db.publicacoes = this.db.publicacoes.filter(p => p.id !== id);
@@ -1634,6 +1656,7 @@ export class BackendService {
     }
     const paraPub = (x: any): Publicacao => ({
       id: x.id, codigo: x.codigo ?? '', autorId: x.autor_id, texto: x.texto, imagem: x.imagem || undefined, promo: x.promo,
+      visivel: x.visivel !== false,
       curtidas: (x.publicacao_curtidas || []).map((c: any) => c.participante_id), criadoEm: Date.parse(x.criado_em),
     });
     const porEvento = new Map<string, Publicacao[]>(codigos.map(c => [c, []]));
