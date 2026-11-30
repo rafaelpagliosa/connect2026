@@ -309,3 +309,42 @@ export function tempoRelativo(ts: number): string {
   if (h < 24) return `${h} h`;
   return `${Math.round(h / 24)} d`;
 }
+
+
+// ------------------------------------------------ dia do evento / aniversário
+export type SituacaoEvento = 'antes' | 'aberto' | 'depois' | 'finalizado';
+
+/**
+ * O evento está aberto agora? Com data: do dia às 00:00 até as 06:00 do dia
+ * seguinte (show que passa da meia-noite). Sem data: aberto até finalizar.
+ * (A mesma regra vale no banco — script 014.)
+ */
+export function situacaoEvento(e: Pick<Evento, 'data' | 'encerradoEm'> | undefined, agora = new Date()): SituacaoEvento {
+  if (!e) return 'aberto';
+  if (e.encerradoEm) return 'finalizado';
+  if (!e.data) return 'aberto';
+  const [a, m, d] = e.data.split('-').map(Number);
+  const inicio = new Date(a, m - 1, d, 0, 0, 0);
+  const fim = new Date(a, m - 1, d + 1, 6, 0, 0);
+  if (agora < inicio) return 'antes';
+  if (agora >= fim) return 'depois';
+  return 'aberto';
+}
+
+/** Faz aniversário hoje? (29/02 comemora em 28/02 nos anos que não têm 29) */
+export function aniversarioHoje(nascimento?: string, agora = new Date()): boolean {
+  if (!nascimento) return false;
+  const [, m, d] = nascimento.split('-').map(Number);
+  const mh = agora.getMonth() + 1;
+  const dh = agora.getDate();
+  if (m === mh && d === dh) return true;
+  const bissexto = (y: number) => (y % 4 === 0 && y % 100 !== 0) || y % 400 === 0;
+  return m === 2 && d === 29 && mh === 2 && dh === 28 && !bissexto(agora.getFullYear());
+}
+
+/** "sáb, 12/12" a partir de 'AAAA-MM-DD'. */
+export function diaCurto(data?: string): string {
+  if (!data) return '';
+  const [a, m, d] = data.split('-').map(Number);
+  return new Date(a, m - 1, d).toLocaleDateString('pt-BR', { weekday: 'short', day: '2-digit', month: '2-digit' });
+}

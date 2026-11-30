@@ -5,8 +5,14 @@ import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 
 import { BackendService } from '../../core/backend.service';
-import { Conta, Evento, NOMES_TIPO, dataEvento } from '../../core/modelos';
+import { Conta, Evento, NOMES_TIPO, dataEvento, diaCurto, situacaoEvento } from '../../core/modelos';
 import { CENTRO_BRASIL, camadaMapa, iconeTipo, minhaPosicao, pino } from '../../compartilhado/mapa';
+
+type Filtro = 'todos' | 'hoje' | 'amanha' | 'fds' | 'semana' | 'data';
+
+function iso(d: Date): string {
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
 
 /**
  * Mapa com os próximos eventos (os que têm localização).
@@ -67,13 +73,70 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
     this.mapa = undefined;
   }
 
-  /** Com localização e que ainda vão acontecer (ou estão ao vivo agora). */
-  private proximos(): Evento[] {
+  // ------------------------------------------------------- filtro de datas
+  readonly filtros: { id: Filtro; rotulo: string }[] = [
+    { id: 'todos', rotulo: 'Todos' },
+    { id: 'hoje', rotulo: 'Hoje' },
+    { id: 'amanha', rotulo: 'Amanhã' },
+    { id: 'fds', rotulo: 'Fim de semana' },
+    { id: 'semana', rotulo: 'Próximos 7 dias' },
+  ];
+  filtro: Filtro = 'todos';
+  /** 'AAAA-MM-DD' quando a pessoa escolhe um dia */
+  dataEscolhida = '';
+  readonly hojeIso = iso(new Date());
+
+  escolherFiltro(f: Filtro): void {
+    this.filtro = f;
+    if (f !== 'data') this.dataEscolhida = '';
+    this.aplicarFiltro();
+  }
+
+  escolheuData(): void {
+    this.filtro = this.dataEscolhida ? 'data' : 'todos';
+    this.aplicarFiltro();
+  }
+
+  get rotuloData(): string {
+    return this.dataEscolhida ? diaCurto(this.dataEscolhida) : 'Escolher data';
+  }
+
+  private aplicarFiltro(): void {
+    this.escolhido = undefined;
+    this.eventos = this.proximos();
+    this.desenhar(true);
+  }
+
+  /** Intervalo de datas do filtro (inclusive). Sem data no evento = só em "Todos". */
+  private intervalo(): [string, string] | null {
     const hoje = new Date();
-    const hojeTxt = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    const dia = (n: number) => iso(new Date(hoje.getFullYear(), hoje.getMonth(), hoje.getDate() + n));
+    switch (this.filtro) {
+      case 'hoje': return [dia(0), dia(0)];
+      case 'amanha': return [dia(1), dia(1)];
+      case 'semana': return [dia(0), dia(6)];
+      case 'fds': {
+        const dow = hoje.getDay(); // 0 dom … 6 sáb
+        if (dow === 0) return [dia(0), dia(0)];               // domingo: só hoje
+        if (dow === 6) return [dia(0), dia(1)];               // sábado: sáb e dom
+        const ateSexta = 5 - dow;
+        return [dia(Math.max(0, ateSexta)), dia(ateSexta + 2)]; // sex → dom
+      }
+      case 'data': return this.dataEscolhida ? [this.dataEscolhida, this.dataEscolhida] : null;
+      default: return null;
+    }
+  }
+
+  /** Com localização, ainda abertos (ou por acontecer) e dentro do filtro de datas. */
+  private proximos(): Evento[] {
+    const faixa = this.intervalo();
     return this.backend.eventosTodos()
       .filter(e => e.lat != null && e.lng != null)
-      .filter(e => !e.encerradoEm && (e.aoVivo || !e.data || e.data >= hojeTxt))
+      .filter(e => {
+        const s = situacaoEvento(e);
+        return s === 'aberto' || s === 'antes';
+      })
+      .filter(e => !faixa || (!!e.data && e.data >= faixa[0] && e.data <= faixa[1]))
       .sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
   }
 

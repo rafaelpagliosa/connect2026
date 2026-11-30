@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../../core/backend.service';
-import { Evento, NOMES_TIPO, dataEvento } from '../../../core/modelos';
+import { Evento, NOMES_TIPO, dataEvento, diaCurto, situacaoEvento } from '../../../core/modelos';
 import { PerfilService } from '../../services/perfil.service';
 
 /**
@@ -64,7 +64,8 @@ export class InicioComponent implements OnInit {
       const codigo = params.get('codigo');
       if (codigo) {
         this.codigo = codigo;
-        this.irParaPerfil();
+        this.evento = this.backend.evento(codigo);
+        this.antesDoDia().then(antes => { if (!antes) this.irParaPerfil(); });
       }
     });
   }
@@ -72,6 +73,7 @@ export class InicioComponent implements OnInit {
   async entrar() {
     this.codigo = String(this.codigo || '').trim();
     this.evento = this.backend.evento(this.codigo);
+    if (this.evento && await this.antesDoDia()) return;
     if (this.codigo && !this.evento) {
       const toast = await this.toastController.create({
         message: `Não achamos o evento #${this.codigo}. Confere o número?`,
@@ -146,6 +148,20 @@ export class InicioComponent implements OnInit {
       aceitouEm: new Date().toISOString(),
     });
     this.irParaEvento();
+  }
+
+  /** Evento com data no futuro: ainda não deixa entrar (avisa o dia). */
+  private async antesDoDia(): Promise<boolean> {
+    if (situacaoEvento(this.evento) !== 'antes') return false;
+    this.etapa = 'codigo';
+    this.isLoading = false;
+    const toast = await this.toastController.create({
+      message: `O evento "${this.evento!.titulo}" é ${diaCurto(this.evento!.data)}. A entrada abre no dia!`,
+      duration: 3500,
+      position: 'top',
+    });
+    toast.present();
+    return true;
   }
 
   /** Data real, no passado e depois de 1900. */

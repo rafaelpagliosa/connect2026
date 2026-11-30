@@ -53,7 +53,7 @@
 .contador {
   position: absolute;
   z-index: 500;
-  top: 12px;
+  top: 62px;
   left: 50%;
   transform: translateX(-50%);
   padding: 6px 14px;
@@ -69,7 +69,7 @@
 .aviso {
   position: absolute;
   z-index: 500;
-  top: 52px;
+  top: 100px;
   left: 16px;
   right: 16px;
   margin: 0;
@@ -177,4 +177,56 @@
 @keyframes subir {
   from { transform: translateY(20px); opacity: 0; }
   to { transform: none; opacity: 1; }
+}
+
+// filtro de datas (chips por cima do mapa)
+.filtros {
+  position: absolute;
+  z-index: 550;
+  top: 10px;
+  left: 0;
+  right: 0;
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+  overflow-x: auto;
+  scrollbar-width: none;
+  --cf-seta-fundo: transparent;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.filtro {
+  appearance: none;
+  position: relative;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  height: 38px;
+  padding: 0 14px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  font: 700 13px var(--cf-font-body);
+  white-space: nowrap;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, .25);
+  cursor: pointer;
+
+  &.on {
+    background: var(--cf-text);
+    border-color: transparent;
+    color: var(--cf-bg);
+  }
+}
+
+// o seletor de data nativo fica invisível por cima do chip (toque abre o calendário do celular)
+.filtro-data input {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  cursor: pointer;
 }

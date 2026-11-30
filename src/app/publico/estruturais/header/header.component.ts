@@ -1,9 +1,11 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { PresencaService } from '../../../core/presenca.service';
 import { NavegacaoService } from '../../../core/navegacao.service';
 import { ActivatedRoute, Router } from '@angular/router';
+import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
-import { TipoEvento } from '../../../core/modelos';
+import { TipoEvento, diaCurto, situacaoEvento } from '../../../core/modelos';
 
 /**
  * Header estilo Instagram: logo centralizado com o ID do evento embaixo.
@@ -14,13 +16,14 @@ import { TipoEvento } from '../../../core/modelos';
   templateUrl: './header.component.html',
   styleUrls: ['./header.component.scss'],
 })
-export class HeaderComponent implements OnInit {
+export class HeaderComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
     private nav: NavegacaoService,
     private route: ActivatedRoute,
-    private backend: BackendService
+    private backend: BackendService,
+    private presenca: PresencaService
   ) { }
 
   /** Presente pro artista só existe em show. */
@@ -44,9 +47,41 @@ export class HeaderComponent implements OnInit {
     try { return localStorage.getItem('cf-pessoa') || ''; } catch { return ''; }
   }
 
-  /** O dono finalizou o evento? */
+  private presente = '';
+  private subExcluido?: Subscription;
+  private jaMandouPraEntrada = false;
+
+  ngOnDestroy(): void {
+    if (this.presente) this.presenca.sair(this.presente);
+    this.subExcluido?.unsubscribe();
+  }
+
+  /**
+   * Se o dono do evento me EXCLUIR (com a tela aberta), volto pra entrada
+   * na hora — sem esperar eu tentar mandar alguma coisa.
+   */
+  private vigiarExclusao(): void {
+    this.subExcluido?.unsubscribe();
+    this.subExcluido = this.backend.mudou$.subscribe(() => {
+      const c = String(this.idEvento || '');
+      if (!c || this.isInicioRoute || this.jaMandouPraEntrada) return;
+      if (!this.backend.pronto('participantes', c)) return;
+      if (this.backend.participante(this.sessaoId, c)) return;
+      this.jaMandouPraEntrada = true;
+      this.router.navigate(['evento/inicio'], { queryParams: { codigo: c }, replaceUrl: true });
+    });
+  }
+
+  /** O evento já acabou? (finalizado pelo dono ou o dia dele já passou) */
   get finalizado(): boolean {
-    return !!this.backend.evento(this.idEvento)?.encerradoEm;
+    const s = situacaoEvento(this.backend.evento(this.idEvento));
+    return s === 'finalizado' || s === 'depois';
+  }
+
+  /** Ainda não é o dia do evento? */
+  get antesDoDia(): string {
+    const ev = this.backend.evento(this.idEvento);
+    return situacaoEvento(ev) === 'antes' ? diaCurto(ev?.data) : '';
   }
 
   /** Nas telas de entrada: tipo do evento digitado (?codigo=), pro logo ganhar o sufixo. */
@@ -57,7 +92,17 @@ export class HeaderComponent implements OnInit {
 
   ngOnInit(): void {
     this.route.paramMap.subscribe(params => {
+      if (this.presente) this.presenca.sair(this.presente);
+      this.presente = '';
       this.idEvento = params.get('id');
+      // esta tela do evento conta como "online" enquanto estiver aberta
+      if (this.idEvento) {
+        this.jaMandouPraEntrada = false;
+        this.vigiarExclusao();
+        this.presente = String(this.idEvento);
+        const eu = this.backend.participante(this.sessaoId, this.presente);
+        this.presenca.entrar(this.presente, eu?.nome || '');
+      }
       this.tipo = this.backend.evento(this.idEvento)?.tipo || '';
       this.ehShow = this.tipo === 'show';
     });

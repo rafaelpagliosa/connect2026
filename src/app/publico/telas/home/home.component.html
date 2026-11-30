@@ -59,10 +59,17 @@
       </button>
     </section>
 
+    <!-- feliz aniversário (pela data de nascimento informada na entrada) -->
+    <section *ngIf="meuAniversario" class="parabens cf-rise">
+      <ion-icon name="gift"></ion-icon>
+      <span><b>Feliz aniversário, {{ meuAniversario }}!</b> Hoje a festa é sua.</span>
+    </section>
+
     <!-- Ao vivo -->
+
     <div class="faixa">
       <span class="ao-vivo"><span class="cf-live-dot"></span> AO VIVO</span>
-      <span class="faixa-num"><b>{{ totalParticipantes }}</b> no evento</span>
+      <span class="faixa-num"><b>{{ online || 1 }}</b> online agora</span>
       <span class="faixa-num"><b>{{ totalInteracoes }}</b> interações</span>
     </div>
 

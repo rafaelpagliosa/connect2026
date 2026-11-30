@@ -1065,3 +1065,50 @@
   font-weight: 800;
   vertical-align: middle;
 }
+
+// aniversariantes de hoje
+.niver {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 40px 12px 14px;
+  border-radius: 16px;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+}
+
+.niver-icone {
+  flex-shrink: 0;
+  font-size: 24px;
+  margin-top: 2px;
+}
+
+.niver-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 13px;
+  line-height: 1.4;
+
+  b {
+    font-size: 14.5px;
+  }
+}
+
+.niver-x {
+  appearance: none;
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .12);
+  color: inherit;
+  font-size: 16px;
+  cursor: pointer;
+}

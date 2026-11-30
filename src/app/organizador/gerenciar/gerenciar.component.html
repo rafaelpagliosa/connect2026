@@ -17,11 +17,24 @@
       <span class="tc-info">
         <b>{{ evento.titulo }}</b>
         <span>
-          <span *ngIf="evento.aoVivo && !evento.encerradoEm" class="cf-live-dot"></span>
-          {{ evento.encerradoEm ? 'Finalizado' : evento.aoVivo ? 'Ao vivo' : 'Fora do ar' }} · {{ nomesTipo[evento.tipo] }}{{ ehDono ? '' : ' · parceiro' }}
+          <span *ngIf="noAr" class="cf-live-dot"></span>
+          {{ situacao }} · {{ online }} online · {{ nomesTipo[evento.tipo] }}{{ ehDono ? '' : ' · parceiro' }}
         </span>
       </span>
       <span class="tc-codigo"><small>número</small>#{{ evento.codigo }}</span>
+    </section>
+
+    <!-- aniversariantes de hoje (só o dono vê: a data de nascimento é privada) -->
+    <section *ngIf="ehDono && aniversariantes.length && verAniversariantes" class="niver">
+      <ion-icon name="gift" class="niver-icone"></ion-icon>
+      <span class="niver-txt">
+        <b>{{ aniversariantes.length === 1 ? 'Aniversariante de hoje' : aniversariantes.length + ' aniversariantes hoje' }}</b>
+        <span>
+          <ng-container *ngFor="let p of aniversariantes; let ult = last">{{ p.nome }}{{ p.mesa ? ' (mesa ' + p.mesa + ')' : '' }}{{ ult ? '' : ', ' }}</ng-container>
+          — que tal um parabéns no palco?
+        </span>
+      </span>
+      <button type="button" class="niver-x" (click)="verAniversariantes = false" aria-label="Fechar aviso"><ion-icon name="close"></ion-icon></button>
     </section>
 
     <!-- Abas -->
@@ -353,7 +366,7 @@
           <ion-icon name="search-outline"></ion-icon>
           <input name="buscaPublico" [(ngModel)]="buscaPublico" placeholder="Buscar por nome ou mesa" autocomplete="off">
         </div>
-        <span class="pub-total">{{ totalPublico }} {{ totalPublico === 1 ? 'pessoa' : 'pessoas' }}<ng-container *ngIf="restringidos"> · {{ restringidos }} restrit{{ restringidos === 1 ? 'a' : 'as' }}</ng-container></span>
+        <span class="pub-total">{{ online }} online agora · {{ totalPublico }} {{ totalPublico === 1 ? 'entrou' : 'entraram' }}<ng-container *ngIf="restringidos"> · {{ restringidos }} restrit{{ restringidos === 1 ? 'a' : 'as' }}</ng-container></span>
       </div>
 
       <app-skeleton *ngIf="!pronto('participantes')" tipo="lista" [itens]="5"></app-skeleton>

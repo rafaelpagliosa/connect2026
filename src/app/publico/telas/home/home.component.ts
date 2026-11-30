@@ -1,10 +1,11 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { PresencaService } from '../../../core/presenca.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
-import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento } from '../../../core/modelos';
+import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento, aniversarioHoje } from '../../../core/modelos';
 import { reduzirImagem } from '../../../core/imagem';
 import { StoryItem } from '../../estruturais/modal-stories/modal-stories.component';
 import { Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
@@ -39,7 +40,8 @@ export class HomeComponent implements OnInit, OnDestroy {
     private toastController: ToastController,
     private backend: BackendService,
     private perfilService: PerfilService,
-    private presenteService: PresenteService
+    private presenteService: PresenteService,
+    private presenca: PresencaService
   ) { }
 
   idEvento: any;
@@ -97,6 +99,31 @@ export class HomeComponent implements OnInit, OnDestroy {
   private arrastou = false;
 
   private sub?: Subscription;
+  private subOnline?: Subscription;
+  /** pessoas com o evento aberto agora */
+  online = 0;
+
+  /**
+   * Feed inicial do evento: o que foi publicado NO evento + as publicações do
+   * perfil do artista e de cada parceiro (sem repetir o que já foi publicado aqui).
+   */
+  private montarFeed(c: string): Publicacao[] {
+    const doEvento = this.backend.publicacoes(c);
+    const ev = this.backend.evento(c);
+    if (!ev) return doEvento;
+    const chave = (p: Publicacao) => p.autorId + '|' + p.texto.trim() + '|' + (p.imagem || '');
+    const jaNoEvento = new Set(doEvento.map(chave));
+    const doPerfil = [ev.donoId, ...ev.parceiros]
+      .flatMap(id => this.backend.publicacoesDoPerfil(id))
+      .filter(p => !jaNoEvento.has(chave(p)));
+    return [...doEvento, ...doPerfil].sort((a, b) => b.criadoEm - a.criadoEm);
+  }
+
+  /** Hoje é meu aniversário? (pela data que informei na entrada) */
+  get meuAniversario(): string {
+    const eu = this.perfilService.participante(this.idEvento);
+    return eu && aniversarioHoje(eu.nascimento) ? eu.nome.split(' ')[0] : '';
+  }
 
   ngOnInit(): void {
     this.eu = this.perfilService.pessoaId;
@@ -108,6 +135,8 @@ export class HomeComponent implements OnInit, OnDestroy {
 
       this.sub?.unsubscribe();
       this.sub = this.backend.aoVivo(() => 0).subscribe(() => this.carregar());
+      this.subOnline?.unsubscribe();
+      this.subOnline = this.presenca.online$(String(this.idEvento)).subscribe(n => this.online = n);
     });
   }
 
@@ -117,6 +146,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.subOnline?.unsubscribe();
     clearInterval(this.timerSlides);
   }
 
@@ -147,7 +177,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.dono = this.backend.conta(this.evento.donoId);
     this.perfil = this.perfilService.obter(c);
 
-    this.publicacoes = this.backend.publicacoes(c);
+    this.publicacoes = this.montarFeed(c);
     this.carregarFotos(c);
     this.contasStories = [this.evento.donoId, ...this.evento.parceiros]
       .map(id => this.backend.conta(id))

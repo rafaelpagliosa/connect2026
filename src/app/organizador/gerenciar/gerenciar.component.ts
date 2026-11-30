@@ -1,4 +1,5 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
+import { PresencaService } from '../../core/presenca.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { Subscription, interval, merge } from 'rxjs';
@@ -7,7 +8,7 @@ import { BackendService } from '../../core/backend.service';
 import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
 import {
-  FotoEvento, Participante, idade, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema,
+  FotoEvento, Participante, idade, aniversarioHoje, situacaoEvento, diaCurto, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema,
   dataEvento, MOTIVOS_RECUSA,
 } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
@@ -36,7 +37,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     private router: Router,
     private backend: BackendService,
     private sessao: SessaoService,
-    private toast: ToastController
+    private toast: ToastController,
+    private presenca: PresencaService
   ) { }
 
   readonly rotulos = ROTULOS;
@@ -126,10 +128,12 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
     // ao vivo + relógio (reações "esfriam" com o tempo)
     this.sub = merge(this.backend.aoVivo(() => 0), interval(2000)).subscribe(() => this.carregar());
+    this.subOnline = this.presenca.online$(this.codigo).subscribe(n => this.online = n);
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.subOnline?.unsubscribe();
   }
 
   private abasDoDono(): Aba[] {
@@ -487,6 +491,31 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   /** Dados do módulo já chegaram do banco? (enquanto não, skeleton) */
   pronto(modulo: 'pedidos' | 'show' | 'palestra' | 'fotos' | 'humor' | 'participantes'): boolean {
     return this.backend.pronto(modulo, this.codigo);
+  }
+
+  // ------------------------------------------------- online / aniversários
+  private subOnline?: Subscription;
+  online = 0;
+  verAniversariantes = true;
+
+  /** Quem faz aniversário hoje (o dono vê pela data informada na entrada). */
+  get aniversariantes(): Participante[] {
+    return this.backend.participantes(this.codigo).filter(p => aniversarioHoje(p.nascimento));
+  }
+
+  /** Texto da situação do evento (no dia / antes / depois / finalizado). */
+  get situacao(): string {
+    const ev = this.evento;
+    switch (situacaoEvento(ev)) {
+      case 'antes': return 'Começa ' + diaCurto(ev?.data);
+      case 'depois': return 'Já aconteceu';
+      case 'finalizado': return 'Finalizado';
+      default: return ev?.aoVivo ? 'Ao vivo' : 'Fora do ar';
+    }
+  }
+
+  get noAr(): boolean {
+    return situacaoEvento(this.evento) === 'aberto' && !!this.evento?.aoVivo;
   }
 
   // ------------------------------------------------------------ público

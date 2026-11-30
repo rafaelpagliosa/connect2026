@@ -1,4 +1,5 @@
 import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
+import { PresencaService } from '../../core/presenca.service';
 import { ActivatedRoute } from '@angular/router';
 import { Subscription, interval, merge } from 'rxjs';
 import * as QRCode from 'qrcode';
@@ -39,7 +40,8 @@ export class TelaoComponent implements OnInit, OnDestroy {
 
   constructor(
     private route: ActivatedRoute,
-    private backend: BackendService
+    private backend: BackendService,
+    private presenca: PresencaService
   ) { }
 
   readonly nomesTipo = NOMES_TIPO;
@@ -154,6 +156,8 @@ export class TelaoComponent implements OnInit, OnDestroy {
     // o que já existia antes de abrir não "chega" de novo
     this.marcarExistentesComoVistos();
 
+    // pessoas com o evento aberto AGORA
+    this.subs.push(this.presenca.online$(this.codigo).subscribe(n => this.pessoas = n));
     this.subs.push(
       this.backend.aoVivo(() => 0).subscribe(() => this.carregar()),
       interval(1000).subscribe(() => {
@@ -197,7 +201,6 @@ export class TelaoComponent implements OnInit, OnDestroy {
     this.evento = this.backend.evento(c);
     if (!this.evento) return;
     this.dono = this.backend.conta(this.evento.donoId);
-    this.pessoas = this.backend.participantes(c).length;
 
     const fotos = this.backend.fotos(c);
     this.fundos = [...fotos.slice(0, 10).map(f => f.imagem), ...(this.evento.capa ? [this.evento.capa] : [])];

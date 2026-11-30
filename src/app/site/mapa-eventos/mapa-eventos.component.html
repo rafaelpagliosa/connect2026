@@ -8,8 +8,18 @@
   <div class="area">
     <div #mapa class="mapa" aria-label="Mapa dos próximos eventos"></div>
 
+    <!-- filtro de datas -->
+    <nav class="filtros" appSetas aria-label="Filtrar por data">
+      <button type="button" *ngFor="let f of filtros" class="filtro" [class.on]="filtro === f.id" (click)="escolherFiltro(f.id)"
+        [attr.aria-pressed]="filtro === f.id">{{ f.rotulo }}</button>
+      <label class="filtro filtro-data" [class.on]="filtro === 'data'">
+        <ion-icon name="calendar-outline"></ion-icon> {{ rotuloData }}
+        <input type="date" [(ngModel)]="dataEscolhida" (ngModelChange)="escolheuData()" [min]="hojeIso" aria-label="Escolher data">
+      </label>
+    </nav>
+
     <span class="contador">
-      {{ eventos.length ? eventos.length + (eventos.length === 1 ? ' evento' : ' eventos') : 'Nenhum evento no mapa ainda' }}
+      {{ eventos.length ? eventos.length + (eventos.length === 1 ? ' evento' : ' eventos') : (filtro === 'todos' ? 'Nenhum evento no mapa ainda' : 'Nenhum evento nessa data') }}
     </span>
 
     <p *ngIf="aviso" class="aviso">{{ aviso }}</p>
