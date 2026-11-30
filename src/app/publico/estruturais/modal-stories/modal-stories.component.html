@@ -1,0 +1,48 @@
+<div class="sv" role="dialog" aria-modal="true" [attr.aria-label]="'Story de ' + atual?.title"
+  (pointerdown)="pausado = true" (pointerup)="pausado = false" (pointercancel)="pausado = false"
+  (pointerleave)="pausado = false">
+
+  <!-- foto que não é vertical: aparece inteira, sobre um fundo desfocado dela mesma -->
+  <img *ngIf="inteira" class="sv-fundo" [src]="atual?.img" alt="" aria-hidden="true" draggable="false">
+  <img class="sv-img" [class.inteira]="inteira" [src]="atual?.img" [alt]="'Story de ' + atual?.title" draggable="false"
+    (load)="mediu($event)">
+
+  <p *ngIf="atual?.texto" class="sv-texto">{{ atual?.texto }}</p>
+
+  <div class="sv-top">
+    <div class="sv-bars">
+      <span *ngFor="let s of stories; let i = index" class="sv-bar" [class.done]="i < currentIndex">
+        <span *ngIf="i === currentIndex" class="sv-fill" [class.paused]="pausado"
+          [style.animation-duration.ms]="duracaoMs" (animationend)="nextImage()"></span>
+      </span>
+    </div>
+
+    <div class="sv-head">
+      <span class="sv-avatar">
+        <img *ngIf="atual?.avatar || !atual?.emoji" [src]="atual?.avatar || atual?.img" alt="">
+        <span *ngIf="!atual?.avatar && atual?.emoji" class="sv-emoji">{{ atual?.emoji }}</span>
+      </span>
+      <span class="sv-name">{{ atual?.title }}</span>
+      <span class="sv-time">{{ atual?.criadoEm ? (atual?.criadoEm | tempo) : 'agora' }}</span>
+      <button type="button" class="sv-close" (click)="closeDialog()" (pointerdown)="$event.stopPropagation()"
+        aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+  </div>
+
+  <button type="button" class="sv-tap prev" (click)="prevImage()" aria-label="Story anterior"></button>
+  <button type="button" class="sv-tap next" (click)="nextImage()" aria-label="Próximo story"></button>
+
+  <!-- story da própria pessoa: salvar pro Instagram -->
+  <button *ngIf="atual?.meu" type="button" class="sv-insta" (click)="salvarProInstagram($event)"
+    (pointerdown)="$event.stopPropagation()" [disabled]="salvando">
+    <ion-icon [name]="salvando ? 'hourglass-outline' : 'logo-instagram'"></ion-icon>
+    {{ salvando ? 'Gerando…' : 'Salvar pro Instagram' }}
+  </button>
+
+  <div class="sv-marca">
+    <app-logo [claro]="true" [modo]="modo" class="sv-logo"></app-logo>
+    <span *ngIf="idEvento" class="sv-evento">#{{ idEvento }}</span>
+  </div>
+</div>

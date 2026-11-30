@@ -1,0 +1,121 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.org-header {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  height: calc(var(--cf-header-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 8px 0;
+  display: grid;
+  grid-template-columns: minmax(44px, auto) 1fr minmax(44px, auto);
+  align-items: center;
+  gap: 8px;
+  background: var(--cf-glass);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-bottom: 1px solid var(--cf-border);
+}
+
+.h-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 26px;
+  cursor: pointer;
+
+  &:last-child {
+    justify-self: end;
+  }
+}
+
+.h-logo {
+  appearance: none;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  padding-left: 8px;
+
+  .logo {
+    height: 18px;
+    --cf-logo-peso: .8;
+  }
+}
+
+.h-titulo {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  text-align: center;
+  font-weight: 800;
+  font-size: 15px;
+}
+
+.h-avatar {
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font-family: var(--cf-font-display);
+  font-weight: 700;
+  font-size: 14px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.h-direita {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  min-width: 44px;
+  justify-content: flex-end;
+}
+
+// botões de ação projetados no canto direito
+:host ::ng-deep [direita] {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 26px;
+  cursor: pointer;
+}
+
+// logo pequeno no centro (telas com "voltar" e sem título, ex.: login)
+.h-titulo:has(.logo-centro) {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  overflow: visible;
+}
+
+.logo-centro {
+  display: block;
+  height: 20px;
+  --cf-logo-peso: .8;
+  // o título é 800 (negrito): sem isso o texto do logo herda e engorda
+  font-weight: 400;
+}

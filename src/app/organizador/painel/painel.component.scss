@@ -1,0 +1,325 @@
+.ola {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cf-muted);
+
+  b {
+    color: var(--cf-text);
+  }
+}
+
+.org-secao {
+  gap: 0;
+}
+
+.vazio-criar {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 32px 20px;
+  border: 1.5px dashed var(--cf-border);
+  border-radius: 16px;
+  background: none;
+  color: var(--cf-text);
+  text-align: center;
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 40px;
+    color: var(--cf-accent-text);
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--cf-muted);
+  }
+}
+
+.evento {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--cf-border);
+  background: none;
+  color: var(--cf-text);
+  text-align: left;
+  cursor: pointer;
+
+  &:active {
+    opacity: .7;
+  }
+}
+
+.ev-capa {
+  position: relative;
+  width: 64px;
+  height: 64px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: visible;
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  font-size: 28px;
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 12px;
+    object-fit: cover;
+  }
+}
+
+.ev-live {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  border: 3px solid var(--cf-bg);
+  background: var(--cf-hot);
+}
+
+.ev-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  > b {
+    overflow: hidden;
+    white-space: nowrap;
+    text-overflow: ellipsis;
+    font-size: 15px;
+  }
+
+  > span {
+    font-size: 13px;
+    color: var(--cf-muted);
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--cf-muted);
+
+    b {
+      color: var(--cf-text);
+    }
+  }
+}
+
+.seta {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--cf-muted);
+}
+
+// ---------------------------------------------------------------------------
+// Lista | Calendário
+// ---------------------------------------------------------------------------
+.vistas {
+  display: flex;
+  margin: 0 -18px;
+  border-bottom: 1px solid var(--cf-border);
+}
+
+.vista {
+  appearance: none;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 44px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+  background: none;
+  color: var(--cf-muted);
+  font: 700 13px var(--cf-font-body);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &.on {
+    color: var(--cf-text);
+    border-bottom-color: var(--cf-text);
+  }
+}
+
+.passados-titulo {
+  margin-top: 18px;
+}
+
+.passados {
+  opacity: .6;
+}
+
+// ---------------------------------------------------------------------------
+// Calendário
+// ---------------------------------------------------------------------------
+.calendario {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.cal-topo {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.cal-mes {
+  flex: 1;
+  text-align: center;
+  font-size: 16px;
+}
+
+.cal-nav,
+.cal-hoje {
+  appearance: none;
+  min-width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cf-text);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.cal-hoje {
+  padding: 0 12px;
+  background: var(--cf-surface-2);
+  font: 700 13px var(--cf-font-body);
+}
+
+.cal-grade {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 2px;
+}
+
+.cal-semana {
+  padding: 4px 0;
+  text-align: center;
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--cf-muted);
+}
+
+.cal-dia {
+  appearance: none;
+  aspect-ratio: 1 / 1.05;
+  min-height: 44px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  border: 0;
+  border-radius: 12px;
+  background: none;
+  color: var(--cf-text);
+  cursor: pointer;
+  transition: background .15s;
+
+  &.fora {
+    color: var(--cf-muted);
+    opacity: .45;
+  }
+
+  &.tem .cal-num {
+    font-weight: 800;
+  }
+
+  &.hoje .cal-num {
+    color: var(--cf-accent-text);
+    font-weight: 800;
+  }
+
+  &.sel {
+    background: var(--cf-text);
+    color: var(--cf-bg);
+
+    .cal-num {
+      color: var(--cf-bg);
+    }
+  }
+
+  &:active {
+    background: var(--cf-surface-2);
+  }
+}
+
+.cal-num {
+  font-size: 15px;
+  line-height: 1;
+}
+
+.cal-pontos {
+  display: flex;
+  gap: 3px;
+  height: 6px;
+
+  i {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+  }
+}
+
+// cor por tipo de evento
+.p-show { background: #00C6FF; }
+.p-palestra { background: #7CFF5B; }
+.p-humor { background: #FFB400; }
+
+.cal-legenda {
+  display: flex;
+  justify-content: center;
+  gap: 16px;
+  font-size: 12px;
+  color: var(--cf-muted);
+
+  span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  i {
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+  }
+}
+
+.dia {
+  gap: 4px;
+  padding-top: 8px;
+  border-top: 1px solid var(--cf-border);
+
+  .cf-btn {
+    margin-top: 8px;
+  }
+}
+
+.sem-data {
+  margin: 8px 0 0;
+  font-size: 12px;
+  color: var(--cf-muted);
+  text-align: center;
+}

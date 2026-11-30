@@ -1,0 +1,51 @@
+.novo {
+  display: flex;
+  flex-direction: column;
+}
+
+.novo-arte {
+  position: relative;
+  display: grid;
+  place-items: center;
+  padding: 18px 18px 0;
+  background:
+    radial-gradient(60% 70% at 50% 60%, rgba(0, 198, 255, .28), transparent 70%),
+    radial-gradient(40% 50% at 80% 30%, rgba(255, 61, 127, .22), transparent 70%);
+
+  img {
+    width: 100%;
+    max-width: 240px;
+    // a ilustração tem fundo branco: vira um "sticker" redondo
+    border-radius: 50%;
+    background: #fff;
+    aspect-ratio: 1;
+    object-fit: cover;
+    box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+  }
+}
+
+.novo-texto {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 18px;
+
+  .cf-btn {
+    margin-top: 8px;
+  }
+}
+
+.grade {
+  margin-top: 3px;
+}
+
+.capturar {
+  margin: 0;
+  cursor: pointer;
+}
+
+.sem-fotos {
+  padding: 24px;
+  text-align: center;
+  color: var(--cf-muted);
+}

@@ -1,0 +1,76 @@
+<div class="cf-page site">
+  <!-- trocar tema (claro/escuro) -->
+  <button type="button" class="tema" (click)="trocarTema()" [attr.aria-label]="escuro ? 'Mudar para modo claro' : 'Mudar para modo escuro'">
+    <ion-icon [name]="escuro ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+  </button>
+
+  <main class="tela">
+    <div class="centro">
+      <app-logo [animado]="true" class="logo" (click)="toqueNoLogo()"></app-logo>
+      <p class="frase">Sua plateia no centro do evento.</p>
+
+      <button type="button" class="cf-btn cf-btn--block" (click)="entrarNoEventoBotao()">
+        Entrar no evento
+      </button>
+      <button type="button" class="btn-sec" routerLink="/mapa">
+        <ion-icon name="map-outline"></ion-icon> Eventos no mapa
+      </button>
+      <button type="button" class="btn-sec" (click)="abrir()">
+        Conhecer o CONNECT
+      </button>
+    </div>
+
+    <!-- caixa de baixo, igual ao "Não tem uma conta? Cadastre-se" do Instagram -->
+    <div class="caixa">
+      <ng-container *ngIf="!logado; else jaLogado">
+        É artista ou organizador?
+        <button type="button" (click)="irOrganizador()">Entrar</button>
+        <span class="ponto">·</span>
+        <button type="button" (click)="irOrganizador(true)">Criar conta</button>
+      </ng-container>
+      <ng-template #jaLogado>
+        <button type="button" (click)="irOrganizador()">Ir para meus eventos</button>
+      </ng-template>
+    </div>
+
+    <footer class="rodape">© {{ ano }} CONNECT</footer>
+  </main>
+
+  <!-- popup "Conhecer o CONNECT": destaques no topo, conteúdo embaixo -->
+  <div *ngIf="aberto as d" class="sheet" appFechaNoVoltar (voltar)="fechar()" role="dialog" aria-modal="true" aria-label="Conhecer o CONNECT">
+    <div class="sheet-fundo" (click)="fechar()"></div>
+    <div class="sheet-painel">
+      <span class="sheet-grip"></span>
+      <button type="button" class="sheet-x" (click)="fechar()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+
+      <nav class="destaques" aria-label="Seções">
+        <button type="button" *ngFor="let x of destaques" class="destaque" [class.on]="x.id === d.id" (click)="abrir(x)"
+          [attr.aria-pressed]="x.id === d.id">
+          <span class="anel"><span class="bola"><ion-icon [name]="x.icone"></ion-icon></span></span>
+          <span class="rotulo">{{ x.rotulo }}</span>
+        </button>
+      </nav>
+
+      <app-logo *ngIf="d.modo" [modo]="d.modo" class="sheet-logo"></app-logo>
+      <h2>{{ d.titulo }}</h2>
+      <p class="sheet-texto">{{ d.texto }}</p>
+
+      <ul class="itens" [class.numerado]="d.numerado">
+        <li *ngFor="let it of d.itens; let i = index">
+          <span class="item-icone">
+            <ng-container *ngIf="d.numerado; else icone">{{ i + 1 }}</ng-container>
+            <ng-template #icone><ion-icon [name]="it.icone"></ion-icon></ng-template>
+          </span>
+          <span class="item-txt"><b *ngIf="it.titulo">{{ it.titulo }}</b>{{ it.texto }}</span>
+        </li>
+      </ul>
+
+      <button type="button" class="cf-btn cf-btn--block" (click)="irOrganizador(true)">
+        {{ logado ? 'Ir para meus eventos' : 'Criar meu evento' }}
+      </button>
+    </div>
+  </div>
+
+  <!-- easter egg: 3 toques no logo -->
+  <app-jogo *ngIf="jogando" appFechaNoVoltar (voltar)="jogando = false" (fechar)="jogando = false"></app-jogo>
+</div>

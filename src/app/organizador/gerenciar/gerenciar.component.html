@@ -1,0 +1,508 @@
+<div class="cf-page">
+  <app-org-header [titulo]="evento ? '#' + evento.codigo : ''" voltarPara="/conta">
+    <button *ngIf="ehDono" direita type="button" (click)="abrirTelao()" aria-label="Abrir telão (nova aba)">
+      <ion-icon name="tv-outline"></ion-icon>
+    </button>
+    <button direita type="button" (click)="abrirComoPublico()" aria-label="Ver como público (nova aba)">
+      <ion-icon name="eye-outline"></ion-icon>
+    </button>
+  </app-org-header>
+
+  <main class="cf-wrap" *ngIf="evento">
+    <!-- Cabeçalho -->
+    <section class="topo-compacto">
+      <span class="tc-capa">
+        <img *ngIf="evento.capa" [src]="evento.capa" alt="">
+      </span>
+      <span class="tc-info">
+        <b>{{ evento.titulo }}</b>
+        <span>
+          <span *ngIf="evento.aoVivo && !evento.encerradoEm" class="cf-live-dot"></span>
+          {{ evento.encerradoEm ? 'Finalizado' : evento.aoVivo ? 'Ao vivo' : 'Fora do ar' }} · {{ nomesTipo[evento.tipo] }}{{ ehDono ? '' : ' · parceiro' }}
+        </span>
+      </span>
+      <span class="tc-codigo"><small>número</small>#{{ evento.codigo }}</span>
+    </section>
+
+    <!-- Abas -->
+    <nav class="org-tabs" appSetas aria-label="Seções do evento">
+      <button type="button" *ngFor="let a of abas" class="org-tab" [class.on]="aba === a" (click)="aba = a">
+        <ion-icon [name]="icones[a]"></ion-icon> {{ rotulos[a] }}
+        <span *ngIf="a === 'pedidos' && filaCount" class="badge">{{ filaCount }}</span>
+      </button>
+    </nav>
+
+    <!-- ================= SHOW: pedidos (modo palco: simples e com botões grandes) ================= -->
+    <section *ngIf="aba === 'pedidos'" class="org-secao ao-vivo">
+
+      <!-- lista de pedidos (mais hypados primeiro) -->
+      <h3 class="org-secao-titulo">
+        Pedidos <span class="contagem">{{ fila.length }}</span>
+        <small>mais hypados primeiro</small>
+      </h3>
+
+      <div *ngFor="let p of fila; trackBy: trackPedido" class="pedido-live">
+        <span class="pl-hype"><ion-icon name="flame"></ion-icon><b>{{ p.hypes.length }}</b></span>
+        <span class="pl-info">
+          <b>{{ p.musica }}</b>
+          <span>{{ p.artista }}</span>
+          <small>{{ p.nome }} · {{ p.criadoEm | tempo }}</small>
+        </span>
+        <button type="button" class="btn-acao nao" (click)="pedirMotivo(p)" [attr.aria-label]="'Não vou tocar ' + p.musica">
+          <ion-icon name="close"></ion-icon>
+        </button>
+        <button type="button" class="btn-acao sim" (click)="tocada(p)" [attr.aria-label]="'Já toquei ' + p.musica">
+          <ion-icon name="checkmark"></ion-icon>
+        </button>
+      </div>
+      <app-skeleton *ngIf="!pronto('pedidos')" tipo="lista" [itens]="4"></app-skeleton>
+      <p *ngIf="pronto('pedidos') && fila.length === 0" class="org-vazio">Nenhum pedido agora. Quando pedirem, aparece aqui na hora.</p>
+      <p class="legenda-acoes"><b>✓</b> já toquei · <b>✕</b> não vou tocar</p>
+
+      <!-- histórico recolhido -->
+      <details *ngIf="tocadas.length || recusadas.length" class="historico">
+        <summary>Tocadas ({{ tocadas.length }}) · Não vai tocar ({{ recusadas.length }})</summary>
+        <div *ngFor="let p of tocadas" class="hist-item">
+          <span>✓ <b>{{ p.musica }}</b> · {{ p.artista }}</span>
+          <button type="button" class="org-mini-btn" (click)="status(p, 'fila')" aria-label="Voltar pra fila">
+            <ion-icon name="refresh"></ion-icon>
+          </button>
+        </div>
+        <div *ngFor="let p of recusadas" class="hist-item recusada">
+          <span>✕ <b>{{ p.musica }}</b> · {{ p.motivo }}</span>
+          <button type="button" class="org-mini-btn" (click)="status(p, 'fila')" aria-label="Voltar pra fila">
+            <ion-icon name="refresh"></ion-icon>
+          </button>
+        </div>
+      </details>
+    </section>
+
+    <!-- ================= SHOW: recados ================= -->
+    <section *ngIf="aba === 'recados'" class="org-secao">
+      <div class="org-lista">
+        <div *ngFor="let r of recados" class="org-item">
+          <span class="org-item-info">
+            <b>{{ r.nome }} <small class="meta">· mesa {{ r.mesa }} · {{ r.criadoEm | tempo }}</small></b>
+            <span class="recado-txt">{{ r.texto }}</span>
+          </span>
+          <span class="curtidas"><ion-icon name="heart"></ion-icon> {{ r.curtidas.length }}</span>
+        </div>
+      </div>
+      <app-skeleton *ngIf="!pronto('show')" tipo="lista" [itens]="4"></app-skeleton>
+      <p *ngIf="pronto('show') && recados.length === 0" class="org-vazio">Nenhum recado ainda.</p>
+    </section>
+
+    <!-- ================= SHOW: presentes ================= -->
+    <section *ngIf="aba === 'presentes'" class="org-secao">
+      <div class="totais">
+        <div *ngFor="let t of totaisPresentes" class="total">
+          <span class="total-emoji">{{ t.emoji }}</span>
+          <b>{{ t.qtd }}</b>
+          <small>{{ t.nome }}</small>
+        </div>
+      </div>
+      <h3 class="org-secao-titulo">Últimos presentes</h3>
+      <div class="org-lista">
+        <div *ngFor="let g of presentes.slice(0, 30)" class="org-item">
+          <span class="total-emoji">{{ g.emoji }}</span>
+          <span class="org-item-info"><b>{{ g.nome }}</b><span>mandou {{ g.tipoNome }} · {{ g.criadoEm | tempo }}</span></span>
+        </div>
+      </div>
+      <app-skeleton *ngIf="!pronto('show')" tipo="lista" [itens]="3"></app-skeleton>
+      <p *ngIf="pronto('show') && presentes.length === 0" class="org-vazio">Nenhum presente ainda.</p>
+    </section>
+
+    <!-- ================= PALESTRA: chat ================= -->
+    <section *ngIf="aba === 'chat'" class="org-secao">
+      <div class="chat-caixa">
+        <div *ngFor="let m of mensagens.slice(-60)" class="chat-msg" [class.minha]="m.organizador">
+          <b>{{ m.nome }}</b> {{ m.texto }} <small>{{ m.criadoEm | tempo }}</small>
+        </div>
+        <app-skeleton *ngIf="!pronto('palestra')" tipo="chat" [itens]="5"></app-skeleton>
+      <p *ngIf="pronto('palestra') && mensagens.length === 0" class="org-vazio">Sem mensagens ainda.</p>
+      </div>
+      <form class="org-linha" (ngSubmit)="enviarChat()" autocomplete="off">
+        <input name="chat" class="cf-field" [(ngModel)]="textoChat" placeholder="Responder como palestrante…" maxlength="300">
+        <button type="submit" class="cf-btn cf-btn--sm envio" [disabled]="!textoChat.trim()" aria-label="Enviar">
+          <ion-icon name="send"></ion-icon>
+        </button>
+      </form>
+    </section>
+
+    <!-- ================= PALESTRA: enquetes ================= -->
+    <section *ngIf="aba === 'enquetes'" class="org-secao">
+      <form class="org-card org-form" (ngSubmit)="criarEnquete()" autocomplete="off">
+        <b>Nova enquete</b>
+        <input name="pergunta" class="cf-field" [(ngModel)]="novaPergunta" placeholder="Pergunta" maxlength="120">
+        <input *ngFor="let o of novasOpcoes; let i = index; trackBy: trackIndex" [name]="'op' + i" class="cf-field"
+          [(ngModel)]="novasOpcoes[i]" [placeholder]="'Opção ' + (i + 1)" maxlength="60">
+        <div class="org-linha">
+          <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="addOpcao()" [disabled]="novasOpcoes.length >= 6">
+            <ion-icon name="add"></ion-icon> Opção
+          </button>
+          <button type="submit" class="cf-btn cf-btn--sm">Abrir enquete</button>
+        </div>
+      </form>
+
+      <article *ngFor="let e of enquetes" class="org-card">
+        <div class="enq-topo">
+          <span class="enq-status" [class.on]="e.aberta">{{ e.aberta ? '● AO VIVO' : 'Encerrada' }}</span>
+          <span class="meta">{{ totalVotos(e) }} votos</span>
+        </div>
+        <b class="enq-pergunta">{{ e.pergunta }}</b>
+        <div *ngFor="let o of e.opcoes" class="org-barra">
+          <span class="fill" [style.width.%]="pct(e, o.id)"></span>
+          <span>{{ o.texto }}</span>
+          <span>{{ votos(e, o.id) }} · {{ pct(e, o.id) }}%</span>
+        </div>
+        <div class="org-linha">
+          <button type="button" class="cf-btn cf-btn--sm" [class.cf-btn--ghost]="e.aberta" (click)="abrirFechar(e)">
+            {{ e.aberta ? 'Encerrar' : 'Reabrir' }}
+          </button>
+          <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost perigo" (click)="apagarEnquete(e)">Apagar</button>
+        </div>
+      </article>
+    </section>
+
+    <!-- ================= HUMOR: reações ================= -->
+    <section *ngIf="aba === 'reacoes'" class="org-secao">
+      <div class="org-card">
+        <span class="cf-label">Termômetro da plateia (últimos 30s)</span>
+        <span class="termo-num">{{ nivel }}%</span>
+        <div class="termo"><span [style.width.%]="nivel"></span></div>
+        <span class="meta">{{ reacoes30s }} reações nos últimos 30 segundos</span>
+      </div>
+      <div class="totais">
+        <div *ngFor="let t of totaisReacoes" class="total">
+          <span class="total-emoji">{{ t.emoji }}</span>
+          <b>{{ t.qtd }}</b>
+        </div>
+      </div>
+      <p *ngIf="totaisReacoes.length === 0" class="org-vazio">Nenhuma reação ainda.</p>
+    </section>
+
+    <!-- ================= HUMOR: temas ================= -->
+    <section *ngIf="aba === 'temas'" class="org-secao">
+      <div class="org-aviso">
+        <ion-icon name="information-circle"></ion-icon>
+        <span>Os mais votados ficam no topo. Marque ✓ quando usar no palco.</span>
+      </div>
+      <div class="org-lista">
+        <div *ngFor="let t of temas" class="org-item" [class.apagado]="t.usado">
+          <span class="hypes"><ion-icon name="flame"></ion-icon><b>{{ t.votos.length }}</b></span>
+          <span class="org-item-info"><b>{{ t.texto }}</b><span>por {{ t.nome }} · {{ t.criadoEm | tempo }}</span></span>
+          <button type="button" class="org-mini-btn" [class.primario]="!t.usado" (click)="usarTema(t)"
+            [attr.aria-label]="t.usado ? 'Desmarcar' : 'Marcar como usado'">
+            <ion-icon [name]="t.usado ? 'refresh' : 'checkmark'"></ion-icon>
+          </button>
+        </div>
+      </div>
+      <app-skeleton *ngIf="!pronto('humor')" tipo="lista" [itens]="4"></app-skeleton>
+      <p *ngIf="pronto('humor') && temas.length === 0" class="org-vazio">Nenhum tema ainda.</p>
+    </section>
+
+    <!-- ================= RESPOSTA RÁPIDA (palestra / humor) ================= -->
+    <section *ngIf="aba === 'rapida'" class="org-secao">
+      <!-- no ar agora -->
+      <article *ngIf="rapidaAberta as r" class="org-card rapida-no-ar">
+        <div class="enq-topo">
+          <span class="enq-status on">● NO AR</span>
+          <span class="meta">{{ totalRapida(r) }} {{ totalRapida(r) === 1 ? 'resposta' : 'respostas' }}</span>
+        </div>
+        <b class="enq-pergunta">{{ r.texto }}</b>
+        <div class="rr-barra">
+          <span class="rr-sim" [style.width.%]="pctSim(r)">Sim {{ r.sim.length }} · {{ pctSim(r) }}%</span>
+          <span class="rr-nao" [style.width.%]="100 - pctSim(r)">Não {{ r.nao.length }} · {{ 100 - pctSim(r) }}%</span>
+        </div>
+        <button type="button" class="cf-btn cf-btn--ghost cf-btn--block" (click)="encerrarRapida(r)">Encerrar pergunta</button>
+      </article>
+
+      <form class="org-card org-form" (ngSubmit)="lancarRapida()" autocomplete="off">
+        <b>{{ rapidaAberta ? 'Lançar outra (encerra a atual)' : 'Nova pergunta de Sim ou Não' }}</b>
+        <input name="rapida" class="cf-field" [(ngModel)]="textoRapida" maxlength="100" placeholder="Ex.: Vocês já usam IA no trabalho?">
+        <div class="sugestoes">
+          <button type="button" *ngFor="let s of sugestoesRapida" class="cf-chip sugestao" (click)="textoRapida = s">{{ s }}</button>
+        </div>
+        <button type="submit" class="cf-btn cf-btn--block" [disabled]="!textoRapida.trim()"><ion-icon name="flash"></ion-icon> Lançar pra todo mundo</button>
+        <span class="meta">Abre um modal na tela de todo mundo do evento com os botões Sim e Não.</span>
+      </form>
+
+      <h3 *ngIf="rapidas.length" class="org-secao-titulo">Anteriores</h3>
+      <div class="org-lista">
+        <div *ngFor="let r of rapidas" class="org-item" [class.apagado]="r.aberta">
+          <span class="org-item-info">
+            <b>{{ r.texto }}</b>
+            <span>Sim {{ r.sim.length }} ({{ pctSim(r) }}%) · Não {{ r.nao.length }} · {{ r.criadoEm | tempo }}</span>
+          </span>
+          <button *ngIf="!r.aberta" type="button" class="org-mini-btn" (click)="lancarRapida(r.texto)" aria-label="Lançar de novo">
+            <ion-icon name="refresh"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= SORTEIO (palestra / humor) ================= -->
+    <section *ngIf="aba === 'sorteio'" class="org-secao">
+      <form class="org-card org-form" (ngSubmit)="criarSorteio()" autocomplete="off">
+        <b>Novo sorteio de brinde</b>
+        <input name="premio" class="cf-field" [(ngModel)]="premio" placeholder="Qual é o brinde? Ex.: camiseta, livro…" maxlength="80">
+        <button type="submit" class="cf-btn cf-btn--block" [disabled]="!premio.trim()">Abrir sorteio</button>
+        <span class="meta">O público toca "Participar" no app. Quando quiser, você sorteia aqui.</span>
+      </form>
+
+      <article *ngFor="let s of sorteios" class="org-card sorteio" [class.feito]="s.status === 'sorteado'">
+        <div class="enq-topo">
+          <span class="enq-status" [class.on]="s.status === 'aberto'">{{ s.status === 'aberto' ? '● ABERTO' : 'Sorteado' }}</span>
+          <span class="meta">{{ s.participantes.length }} participando</span>
+        </div>
+        <b class="enq-pergunta"><ion-icon name="gift-outline"></ion-icon> {{ s.premio }}</b>
+
+        <!-- roleta -->
+        <div *ngIf="sorteando === s.id" class="roleta">{{ nomeRolando }}</div>
+
+        <div *ngIf="s.status === 'sorteado' && sorteando !== s.id" class="vencedor">
+          <ion-icon name="trophy"></ion-icon>
+          <div><small>Vencedor</small><b>{{ vencedor(s) }}</b></div>
+        </div>
+
+        <div class="nomes" *ngIf="s.participantes.length && sorteando !== s.id">
+          <span *ngFor="let id of s.participantes.slice(0, 30)" class="cf-chip">{{ s.nomes[id] }}</span>
+        </div>
+
+        <div class="org-linha">
+          <button *ngIf="s.status === 'aberto'" type="button" class="cf-btn cf-btn--sm" [disabled]="!!sorteando"
+            (click)="sortear(s)"><ion-icon name="shuffle"></ion-icon> Sortear agora</button>
+          <button *ngIf="s.status === 'sorteado'" type="button" class="cf-btn cf-btn--sm cf-btn--ghost" [disabled]="!!sorteando"
+            (click)="sortearDeNovo(s)">Sortear de novo</button>
+          <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost perigo" (click)="apagarSorteio(s)">Apagar</button>
+        </div>
+      </article>
+      <app-skeleton *ngIf="!pronto('humor')" tipo="lista" [itens]="2"></app-skeleton>
+      <p *ngIf="pronto('humor') && sorteios.length === 0" class="org-vazio">Nenhum sorteio ainda.</p>
+    </section>
+
+    <!-- ================= PUBLICAR ================= -->
+    <section *ngIf="aba === 'publicar'" class="org-secao">
+      <div *ngIf="!ehDono" class="org-aviso">
+        <ion-icon name="pricetag"></ion-icon>
+        <span>Suas publicações aparecem no feed do evento como <b>Patrocinado</b>.</span>
+      </div>
+
+      <form class="org-card org-form" (ngSubmit)="publicar()" autocomplete="off">
+        <b>{{ ehDono ? 'Nova publicação' : 'Nova promoção' }}</b>
+        <textarea name="texto" class="cf-field" rows="3" [(ngModel)]="textoPub" maxlength="300"
+          [placeholder]="ehDono ? 'Conta pra galera o que tá rolando…' : 'Ex.: Chopp em dobro até as 23h'"></textarea>
+
+        <div class="img-area">
+          <div *ngIf="imagemPub" class="img-preview">
+            <img [src]="imagemPub" alt="Prévia">
+            <button type="button" class="org-mini-btn perigo" (click)="imagemPub = undefined" aria-label="Tirar imagem">
+              <ion-icon name="close"></ion-icon>
+            </button>
+          </div>
+          <div *ngIf="!imagemPub" class="img-opcoes">
+            <label class="org-mini-btn">
+              <input type="file" accept="image/*" (change)="escolheuImagem($event)" hidden>
+              <ion-icon name="image-outline"></ion-icon> Foto
+            </label>
+            <span class="meta">ou exemplo:</span>
+            <button type="button" *ngFor="let im of imagensExemplo" class="exemplo" (click)="imagemPub = im.url"
+              [attr.aria-label]="'Usar imagem ' + im.nome"><img [src]="im.url" alt=""></button>
+          </div>
+        </div>
+
+        <button type="submit" class="cf-btn cf-btn--block">Publicar</button>
+      </form>
+
+      <ng-container *ngIf="prontas.length">
+        <h3 class="org-secao-titulo">Suas publicações prontas <a routerLink="/conta/perfil" class="cf-link">ver todas</a></h3>
+        <div class="prontas" appSetas>
+          <div *ngFor="let p of prontas" class="pronta">
+            <img *ngIf="p.imagem" [src]="p.imagem" alt="">
+            <span *ngIf="!p.imagem" class="pronta-txt">{{ p.texto }}</span>
+            <button type="button" class="org-mini-btn primario" (click)="usarPronta(p)">Publicar</button>
+          </div>
+        </div>
+      </ng-container>
+
+      <h3 class="org-secao-titulo">Publicações do evento</h3>
+      <div class="org-lista">
+        <div *ngFor="let p of publicacoes" class="org-item">
+          <img *ngIf="p.imagem" [src]="p.imagem" class="pub-thumb" alt="">
+          <span class="org-item-info">
+            <b>{{ autor(p)?.nome }} <small class="meta">· {{ p.promo ? 'Patrocinado' : papel(autor(p)) }} · {{ p.criadoEm | tempo }}</small></b>
+            <span>{{ p.texto }}</span>
+          </span>
+          <span class="curtidas"><ion-icon name="heart"></ion-icon> {{ p.curtidas.length }}</span>
+          <button *ngIf="podeApagar(p)" type="button" class="org-mini-btn perigo" (click)="apagarPub(p)" aria-label="Apagar">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ================= PARCEIROS ================= -->
+    <section *ngIf="aba === 'parceiros'" class="org-secao">
+      <div class="org-aviso">
+        <ion-icon name="information-circle"></ion-icon>
+        <span>Parceiros (o bar, um patrocinador…) podem publicar <b>promoções</b> no feed do seu evento.
+          Eles precisam ter conta como Parceiro no CONNECT.</span>
+      </div>
+      <form class="org-linha" (ngSubmit)="adicionarParceiro()" autocomplete="off">
+        <input name="email" type="email" class="cf-field" [(ngModel)]="emailParceiro" placeholder="E-mail do parceiro" inputmode="email">
+        <button type="submit" class="cf-btn cf-btn--sm envio" [disabled]="!emailParceiro.trim()">Adicionar</button>
+      </form>
+      <div class="org-lista">
+        <div *ngFor="let c of parceiros" class="org-item">
+          <span class="total-emoji">{{ c.emoji || c.nome.charAt(0) }}</span>
+          <span class="org-item-info"><b>{{ c.nome }}</b><span>&#64;{{ c.handle }}</span></span>
+          <button type="button" class="org-mini-btn perigo" (click)="removerParceiro(c)" aria-label="Remover">
+            <ion-icon name="person-remove-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+      <p *ngIf="parceiros.length === 0" class="org-vazio">Nenhum parceiro ainda.</p>
+    </section>
+
+    <!-- ================= EVENTO ================= -->
+    <section *ngIf="aba === 'evento'" class="org-secao">
+      <!-- Telão -->
+      <div class="org-card telao-card">
+        <div class="tl-topo">
+          <span class="tl-icone"><ion-icon name="tv-outline"></ion-icon></span>
+          <span class="tl-info">
+            <b>Telão</b>
+            <span>Projete no palco: QR pra galera entrar, presentes, pedidos, enquetes e fotos ao vivo.</span>
+          </span>
+        </div>
+        <div class="tl-dados">
+          <span><small>link</small>{{ linkTelao }}</span>
+          <span><small>código de acesso</small><b class="tl-pin">{{ pinTelao }}</b></span>
+        </div>
+        <div class="org-linha">
+          <button type="button" class="cf-btn cf-btn--sm" (click)="abrirTelao()"><ion-icon name="tv-outline"></ion-icon> Abrir telão</button>
+          <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="copiarTelao()"><ion-icon name="copy-outline"></ion-icon> Copiar</button>
+        </div>
+        <button type="button" class="cf-link novo-pin" (click)="novoPinTelao()">Gerar novo código (o atual para de funcionar)</button>
+      </div>
+
+      <!-- Fotos da galera (moderação: o que aparece na capa e no telão) -->
+      <div class="org-card fotos-mod">
+        <b>Fotos da galera <small class="meta">· {{ fotos.length }}</small></b>
+        <span class="meta">Passam na capa, nos stories da festa e no telão. Toque no ✕ pra tirar uma do ar.</span>
+        <div *ngIf="fotos.length" class="fm-grade">
+          <div *ngFor="let f of fotos" class="fm-item">
+            <img [src]="f.imagem" [alt]="'Foto de ' + f.nome" loading="lazy">
+            <span class="fm-nome">{{ f.nome }}</span>
+            <button type="button" class="fm-x" (click)="tirarFoto(f)" [attr.aria-label]="'Tirar do ar a foto de ' + f.nome">
+              <ion-icon name="close"></ion-icon>
+            </button>
+          </div>
+        </div>
+        <app-skeleton *ngIf="!pronto('fotos')" tipo="grade" [itens]="6"></app-skeleton>
+      <p *ngIf="pronto('fotos') && !fotos.length" class="org-vazio">Ninguém mandou foto ainda.</p>
+      </div>
+
+      <!-- Finalizar / evento finalizado -->
+      <div *ngIf="evento.encerradoEm; else aindaAberto" class="org-card finalizado">
+        <div class="fin-topo">
+          <span class="fin-icone"><ion-icon name="flag"></ion-icon></span>
+          <span class="fin-info">
+            <b>Evento finalizado</b>
+            <span>Em {{ evento.encerradoEm | date:"dd/MM 'às' HH:mm" }}. O público ainda vê o feed e as fotos, mas não interage mais.</span>
+          </span>
+        </div>
+        <span class="fin-rotulo">Resumo do evento</span>
+        <div class="resumo">
+          <div *ngFor="let n of resumo" class="resumo-item">
+            <ion-icon [name]="n.icone"></ion-icon>
+            <b>{{ n.valor }}</b>
+            <span>{{ n.rotulo }}</span>
+          </div>
+        </div>
+        <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="reabrir()" [disabled]="finalizando">
+          <ion-icon name="refresh-outline"></ion-icon> Reabrir evento
+        </button>
+      </div>
+
+      <ng-template #aindaAberto>
+        <div class="org-card">
+          <button type="button" class="switch-linha" (click)="alternarAoVivo()">
+            <span>Evento ao vivo</span>
+            <span class="cf-switch" [class.on]="evento.aoVivo"></span>
+          </button>
+        </div>
+        <div class="org-card finalizar">
+          <span class="fin-info">
+            <b>Terminou?</b>
+            <span>Finalize pra fechar as interações. O público continua vendo o que rolou e você recebe o resumo.</span>
+          </span>
+          <button type="button" class="cf-btn cf-btn--block fin-btn" (click)="finalizar()" [disabled]="finalizando">
+            <ion-icon name="flag-outline"></ion-icon> {{ finalizando ? 'Finalizando…' : 'Finalizar evento' }}
+          </button>
+        </div>
+      </ng-template>
+      <form class="org-card org-form" (ngSubmit)="salvarEvento()" autocomplete="off">
+        <div>
+          <label class="cf-label" for="g-titulo">Nome</label>
+          <input id="g-titulo" name="titulo" class="cf-field" [(ngModel)]="tituloEv" maxlength="60">
+        </div>
+        <div>
+          <label class="cf-label" for="g-local">Local</label>
+          <input id="g-local" name="local" class="cf-field" [(ngModel)]="localEv" maxlength="60">
+        </div>
+        <div>
+          <span class="cf-label">Localização no mapa <small class="opcional">(aparece no mapa da home)</small></span>
+          <app-mapa-local [lat]="latEv" [lng]="lngEv" (mudou)="latEv = $event?.lat; lngEv = $event?.lng; localMexido = true"></app-mapa-local>
+        </div>
+        <div class="org-linha">
+          <div>
+            <label class="cf-label" for="g-data">Data</label>
+            <input id="g-data" name="data" type="date" class="cf-field" [(ngModel)]="dataEv">
+          </div>
+          <div>
+            <label class="cf-label" for="g-hora">Hora</label>
+            <input id="g-hora" name="hora" type="time" class="cf-field" [(ngModel)]="horaEv">
+          </div>
+        </div>
+        <div>
+          <label class="cf-label" for="g-desc">Descrição</label>
+          <textarea id="g-desc" name="descricao" class="cf-field" rows="3" [(ngModel)]="descEv" maxlength="300"></textarea>
+        </div>
+        <div>
+          <span class="cf-label">Capa</span>
+          <div class="capas" appSetas>
+            <label class="capa-op upload">
+              <input type="file" accept="image/*" (change)="escolheuCapa($event)" hidden>
+              <ion-icon name="camera-outline"></ion-icon>
+            </label>
+            <button type="button" *ngFor="let im of imagensExemplo.slice(0, 6)" class="capa-op" [class.on]="capaEv === im.url"
+              (click)="capaEv = im.url" [attr.aria-label]="'Capa ' + im.nome"><img [src]="im.url" alt=""></button>
+          </div>
+        </div>
+        <button type="submit" class="cf-btn cf-btn--block">Salvar</button>
+      </form>
+      <div class="org-card compartilhar">
+        <span class="cf-label">Número pro público digitar</span>
+        <span class="org-codigo">#{{ evento.codigo }}</span>
+        <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="copiarLink()">
+          <ion-icon name="link-outline"></ion-icon> Copiar link do evento
+        </button>
+      </div>
+    </section>
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>
+
+<!-- Não vou tocar: motivo com 1 toque -->
+<div class="sheet-motivo" *ngIf="recusando as p"> appFechaNoVoltar (voltar)="recusando = undefined"
+  <div class="sm-fundo" (click)="recusando = undefined"></div>
+  <div class="sm-painel" role="dialog" aria-modal="true" aria-label="Motivo">
+    <span class="sm-grip"></span>
+    <b class="sm-titulo">Não vai tocar “{{ p.musica }}”?</b>
+    <span class="sm-sub">O público vê o motivo.</span>
+    <button type="button" *ngFor="let m of motivos" class="sm-motivo" (click)="recusar(p, m)">{{ m }}</button>
+    <button type="button" class="sm-cancelar" (click)="recusando = undefined">Cancelar</button>
+  </div>
+</div>

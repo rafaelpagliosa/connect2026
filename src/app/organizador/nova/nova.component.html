@@ -1,0 +1,74 @@
+<div class="cf-page">
+  <app-org-header [titulo]="modo === 'story' ? 'Novo story' : (ehParceiro ? 'Nova promoção' : 'Nova publicação')"
+    voltarPara="/conta/perfil"></app-org-header>
+
+  <main class="cf-wrap" *ngIf="conta">
+    <!-- Publicação | Story -->
+    <nav class="modos" role="tablist">
+      <button type="button" role="tab" class="modo" [class.on]="modo === 'publicacao'" (click)="trocarModo('publicacao')">
+        <ion-icon name="grid-outline"></ion-icon> Publicação
+      </button>
+      <button type="button" role="tab" class="modo" [class.on]="modo === 'story'" (click)="trocarModo('story')">
+        <ion-icon name="add-circle-outline"></ion-icon> Story
+      </button>
+    </nav>
+
+    <!-- prévia -->
+    <div class="previa" [class.vazia]="!imagem" [class.story]="modo === 'story'">
+      <p *ngIf="modo === 'story' && texto" class="story-texto">{{ texto }}</p>
+      <img *ngIf="imagem" [src]="imagem" alt="Prévia">
+      <span *ngIf="!imagem" class="previa-txt">{{ texto || 'Escolhe uma imagem ou publica só com texto' }}</span>
+    </div>
+
+    <!-- escolher imagem -->
+    <div class="imagens" appSetas>
+      <label class="img-op upload" aria-label="Escolher foto do celular">
+        <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
+        <ion-icon name="camera-outline"></ion-icon>
+      </label>
+      <button *ngIf="modo === 'publicacao'" type="button" class="img-op" [class.on]="!imagem" (click)="imagem = undefined"
+        aria-label="Sem imagem">
+        <ion-icon name="text-outline"></ion-icon>
+      </button>
+      <button type="button" *ngFor="let ex of exemplos" class="img-op" [class.on]="imagem === ex.url"
+        (click)="imagem = ex.url" [attr.aria-label]="ex.nome">
+        <img [src]="ex.url" alt="">
+      </button>
+    </div>
+
+    <!-- Story -->
+    <form *ngIf="modo === 'story'" class="org-form" (ngSubmit)="publicarStory()" autocomplete="off">
+      <input name="textoStory" class="cf-field" [(ngModel)]="texto" maxlength="90"
+        placeholder="Texto por cima (opcional) — ex.: Começando em 10 min!">
+      <p class="dica-story"><ion-icon name="time-outline"></ion-icon> Fica no ar por 24h e aparece primeiro na fileira de
+        stories de todos os seus eventos.</p>
+      <button type="submit" class="cf-btn cf-btn--block">Publicar story</button>
+    </form>
+
+    <!-- Publicação -->
+    <form *ngIf="modo === 'publicacao'" class="org-form" (ngSubmit)="compartilhar()" autocomplete="off">
+      <textarea name="texto" class="cf-field" rows="3" maxlength="300" [(ngModel)]="texto"
+        [placeholder]="ehParceiro ? 'Ex.: Chopp em dobro até as 23h' : 'Escreve uma legenda…'"></textarea>
+
+      <button type="button" class="switch-linha" (click)="guardarNoPerfil = !guardarNoPerfil">
+        <span>Guardar como publicação pronta <small>(reusa em qualquer evento)</small></span>
+        <span class="cf-switch" [class.on]="guardarNoPerfil"></span>
+      </button>
+
+      <div *ngIf="eventos.length">
+        <span class="cf-label">Publicar agora em</span>
+        <div class="eventos">
+          <button type="button" *ngFor="let ev of eventos" class="cf-chip ev" [class.cf-chip--grad]="publicarEm.has(ev.codigo)"
+            (click)="alternarEvento(ev.codigo)" [attr.aria-pressed]="publicarEm.has(ev.codigo)">
+            <ion-icon [name]="publicarEm.has(ev.codigo) ? 'checkmark-circle' : 'ellipse-outline'"></ion-icon>
+            #{{ ev.codigo }} · {{ ev.titulo }}
+          </button>
+        </div>
+      </div>
+
+      <button type="submit" class="cf-btn cf-btn--block">Compartilhar</button>
+    </form>
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>

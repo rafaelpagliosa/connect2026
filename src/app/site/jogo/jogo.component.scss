@@ -1,0 +1,155 @@
+.jogo {
+  position: fixed;
+  inset: 0;
+  z-index: 2000;
+  background: #07070b;
+  color: #fff;
+  animation: entrar .25s ease-out;
+  touch-action: none; // o dedo controla o jogo, não rola a página
+  user-select: none;
+}
+
+.tela {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  cursor: none;
+}
+
+.placar {
+  position: absolute;
+  top: calc(env(safe-area-inset-top) + 12px);
+  left: 16px;
+  right: 12px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  pointer-events: none;
+}
+
+.pontos {
+  font: 800 30px var(--cf-font-body);
+  letter-spacing: -.02em;
+}
+
+.vidas {
+  flex: 1;
+  display: flex;
+  gap: 4px;
+  font-size: 20px;
+  color: #ff3d7f;
+}
+
+.x {
+  appearance: none;
+  pointer-events: auto;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .1);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.painel {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: min(320px, calc(100% - 40px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  padding: 28px 22px;
+  border-radius: 24px;
+  background: rgba(20, 20, 28, .85);
+  border: 1px solid rgba(255, 255, 255, .1);
+  backdrop-filter: blur(10px);
+  text-align: center;
+
+  h2 {
+    margin: -6px 0 0;
+    font: 800 34px var(--cf-font-body);
+    letter-spacing: .3em;
+    background: linear-gradient(90deg, #00c6ff, #7cff5b);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14.5px;
+    line-height: 1.5;
+    opacity: .8;
+  }
+
+  small {
+    font-size: 12px;
+    opacity: .6;
+  }
+}
+
+.logo {
+  height: 30px;
+}
+
+.regras {
+  list-style: none;
+  margin: 4px 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  width: 100%;
+
+  li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 0;
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .06);
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  span {
+    font-size: 22px;
+  }
+}
+
+.fim-rotulo {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: #7cff5b;
+}
+
+.fim-pontos {
+  font: 800 64px/1 var(--cf-font-body);
+}
+
+.sec {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: #fff;
+  opacity: .7;
+  font: 700 14px var(--cf-font-body);
+  cursor: pointer;
+}
+
+@keyframes entrar {
+  from { opacity: 0; transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}

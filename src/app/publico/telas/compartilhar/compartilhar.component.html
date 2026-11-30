@@ -1,0 +1,41 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head cf-rise">
+      <span class="cf-eyebrow"><ion-icon name="share-social"></ion-icon> Compartilhar</span>
+      <h1 class="cf-h1">Chama a <span class="cf-grad-text">galera</span></h1>
+    </section>
+
+    <!-- Convite -->
+    <section class="convite cf-rise" style="--d: .05s">
+      <div class="convite-top">
+        <app-logo [claro]="true" [modo]="tipo" class="convite-marca"></app-logo>
+        <span class="cf-chip cf-chip--glass"><span class="cf-live-dot"></span> Ao vivo</span>
+      </div>
+
+      <div class="convite-evento">
+        <span>Evento</span>
+        <b>#{{ idEvento }}</b>
+      </div>
+
+      <button type="button" class="qr" (click)="copiarLink()" aria-label="Copiar link do evento">
+        <img *ngIf="qrCodeUrl" [src]="qrCodeUrl" alt="QR code do evento">
+      </button>
+
+      <p class="convite-dica">Aponta a câmera pro QR code e cola na festa</p>
+    </section>
+
+    <div class="acoes cf-rise" style="--d: .1s">
+      <button *ngIf="podeCompartilhar" type="button" class="cf-btn cf-btn--block" (click)="compartilhar()">
+        <ion-icon name="share-social"></ion-icon> Enviar convite
+      </button>
+      <button type="button" class="link" (click)="copiarLink()">
+        <span class="link-url">{{ urlCompartilhar }}</span>
+        <span class="link-copiar"><ion-icon name="copy-outline"></ion-icon> Copiar</span>
+      </button>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

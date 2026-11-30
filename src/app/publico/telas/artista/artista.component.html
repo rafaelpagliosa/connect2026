@@ -1,0 +1,87 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-profile" *ngIf="dono">
+      <div class="cf-profile-top">
+        <span class="cf-avatar" [class.com-story]="storiesDono.length" [class.story-visto]="storiesDono.length && !temStoryNovo"
+          (click)="abrirStories()" [attr.role]="storiesDono.length ? 'button' : null"
+          [attr.aria-label]="storiesDono.length ? 'Ver stories de ' + dono.nome : null">
+          <img *ngIf="dono.foto" [src]="dono.foto" [alt]="'Foto de ' + dono.nome">
+          <span *ngIf="!dono.foto" class="cf-avatar-ini grande">{{ dono.emoji || inicial(dono.nome) }}</span>
+        </span>
+        <div class="cf-profile-stats">
+          <div><b>{{ publicacoes.length }}</b><span>posts</span></div>
+          <div><b>{{ curtidasTotais }}</b><span>curtidas</span></div>
+          <div><b>{{ numeroDestaque }}</b><span>{{ rotuloDestaque }}</span></div>
+        </div>
+      </div>
+
+      <div class="cf-profile-id">
+        <h1 class="cf-profile-name">{{ dono.nome }} <ion-icon class="cf-verified" name="checkmark-circle"></ion-icon></h1>
+        <span class="cf-profile-handle">{{ papel }} · &#64;{{ dono.handle }}</span>
+      </div>
+
+      <p *ngIf="dono.bio" class="cf-profile-bio">{{ dono.bio }}</p>
+      <p class="cf-profile-bio evento-linha"><ion-icon name="location-outline"></ion-icon> {{ evento?.titulo }} · {{ evento?.local }}</p>
+
+      <div class="redes-links" *ngIf="redes.length">
+        <a *ngFor="let r of redes" [href]="link(r.id)" target="_blank" rel="noopener" class="rede" [attr.aria-label]="r.nome">
+          <ion-icon [name]="r.icone"></ion-icon>
+        </a>
+      </div>
+
+      <div class="cf-profile-actions">
+        <ng-container *ngIf="evento?.tipo === 'show'">
+          <button type="button" class="cf-btn" (click)="presenteAberto = true">
+            <ion-icon name="gift"></ion-icon> Mandar presente
+          </button>
+          <button type="button" class="cf-btn cf-btn--ghost" (click)="roteamento('musicas')">Pedir música</button>
+        </ng-container>
+        <ng-container *ngIf="evento?.tipo === 'palestra'">
+          <button type="button" class="cf-btn" (click)="roteamento('chat')">
+            <ion-icon name="chatbubbles"></ion-icon> Perguntar no chat
+          </button>
+          <button type="button" class="cf-btn cf-btn--ghost" (click)="roteamento('enquetes')">Enquetes</button>
+        </ng-container>
+        <ng-container *ngIf="evento?.tipo === 'humor'">
+          <button type="button" class="cf-btn" (click)="roteamento('reacoes')"><ion-icon name="happy-outline"></ion-icon> Reagir</button>
+          <button type="button" class="cf-btn cf-btn--ghost" (click)="roteamento('temas')">Mandar tema</button>
+        </ng-container>
+      </div>
+
+      <!-- Últimos presentes (show), como destaques -->
+      <div class="destaques" appSetas *ngIf="evento?.tipo === 'show' && presentes.length > 0">
+        <div *ngFor="let p of presentes.slice(0, 8)" class="destaque">
+          <span class="destaque-emoji">{{ p.emoji }}</span>
+          <span class="destaque-nome">{{ p.meu ? 'você' : p.de }}</span>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <div class="cf-tabs">
+        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações</span>
+      </div>
+      <div class="cf-grid grade">
+        <button type="button" *ngFor="let pub of publicacoes" class="cf-grid-item" [class.texto]="!pub.imagem"
+          (click)="abrirPost(pub)" [attr.aria-label]="pub.texto">
+          <img *ngIf="pub.imagem" [src]="pub.imagem" alt="" loading="lazy">
+          <span *ngIf="!pub.imagem" class="tile-texto">{{ pub.texto }}</span>
+          <span class="cf-grid-likes"><ion-icon name="heart"></ion-icon> {{ pub.curtidas.length }}</span>
+        </button>
+      </div>
+      <p *ngIf="publicacoes.length === 0" class="sem-posts">Ainda sem publicações.</p>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<app-modal-stories *ngIf="storyAberto !== null && storyAberto >= 0" appFechaNoVoltar (voltar)="storyAberto = null" [stories]="fotosComoStories" [startIndex]="storyAberto"
+  [idEvento]="id" (fechar)="storyAberto = null"></app-modal-stories>
+
+<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories"
+  [idEvento]="id" [modo]="evento?.tipo || ''" (visto)="marcarVisto($event)" (fechar)="storiesAbertos = null"></app-modal-stories>
+
+<app-presentes *ngIf="presenteAberto" [idEvento]="id" (fechar)="fecharPresente()"></app-presentes>

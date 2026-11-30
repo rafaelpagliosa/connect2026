@@ -1,0 +1,36 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head">
+      <span class="cf-eyebrow"><ion-icon name="bulb"></ion-icon> Temas</span>
+      <h1 class="cf-h1">Dá o <span class="cf-grad-text">tema</span>, ele improvisa</h1>
+      <p class="cf-lead">Manda uma ideia e vota nas melhores. As mais votadas sobem pro topo.</p>
+    </section>
+
+    <form class="sugerir" (ngSubmit)="sugerir()" autocomplete="off">
+      <input type="text" name="texto" class="cf-field" [(ngModel)]="texto" placeholder="Ex.: grupo da família no WhatsApp"
+        maxlength="80" aria-label="Seu tema">
+      <button type="submit" class="cf-btn" [disabled]="!texto.trim()">Enviar</button>
+    </form>
+
+    <div class="lista">
+      <article *ngFor="let t of temas; let i = index" class="tema" [class.usado]="t.usado">
+        <span class="pos">{{ t.usado ? '✓' : i + 1 }}</span>
+        <div class="tema-info">
+          <span class="tema-texto">{{ t.texto }}</span>
+          <span class="tema-meta">{{ t.usado ? 'Já rolou no palco' : 'por ' + t.nome }} · {{ t.criadoEm | tempo }}</span>
+        </div>
+        <button type="button" class="voto" [class.on]="votei(t)" [disabled]="t.usado" (click)="votar(t)"
+          [attr.aria-pressed]="votei(t)" [attr.aria-label]="'Votar em ' + t.texto">
+          <ion-icon name="flame"></ion-icon> {{ t.votos.length }}
+        </button>
+      </article>
+
+      <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="4"></app-skeleton>
+      <div *ngIf="pronto && temas.length === 0" class="vazio">Ninguém mandou tema ainda. Começa você!</div>
+    </div>
+  </main>
+
+  <app-footer></app-footer>
+</div>

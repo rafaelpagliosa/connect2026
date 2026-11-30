@@ -1,0 +1,48 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap mural">
+    <section class="cf-head">
+      <span class="cf-eyebrow"><ion-icon name="chatbubbles"></ion-icon> Mural de recados</span>
+      <h1 class="cf-h1">Recados</h1>
+      <p class="cf-lead">Manda um salve pro {{ artista }} e pra galera. Aparece pra todo mundo na hora.</p>
+    </section>
+
+    <!-- lista estilo comentários do Instagram -->
+    <ul class="comentarios">
+      <li *ngFor="let r of recados; trackBy: trackRecado" class="comentario">
+        <span class="cf-avatar mini"><span class="cf-avatar-ini">{{ inicial(r.nome) }}</span></span>
+        <div class="c-corpo">
+          <p class="c-texto"><b>{{ r.nome }}</b> {{ r.texto }}</p>
+          <div class="c-meta">
+            <span>{{ r.tempo }}</span>
+            <span>mesa {{ r.mesa }}</span>
+            <span *ngIf="r.likes">{{ r.likes }} {{ r.likes === 1 ? 'curtida' : 'curtidas' }}</span>
+            <button type="button" class="c-responder" (click)="responder(r)">Responder</button>
+          </div>
+        </div>
+        <button type="button" class="c-like" [class.on]="r.curtido" (click)="curtirRecado(r)"
+          [attr.aria-pressed]="r.curtido" aria-label="Curtir">
+          <ion-icon [name]="r.curtido ? 'heart' : 'heart-outline'"></ion-icon>
+        </button>
+      </li>
+    </ul>
+
+    <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="5"></app-skeleton>
+    <p *ngIf="pronto && recados.length === 0" class="vazio">Nenhum recado ainda. Manda o primeiro!</p>
+  </main>
+
+  <!-- campo travado embaixo (nome e mesa vêm do seu perfil) -->
+  <form class="composer" (ngSubmit)="enviarComentario()" autocomplete="off">
+    <span class="cf-avatar mini">
+      <img *ngIf="minhaFoto" [src]="minhaFoto" alt="">
+      <span *ngIf="!minhaFoto" class="cf-avatar-ini">{{ meuEmoji || inicial(nome) }}</span>
+    </span>
+    <input id="comentario" name="comentario" class="composer-field" [class.is-error]="erroComentario"
+      [(ngModel)]="comentario" placeholder="Mande um salve…" [maxlength]="limite" (focus)="onComentario()"
+      enterkeyhint="send" aria-label="Seu recado">
+    <button type="submit" class="composer-btn" [disabled]="!comentario?.trim()">Publicar</button>
+  </form>
+
+  <app-footer></app-footer>
+</div>

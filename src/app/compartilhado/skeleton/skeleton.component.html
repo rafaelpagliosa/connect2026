@@ -1,0 +1,40 @@
+<div class="sk" [class]="'sk sk--' + tipo" role="status" aria-label="Carregando">
+  <ng-container [ngSwitch]="tipo">
+
+    <!-- lista: avatar + 2 linhas -->
+    <ng-container *ngSwitchCase="'lista'">
+      <div *ngFor="let i of lista" class="sk-linha-item">
+        <span class="cf-skel sk-avatar"></span>
+        <span class="sk-textos">
+          <span class="cf-skel sk-txt" [style.width]="largura(i, 45)"></span>
+          <span class="cf-skel sk-txt sk-txt--fino" [style.width]="largura(i + 2, 30)"></span>
+        </span>
+      </div>
+    </ng-container>
+
+    <!-- grade: quadrados (fotos) -->
+    <div *ngSwitchCase="'grade'" class="sk-grade">
+      <span *ngFor="let i of lista" class="cf-skel sk-quadrado"></span>
+    </div>
+
+    <!-- post: cabeçalho + imagem + legenda -->
+    <ng-container *ngSwitchCase="'post'">
+      <div *ngFor="let i of lista" class="sk-post">
+        <div class="sk-post-topo">
+          <span class="cf-skel sk-avatar sk-avatar--p"></span>
+          <span class="cf-skel sk-txt" style="width: 40%"></span>
+        </div>
+        <span class="cf-skel sk-imagem"></span>
+        <span class="cf-skel sk-txt" [style.width]="largura(i, 55)"></span>
+        <span class="cf-skel sk-txt sk-txt--fino" style="width: 35%"></span>
+      </div>
+    </ng-container>
+
+    <!-- chat: balões -->
+    <ng-container *ngSwitchCase="'chat'">
+      <div *ngFor="let i of lista" class="sk-balao-linha" [class.dir]="i % 3 === 2">
+        <span class="cf-skel sk-balao" [style.width]="largura(i, 40)"></span>
+      </div>
+    </ng-container>
+  </ng-container>
+</div>

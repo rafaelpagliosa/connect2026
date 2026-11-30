@@ -1,0 +1,34 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".4" r=".8">
+      <stop offset="0" stop-color="#3D2A00"/><stop offset=".6" stop-color="#160F02"/><stop offset="1" stop-color="#060401"/>
+    </radialGradient>
+    <radialGradient id="cara" cx=".4" cy=".35" r=".7">
+      <stop offset="0" stop-color="#FFE37A"/><stop offset="1" stop-color="#FFB400"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="460" r="330" fill="#FFC531" fill-opacity=".12"/>
+  <!-- cortina -->
+  <path d="M0 0 H200 q-40 300 30 600 q-90 80 -230 120 Z" fill="#B3122E"/>
+  <path d="M800 0 H600 q40 300 -30 600 q90 80 230 120 Z" fill="#B3122E"/>
+  <path d="M0 0 H800 V70 q-400 60 -800 0 Z" fill="#8E0D24"/>
+  <!-- carinha rindo -->
+  <circle cx="400" cy="470" r="200" fill="url(#cara)"/>
+  <path d="M300 420 q30 -40 60 0" fill="none" stroke="#5A3A00" stroke-width="16" stroke-linecap="round"/>
+  <path d="M440 420 q30 -40 60 0" fill="none" stroke="#5A3A00" stroke-width="16" stroke-linecap="round"/>
+  <path d="M290 490 Q400 640 510 490 Z" fill="#5A1A00"/>
+  <path d="M330 560 q70 50 140 0 q-70 -20 -140 0" fill="#FF5E7A"/>
+  <!-- lágrimas de rir -->
+  <path d="M280 440 q-60 30 -50 100 q40 -10 50 -60" fill="#5ED3FF"/>
+  <path d="M520 440 q60 30 50 100 q-40 -10 -50 -60" fill="#5ED3FF"/>
+  <!-- HAHA -->
+  <g font-family="Arial Black, Arial, sans-serif" font-weight="900" fill="#FFE37A">
+    <text x="90" y="230" font-size="70" transform="rotate(-14 90 230)">HA</text>
+    <text x="560" y="200" font-size="80" transform="rotate(12 560 200)">HA</text>
+    <text x="580" y="800" font-size="60" transform="rotate(-8 580 800)">HA</text>
+  </g>
+  <!-- microfone -->
+  <rect x="385" y="700" width="30" height="230" fill="#2A2A2A"/>
+  <ellipse cx="400" cy="930" rx="110" ry="20" fill="#2A2A2A"/>
+</svg>

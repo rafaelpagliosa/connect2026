@@ -1,0 +1,45 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap chat" #lista>
+    <button *ngIf="enqueteAberta" type="button" class="enquete-banner" (click)="irParaEnquete()">
+      <span class="eb-icon"><ion-icon name="stats-chart"></ion-icon></span>
+      <span class="eb-txt">
+        <b>Enquete ao vivo</b>
+        <span>{{ enqueteAberta.pergunta }}</span>
+      </span>
+      <span class="eb-cta">Votar</span>
+    </button>
+
+    <p class="chat-aviso">
+      <ion-icon name="chatbubbles-outline"></ion-icon>
+      Chat ao vivo da palestra. Seja gentil.
+    </p>
+
+    <div class="msgs">
+      <app-skeleton *ngIf="!pronto" tipo="chat" [itens]="6"></app-skeleton>
+      <div *ngFor="let m of mensagens; let i = index" class="msg" [class.minha]="ehMinha(m)"
+        [class.org]="m.organizador">
+        <span *ngIf="mostraNome(i) || m.organizador" class="msg-nome">
+          {{ m.nome }}
+          <span *ngIf="m.organizador" class="org-tag"><ion-icon name="mic"></ion-icon> Palestrante</span>
+        </span>
+        <div class="bolha">
+          {{ m.texto }}
+          <span class="msg-hora">{{ m.criadoEm | tempo }}</span>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- campo de mensagem, travado acima da barra -->
+  <form class="composer" (ngSubmit)="enviar()" autocomplete="off">
+    <input type="text" name="texto" class="cf-field composer-field" [(ngModel)]="texto" placeholder="Mensagem…"
+      maxlength="300" enterkeyhint="send" aria-label="Mensagem">
+    <button type="submit" class="composer-btn" [disabled]="!texto.trim()" aria-label="Enviar">
+      <ion-icon name="send"></ion-icon>
+    </button>
+  </form>
+
+  <app-footer></app-footer>
+</div>

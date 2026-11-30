@@ -1,0 +1,38 @@
+<div class="cf-page mapa-pagina">
+  <header class="topo">
+    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <span class="topo-titulo">Eventos no mapa</span>
+    <button type="button" class="topo-btn" (click)="pertoDeMim()" aria-label="Perto de mim"><ion-icon name="locate-outline"></ion-icon></button>
+  </header>
+
+  <div class="area">
+    <div #mapa class="mapa" aria-label="Mapa dos próximos eventos"></div>
+
+    <span class="contador">
+      {{ eventos.length ? eventos.length + (eventos.length === 1 ? ' evento' : ' eventos') : 'Nenhum evento no mapa ainda' }}
+    </span>
+
+    <p *ngIf="aviso" class="aviso">{{ aviso }}</p>
+
+    <!-- cartão do evento escolhido -->
+    <article *ngIf="escolhido as e" class="cartao">
+      <button type="button" class="cartao-x" (click)="escolhido = undefined" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+      <div class="cartao-topo">
+        <span class="capa">
+          <img *ngIf="e.capa; else semCapa" [src]="e.capa" alt="">
+          <ng-template #semCapa><ion-icon [name]="icone(e)"></ion-icon></ng-template>
+        </span>
+        <span class="info">
+          <span class="tipo">
+            <span *ngIf="e.aoVivo" class="cf-live-dot"></span>
+            {{ nomesTipo[e.tipo] }}{{ e.aoVivo ? ' · ao vivo' : '' }}
+          </span>
+          <b>{{ e.titulo }}</b>
+          <small>{{ quando(e) }}{{ e.local ? ' · ' + e.local : '' }}</small>
+          <small *ngIf="dono(e) as d" class="dono">com {{ d.nome }}</small>
+        </span>
+      </div>
+      <button type="button" class="cf-btn cf-btn--block" (click)="entrar(e)">Entrar no evento #{{ e.codigo }}</button>
+    </article>
+  </div>
+</div>

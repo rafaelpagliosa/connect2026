@@ -1,0 +1,65 @@
+.contatos {
+  display: flex;
+  flex-direction: column;
+  margin: 0 -18px;
+  border-top: 1px solid var(--cf-border);
+}
+
+.contatos-titulo {
+  margin: 0;
+  padding: 16px 18px 8px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.contato {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 60px;
+  padding: 8px 18px;
+  color: var(--cf-text);
+  text-decoration: none;
+
+  &:active {
+    background: var(--cf-surface-2);
+  }
+}
+
+.contato-icon {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cf-surface-2);
+  font-size: 20px;
+}
+
+.contato-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.contato-label {
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+.contato-valor {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.contato-seta {
+  color: var(--cf-muted);
+  font-size: 18px;
+}
+
+.sobre-logo {
+  height: 28px;
+  margin: 4px 0 -2px;
+}

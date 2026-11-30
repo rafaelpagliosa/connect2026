@@ -1,0 +1,56 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head">
+      <span class="cf-eyebrow"><ion-icon name="stats-chart"></ion-icon> Enquetes</span>
+      <h1 class="cf-h1">Sua <span class="cf-grad-text">opinião</span> conta</h1>
+    </section>
+
+    <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="3"></app-skeleton>
+    <div *ngIf="pronto && enquetes.length === 0" class="vazio">
+      <ion-icon name="hourglass-outline"></ion-icon>
+      Nenhuma enquete ainda. Quando a palestrante abrir uma, ela aparece aqui na hora.
+    </div>
+
+    <ng-template #cartao let-e>
+      <article class="enquete" [class.encerrada]="!e.aberta">
+        <div class="enq-topo">
+          <span class="status" [class.on]="e.aberta">
+            <span *ngIf="e.aberta" class="cf-live-dot"></span>
+            {{ e.aberta ? 'Ao vivo' : 'Encerrada' }}
+          </span>
+          <span class="total">{{ totalVotos(e) }} {{ totalVotos(e) === 1 ? 'voto' : 'votos' }}</span>
+        </div>
+
+        <h2 class="pergunta">{{ e.pergunta }}</h2>
+
+        <div class="opcoes">
+          <button type="button" *ngFor="let o of e.opcoes" class="opcao" [class.minha]="meuVoto(e) === o.id"
+            [class.resultado]="mostraResultado(e)" [class.vence]="mostraResultado(e) && vencedora(e, o.id)"
+            [disabled]="!e.aberta" (click)="votar(e, o.id)" [attr.aria-pressed]="meuVoto(e) === o.id">
+            <span class="barra" [style.width.%]="mostraResultado(e) ? pct(e, o.id) : 0"></span>
+            <span class="op-texto">
+              <ion-icon *ngIf="meuVoto(e) === o.id" name="checkmark-circle"></ion-icon>
+              {{ o.texto }}
+            </span>
+            <span *ngIf="mostraResultado(e)" class="op-pct">{{ pct(e, o.id) }}%</span>
+          </button>
+        </div>
+
+        <p *ngIf="e.aberta && !meuVoto(e)" class="dica">Toca numa opção pra votar. Dá pra mudar o voto enquanto estiver aberta.</p>
+      </article>
+    </ng-template>
+
+    <ng-container *ngFor="let e of abertas">
+      <ng-container *ngTemplateOutlet="cartao; context: { $implicit: e }"></ng-container>
+    </ng-container>
+
+    <h2 *ngIf="encerradas.length" class="secao">Encerradas</h2>
+    <ng-container *ngFor="let e of encerradas">
+      <ng-container *ngTemplateOutlet="cartao; context: { $implicit: e }"></ng-container>
+    </ng-container>
+  </main>
+
+  <app-footer></app-footer>
+</div>

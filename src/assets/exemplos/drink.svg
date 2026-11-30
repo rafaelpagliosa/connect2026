@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#2B0A3D"/><stop offset=".6" stop-color="#14061F"/><stop offset="1" stop-color="#06020A"/>
+    </linearGradient>
+    <linearGradient id="liq" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF5EA0"/><stop offset=".5" stop-color="#FF3D7F"/><stop offset="1" stop-color="#FF9A3D"/>
+    </linearGradient>
+    <radialGradient id="neon" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#FF3D7F" stop-opacity=".5"/><stop offset="1" stop-color="#FF3D7F" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="480" r="360" fill="url(#neon)"/>
+  <circle cx="650" cy="180" r="120" fill="#00C6FF" fill-opacity=".12"/>
+  <!-- canudo -->
+  <path d="M430 200 L520 120" stroke="#7CFF5B" stroke-width="18" stroke-linecap="round"/>
+  <path d="M430 200 L380 560" stroke="#7CFF5B" stroke-width="18" stroke-linecap="round"/>
+  <!-- taça -->
+  <path d="M190 260 L610 260 L420 560 L380 560 Z" fill="url(#liq)"/>
+  <path d="M190 260 L610 260 L420 560 L380 560 Z" fill="none" stroke="#fff" stroke-opacity=".6" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M230 285 L330 285" stroke="#fff" stroke-opacity=".5" stroke-width="10" stroke-linecap="round"/>
+  <rect x="388" y="560" width="24" height="220" fill="#fff" fill-opacity=".7"/>
+  <ellipse cx="400" cy="790" rx="130" ry="24" fill="#fff" fill-opacity=".7"/>
+  <!-- limão -->
+  <circle cx="600" cy="262" r="70" fill="#7CFF5B"/>
+  <circle cx="600" cy="262" r="56" fill="#C9FF9E"/>
+  <g stroke="#7CFF5B" stroke-width="6">
+    <path d="M600 206 V318"/><path d="M544 262 H656"/><path d="M560 222 L640 302"/><path d="M640 222 L560 302"/>
+  </g>
+  <!-- gelo / brilhos -->
+  <rect x="330" y="320" width="60" height="60" rx="10" fill="#fff" fill-opacity=".35" transform="rotate(15 360 350)"/>
+  <rect x="420" y="360" width="50" height="50" rx="10" fill="#fff" fill-opacity=".3" transform="rotate(-12 445 385)"/>
+  <g fill="#fff"><circle cx="150" cy="180" r="5"/><circle cx="700" cy="620" r="6"/><circle cx="120" cy="680" r="4"/></g>
+</svg>

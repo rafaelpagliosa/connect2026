@@ -1,0 +1,86 @@
+.sk {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+// lista
+.sk-linha-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.sk-avatar {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+
+  &--p {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+.sk-textos {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.sk-txt {
+  height: 12px;
+  border-radius: 6px;
+
+  &--fino {
+    height: 9px;
+  }
+}
+
+// grade
+.sk-grade {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+}
+
+.sk-quadrado {
+  aspect-ratio: 1;
+  border-radius: 4px;
+}
+
+// post
+.sk-post {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+}
+
+.sk-post-topo {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.sk-imagem {
+  aspect-ratio: 1;
+  width: 100%;
+  border-radius: 14px;
+}
+
+// chat
+.sk-balao-linha {
+  display: flex;
+
+  &.dir {
+    justify-content: flex-end;
+  }
+}
+
+.sk-balao {
+  height: 38px;
+  border-radius: 16px;
+}

@@ -1,0 +1,151 @@
+.rr {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: grid;
+  place-items: center;
+  padding: 24px;
+}
+
+.rr-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .65);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  animation: fadeIn .2s ease both;
+}
+
+.rr-card {
+  position: relative;
+  width: 100%;
+  max-width: 360px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  padding: 22px 18px 16px;
+  border-radius: 24px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  text-align: center;
+  animation: popIn .3s var(--cf-ease) both;
+}
+
+.rr-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cf-hot);
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+
+  .cf-live-dot {
+    width: 6px;
+    height: 6px;
+    background: #fff;
+  }
+}
+
+.rr-pergunta {
+  margin: 0;
+  font-weight: 800;
+  font-size: 21px;
+  line-height: 1.3;
+}
+
+.rr-botoes {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  width: 100%;
+}
+
+.rr-btn {
+  appearance: none;
+  min-height: 60px;
+  border: 0;
+  border-radius: 16px;
+  font: 800 18px var(--cf-font-body);
+  cursor: pointer;
+  transition: transform .12s var(--cf-ease);
+
+  &:active {
+    transform: scale(.95);
+  }
+
+  &.sim {
+    background: var(--cf-grad);
+    color: var(--cf-on-grad);
+  }
+
+  &.nao {
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+  }
+}
+
+.rr-resultado {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  width: 100%;
+}
+
+.rr-barra {
+  display: flex;
+  overflow: hidden;
+  height: 44px;
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  font-size: 13px;
+  font-weight: 800;
+
+  span {
+    display: grid;
+    place-items: center;
+    min-width: 0;
+    overflow: hidden;
+    white-space: nowrap;
+    transition: width .5s var(--cf-ease);
+  }
+}
+
+.rr-sim {
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+}
+
+.rr-nao {
+  color: var(--cf-text);
+}
+
+.rr-meta {
+  font-size: 13px;
+  color: var(--cf-muted);
+}
+
+.rr-depois {
+  appearance: none;
+  min-height: 40px;
+  border: 0;
+  background: none;
+  color: var(--cf-muted);
+  font: 600 14px var(--cf-font-body);
+  cursor: pointer;
+}
+
+@keyframes popIn {
+  from { opacity: 0; transform: scale(.9); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

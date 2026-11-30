@@ -1,0 +1,170 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head cf-rise">
+      <span class="cf-eyebrow"><ion-icon name="musical-notes"></ion-icon> Pedidos de música</span>
+      <h1 class="cf-h1">Pedir música</h1>
+      <p class="cf-lead">Procura, monta sua lista e manda pro {{ artista }}. Dá hype nos pedidos da galera.</p>
+    </section>
+
+    <form class="busca cf-rise" style="--d: .06s" (ngSubmit)="buscar()" role="search">
+      <ion-icon class="busca-icon" name="search"></ion-icon>
+      <input *ngIf="tipoBusca === 'musica'" type="search" name="consulta" class="cf-field busca-field"
+        [(ngModel)]="consulta" placeholder="Música ou artista" enterkeyhint="search">
+      <button *ngIf="consulta" type="button" class="busca-limpar" (click)="limparBusca()" aria-label="Limpar busca">
+        <ion-icon name="close-circle"></ion-icon>
+      </button>
+    </form>
+
+    <button type="button" class="link-digitar" (click)="abrirDigitar()">
+      <ion-icon name="create-outline"></ion-icon> Não tá na busca? Pedir digitando o nome
+    </button>
+
+    <!-- Carregando -->
+    <div *ngIf="buscando" class="estado">
+      <span class="cf-eq estado-eq" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+      Procurando…
+    </div>
+
+    <!-- Resultados -->
+    <section *ngIf="!buscando && faixas.length > 0 && tipoBusca === 'musica'" class="resultados">
+      <h2 class="cf-h2 resultados-titulo">Resultados <span>{{ faixas.length }}</span></h2>
+
+      <button type="button" *ngFor="let faixa of faixas" class="faixa" [class.on]="isSelecionada(faixa)"
+        (click)="toggleFaixa(faixa)" [attr.aria-pressed]="isSelecionada(faixa)">
+        <span class="faixa-cover"><ion-icon name="musical-note"></ion-icon></span>
+        <span class="faixa-info">
+          <span class="faixa-title">{{ faixa.title }}</span>
+          <span class="faixa-artist">{{ nomeArtistaDe(faixa) }}</span>
+        </span>
+        <span class="faixa-add">
+          <ion-icon [name]="isSelecionada(faixa) ? 'checkmark' : 'add'"></ion-icon>
+        </span>
+      </button>
+      <button type="button" class="pedir-digitado" (click)="pedirDigitado()">
+        Não achou? Pedir “{{ ultimaConsulta }}” assim mesmo <ion-icon name="add"></ion-icon>
+      </button>
+    </section>
+
+    <!-- Vazio -->
+    <div *ngIf="!buscando && buscou && faixas.length === 0" class="estado">
+      <ion-icon name="sad-outline" class="estado-icon"></ion-icon>
+      Não achamos nada com “{{ ultimaConsulta }}”.
+      <button type="button" class="cf-btn cf-btn--sm" (click)="pedirDigitado()">
+        <ion-icon name="add"></ion-icon> Pedir “{{ ultimaConsulta }}” assim mesmo
+      </button>
+    </div>
+
+    <!-- Feed de pedidos da galera -->
+    <section *ngIf="!buscando && !buscou" class="pedidos">
+      <h2 class="cf-h2 pedidos-titulo">Pedidos da galera</h2>
+      <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="5"></app-skeleton>
+      <div *ngIf="pronto && pedidosGalera.length === 0" class="estado">Ninguém pediu ainda. Busca uma música aí em cima!</div>
+
+      <article *ngFor="let p of pedidosGalera; trackBy: trackPedido" class="cf-post pedido">
+        <header class="cf-post-head">
+          <span class="cf-avatar">
+            <img *ngIf="p.foto" [src]="p.foto" alt="">
+            <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || p.nome.charAt(0) }}</span>
+          </span>
+          <div class="cf-post-author">
+            <span class="ped-linha"><b>{{ p.meu ? 'Você' : p.nome }}</b> pediu <b>{{ p.musica }}</b></span>
+            <span class="cf-post-meta">
+              {{ p.artista }} · {{ p.tempo }}
+              <ng-container *ngIf="p.status === 'tocada'"> · ✓ já tocou</ng-container>
+              <ng-container *ngIf="p.status === 'recusada'"> · <b class="st-recusada">✕ {{ artista }} não vai tocar ({{ p.motivo }})</b></ng-container>
+            </span>
+          </div>
+          <button *ngIf="p.status !== 'recusada'" type="button" class="hype" [class.on]="p.hypado" (click)="hype(p.id)"
+            [attr.aria-pressed]="p.hypado" [attr.aria-label]="'Dar hype em ' + p.musica">
+            <ion-icon [name]="p.hypado ? 'flame' : 'flame-outline'"></ion-icon>
+            <small>{{ p.hypes }}</small>
+          </button>
+        </header>
+      </article>
+    </section>
+  </main>
+
+  <!-- Barra da lista -->
+  <button type="button" *ngIf="listaSelecionada.length > 0 && !modalAberto" class="lista-bar" (click)="abrirModal()">
+    <span class="lista-count">{{ listaSelecionada.length }}</span>
+    <span class="lista-text">Sua lista de pedidos</span>
+    <span class="lista-ver">Ver <ion-icon name="chevron-up"></ion-icon></span>
+  </button>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- Bottom sheet da lista -->
+<div class="sheet" *ngIf="modalAberto"> appFechaNoVoltar (voltar)="modalAberto = false"
+  <div class="sheet-overlay modal-overlay" (click)="fecharModal($event)"></div>
+
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <h2 class="cf-h2" id="sheet-title">Sua lista de pedidos</h2>
+      <button type="button" class="cf-icon-btn" (click)="fecharModal()" aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+
+    <div *ngIf="listaSelecionada.length === 0" class="estado">
+      <ion-icon name="musical-notes-outline" class="estado-icon"></ion-icon>
+      Sua lista tá vazia. Busca uma música e toca no +.
+    </div>
+
+    <ul class="sheet-list">
+      <li *ngFor="let item of listaSelecionada; let i = index" class="sheet-item">
+        <span class="faixa-cover"><ion-icon name="musical-note"></ion-icon></span>
+        <span class="faixa-info">
+          <span class="faixa-title">{{ item.title }}</span>
+          <span class="faixa-artist">{{ nomeArtistaDe(item) }}</span>
+        </span>
+        <button type="button" class="remover" (click)="removerLista(item)"
+          [attr.aria-label]="'Remover ' + item.title">
+          <ion-icon name="trash-outline"></ion-icon>
+        </button>
+      </li>
+    </ul>
+
+    <button *ngIf="listaSelecionada.length > 0" type="button" class="cf-btn cf-btn--block" (click)="enviarPedido()">
+      Enviar pedido <ion-icon name="paper-plane"></ion-icon>
+    </button>
+  </div>
+</div>
+
+<!-- Pedir digitando o nome (a música pode não estar na busca) -->
+<div class="sheet" *ngIf="digitarAberto"> appFechaNoVoltar (voltar)="digitarAberto = false"
+  <div class="sheet-overlay modal-overlay" (click)="digitarAberto = false"></div>
+
+  <form class="sheet-panel digitar" role="dialog" aria-modal="true" aria-labelledby="digitar-titulo"
+    (ngSubmit)="confirmarDigitado()" autocomplete="off">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <h2 class="cf-h2" id="digitar-titulo">Pedir digitando</h2>
+      <button type="button" class="cf-icon-btn" (click)="digitarAberto = false" aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+    <p class="digitar-dica">Escreve do jeito que você conhece. O {{ artista }} recebe exatamente assim.</p>
+
+    <div>
+      <label class="cf-label" for="dig-musica">Música</label>
+      <input id="dig-musica" name="digMusica" class="cf-field" [class.is-error]="erroDig" [(ngModel)]="digMusica"
+        (ngModelChange)="erroDig = false" maxlength="80" placeholder="Ex.: Evidências">
+      <small *ngIf="erroDig" class="digitar-erro">Escreve o nome da música.</small>
+    </div>
+    <div>
+      <label class="cf-label" for="dig-artista">Artista <small class="opcional">(opcional)</small></label>
+      <input id="dig-artista" name="digArtista" class="cf-field" [(ngModel)]="digArtista" maxlength="60"
+        placeholder="Ex.: Chitãozinho & Xororó">
+    </div>
+
+    <button type="submit" class="cf-btn cf-btn--block">
+      Adicionar à lista <ion-icon name="add"></ion-icon>
+    </button>
+  </form>
+</div>

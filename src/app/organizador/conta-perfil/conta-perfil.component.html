@@ -1,0 +1,184 @@
+<div class="cf-page">
+  <app-org-header [titulo]="conta ? '@' + conta.handle : ''">
+    <button direita type="button" (click)="abrirConfig()" aria-label="Configurações">
+      <ion-icon name="menu-outline"></ion-icon>
+    </button>
+  </app-org-header>
+
+  <main class="cf-wrap" *ngIf="conta">
+    <!-- Perfil estilo Instagram -->
+    <section class="cf-profile">
+      <div class="cf-profile-top">
+        <button type="button" class="cf-avatar avatar-story" [class.com-story]="stories.length" (click)="tocarAvatar()"
+          [attr.aria-label]="stories.length ? 'Ver seus stories' : 'Criar story'">
+          <img *ngIf="conta.foto" [src]="conta.foto" alt="Sua foto">
+          <span *ngIf="!conta.foto" class="cf-avatar-ini grande">{{ conta.emoji || inicial() }}</span>
+          <span class="mais-story" (click)="novoStory($event)" aria-hidden="true"><ion-icon name="add"></ion-icon></span>
+        </button>
+        <div class="cf-profile-stats">
+          <div><b>{{ prontas.length }}</b><span>prontas</span></div>
+          <div><b>{{ eventos.length }}</b><span>eventos</span></div>
+          <div><b>{{ redesPreenchidas.length }}</b><span>links</span></div>
+        </div>
+      </div>
+
+      <div class="cf-profile-id">
+        <h1 class="cf-profile-name">{{ conta.nome }}</h1>
+        <span class="cf-profile-handle">{{ papel }}</span>
+      </div>
+
+      <p *ngIf="conta.bio" class="cf-profile-bio">{{ conta.bio }}</p>
+      <p *ngIf="!conta.bio" class="cf-profile-bio sem-bio">Sem bio ainda. Toque em "Editar perfil".</p>
+
+      <!-- links das redes -->
+      <div class="redes" *ngIf="redesPreenchidas.length">
+        <a *ngFor="let r of redesPreenchidas" class="rede" [href]="link(r.id)" target="_blank" rel="noopener"
+          [attr.aria-label]="r.nome">
+          <ion-icon [name]="r.icone"></ion-icon>
+        </a>
+      </div>
+
+      <div class="cf-profile-actions">
+        <button type="button" class="cf-btn cf-btn--ghost" (click)="abrirEditar()">Editar perfil</button>
+        <button type="button" class="cf-btn cf-btn--ghost" routerLink="/conta/nova">Nova publicação</button>
+      </div>
+
+      <p class="dica-perfil">
+        <ion-icon name="information-circle-outline"></ion-icon>
+        Este perfil vale pra todos os seus eventos. As publicações prontas você publica em qualquer evento com 1 toque.
+      </p>
+    </section>
+
+    <!-- Stories no ar (24h) -->
+    <section *ngIf="stories.length" class="meus-stories">
+      <h2 class="org-secao-titulo">Seus stories <small>· somem em 24h</small></h2>
+      <div class="stories-linha" appSetas>
+        <div *ngFor="let s of stories; let i = index" class="story-mini">
+          <button type="button" class="sm-img" (click)="verStories(i)" aria-label="Ver story">
+            <img [src]="s.imagem" alt="">
+          </button>
+          <span class="sm-meta"><ion-icon name="eye-outline"></ion-icon> {{ s.vistos.length }} · {{ s.criadoEm | tempo }}</span>
+          <button type="button" class="sm-apagar" (click)="apagarStory(s)" aria-label="Apagar story">
+            <ion-icon name="trash-outline"></ion-icon>
+          </button>
+        </div>
+        <button type="button" class="story-mini novo" (click)="novoStory()" aria-label="Novo story">
+          <ion-icon name="add"></ion-icon>
+        </button>
+      </div>
+    </section>
+
+    <!-- Grade de publicações prontas -->
+    <section>
+      <div class="cf-tabs">
+        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações prontas</span>
+      </div>
+      <div class="cf-grid">
+        <button type="button" class="cf-grid-item nova" routerLink="/conta/nova" aria-label="Nova publicação">
+          <ion-icon name="add"></ion-icon>
+        </button>
+        <button type="button" *ngFor="let p of prontas" class="cf-grid-item" [class.texto]="!p.imagem" (click)="abrir(p)"
+          [attr.aria-label]="p.texto">
+          <img *ngIf="p.imagem" [src]="p.imagem" alt="" loading="lazy">
+          <span *ngIf="!p.imagem" class="tile-texto">{{ p.texto }}</span>
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>
+
+<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories" modo=""
+  (fechar)="storiesAbertos = null"></app-modal-stories>
+
+<!-- Publicação pronta aberta -->
+<div class="sheet" *ngIf="aberta as p"> appFechaNoVoltar (voltar)="aberta = undefined"
+  <div class="sheet-overlay" (click)="aberta = undefined"></div>
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Publicação pronta">
+    <span class="sheet-grip"></span>
+    <img *ngIf="p.imagem" [src]="p.imagem" class="pronta-img" alt="">
+    <p class="pronta-texto">{{ p.texto }}</p>
+
+    <span class="cf-label">Publicar agora em</span>
+    <div class="eventos-chips">
+      <button type="button" *ngFor="let ev of eventos" class="cf-chip ev-chip" (click)="publicarEm(ev)">
+        #{{ ev.codigo }} · {{ ev.titulo }}
+      </button>
+      <span *ngIf="eventos.length === 0" class="sem-bio">Você ainda não tem eventos.</span>
+    </div>
+
+    <button type="button" class="cf-btn cf-btn--ghost cf-btn--block perigo" (click)="apagar()">
+      <ion-icon name="trash-outline"></ion-icon> Apagar publicação pronta
+    </button>
+  </div>
+</div>
+
+<!-- Configurações (☰) -->
+<div class="sheet" *ngIf="config"> appFechaNoVoltar (voltar)="config = false"
+  <div class="sheet-overlay" (click)="config = false"></div>
+  <div class="sheet-panel config" role="dialog" aria-modal="true" aria-label="Configurações">
+    <span class="sheet-grip"></span>
+    <button type="button" class="opcao" (click)="toggleTheme()" [attr.aria-pressed]="isDarkTheme">
+      <ion-icon [name]="isDarkTheme ? 'moon-outline' : 'sunny-outline'"></ion-icon>
+      <span>Modo escuro</span>
+      <span class="cf-switch" [class.on]="isDarkTheme"></span>
+    </button>
+    <button type="button" class="opcao" (click)="abrirEditar(); config = false">
+      <ion-icon name="create-outline"></ion-icon><span>Editar perfil</span>
+    </button>
+    <button type="button" class="opcao perigo" (click)="sair()">
+      <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
+    </button>
+  </div>
+</div>
+
+<!-- Editar perfil -->
+<div class="sheet" *ngIf="editando"> appFechaNoVoltar (voltar)="editando = false"
+  <div class="sheet-overlay" (click)="editando = false"></div>
+  <form class="sheet-panel" role="dialog" aria-modal="true" aria-label="Editar perfil" (ngSubmit)="salvar()" autocomplete="off">
+    <span class="sheet-grip"></span>
+    <div class="sheet-head">
+      <button type="button" class="txt-btn" (click)="editando = false">Cancelar</button>
+      <b>Editar perfil</b>
+      <button type="submit" class="txt-btn ok">Salvar</button>
+    </div>
+
+    <div class="foto-area">
+      <span class="cf-avatar preview">
+        <img *ngIf="foto" [src]="foto" alt="Sua foto">
+        <span *ngIf="!foto" class="cf-avatar-ini">{{ emoji || nome.charAt(0) || '?' }}</span>
+      </span>
+      <label class="cf-link foto-btn">
+        <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
+        <ion-icon name="camera-outline"></ion-icon> {{ foto ? 'Trocar foto' : 'Colocar foto' }}
+      </label>
+      <div class="emojis">
+        <button type="button" *ngFor="let e of emojis" class="emoji" [class.on]="emoji === e" (click)="escolherEmoji(e)">{{ e }}</button>
+      </div>
+    </div>
+
+    <div>
+      <label class="cf-label" for="p-nome">Nome ({{ papel }})</label>
+      <input id="p-nome" name="nome" class="cf-field" [(ngModel)]="nome" maxlength="40">
+    </div>
+    <div>
+      <label class="cf-label" for="p-handle">&#64;usuário</label>
+      <input id="p-handle" name="handle" class="cf-field" [(ngModel)]="handle" maxlength="30">
+    </div>
+    <div>
+      <label class="cf-label" for="p-bio">Bio</label>
+      <textarea id="p-bio" name="bio" class="cf-field" rows="3" [(ngModel)]="bio" maxlength="200"
+        placeholder="Conta pra galera quem é você"></textarea>
+    </div>
+
+    <span class="cf-label">Redes e links</span>
+    <div class="links">
+      <label *ngFor="let r of redes" class="link-linha">
+        <ion-icon [name]="r.icone"></ion-icon>
+        <input [name]="'rede-' + r.id" class="cf-field" [(ngModel)]="links[r.id]" [placeholder]="r.nome + ' (' + r.dica + ')'">
+      </label>
+    </div>
+  </form>
+</div>

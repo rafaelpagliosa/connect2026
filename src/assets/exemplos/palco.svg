@@ -1,0 +1,38 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0A0118"/><stop offset=".55" stop-color="#1A0630"/><stop offset="1" stop-color="#05010A"/>
+    </linearGradient>
+    <linearGradient id="feixe1" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#00C6FF" stop-opacity=".75"/><stop offset="1" stop-color="#00C6FF" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="feixe2" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#7CFF5B" stop-opacity=".7"/><stop offset="1" stop-color="#7CFF5B" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="feixe3" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FF3D7F" stop-opacity=".7"/><stop offset="1" stop-color="#FF3D7F" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <!-- feixes de luz -->
+  <path d="M120 0 L-60 760 H260 Z" fill="url(#feixe1)"/>
+  <path d="M400 0 L250 760 H550 Z" fill="url(#feixe2)"/>
+  <path d="M680 0 L540 760 H860 Z" fill="url(#feixe3)"/>
+  <g fill="#fff"><circle cx="120" cy="20" r="18"/><circle cx="400" cy="20" r="18"/><circle cx="680" cy="20" r="18"/></g>
+  <!-- palco -->
+  <rect x="0" y="740" width="800" height="40" fill="#2A1840"/>
+  <rect x="0" y="780" width="800" height="220" fill="#0A0414"/>
+  <!-- DJ -->
+  <rect x="300" y="640" width="200" height="100" rx="10" fill="#14081F" stroke="#00C6FF" stroke-width="4"/>
+  <circle cx="350" cy="690" r="26" fill="none" stroke="#7CFF5B" stroke-width="5"/>
+  <circle cx="450" cy="690" r="26" fill="none" stroke="#7CFF5B" stroke-width="5"/>
+  <circle cx="400" cy="560" r="44" fill="#1E0F30"/>
+  <path d="M340 640 q60 -80 120 0" fill="#1E0F30"/>
+  <path d="M356 548 q44 -60 88 0" fill="none" stroke="#FF3D7F" stroke-width="8"/>
+  <!-- público (silhuetas com as mãos pra cima) -->
+  <g fill="#000">
+    <path d="M0 1000 V900 q40 -60 80 0 l10 -60 l12 60 q40 -70 90 0 l14 -70 l12 70 q50 -60 100 0 v100 Z"/>
+    <path d="M380 1000 V910 q45 -60 90 0 l10 -70 l12 70 q40 -60 85 0 l12 -60 l12 60 q50 -70 100 0 l10 -50 l10 50 q40 -50 101 0 V1000 Z"/>
+  </g>
+  <g fill="#fff" opacity=".8"><circle cx="200" cy="420" r="4"/><circle cx="600" cy="380" r="5"/><circle cx="420" cy="300" r="3"/><circle cx="90" cy="560" r="4"/></g>
+</svg>

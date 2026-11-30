@@ -1,0 +1,42 @@
+<header class="cf-header">
+  <!-- Esquerda: na entrada, voltar pra home do CONNECT; dentro do evento, o logo -->
+  <button *ngIf="isInicioRoute; else marca" type="button" class="header-btn voltar" (click)="voltarHome()" aria-label="Voltar">
+    <ion-icon name="chevron-back"></ion-icon>
+  </button>
+  <ng-template #marca>
+    <button type="button" class="brand" (click)="irParaHome()" aria-label="Ir para a home do evento">
+      <app-logo class="brand-logo" [modo]="tipo"></app-logo>
+    </button>
+  </ng-template>
+
+  <!-- Centro: número do evento (dentro do evento) ou logo pequeno (telas de entrada) -->
+  <span *ngIf="!isInicioRoute && idEvento; else logoCentro" class="event-id" aria-label="Evento ao vivo">
+    <span class="cf-live-dot"></span>#{{ idEvento }}
+  </span>
+  <ng-template #logoCentro>
+    <app-logo *ngIf="isInicioRoute; else vazio" class="logo-centro" [modo]="tipoEntrada"></app-logo>
+  </ng-template>
+  <ng-template #vazio><span></span></ng-template>
+
+  <!-- Dentro do evento: presente pro artista. Na entrada: modo escuro/claro. -->
+  <button *ngIf="!isInicioRoute && idEvento && ehShow; else temaBtn" type="button" class="header-btn"
+    (click)="presenteAberto = true" aria-label="Mandar presente pro artista">
+    <ion-icon name="gift-outline"></ion-icon>
+  </button>
+  <ng-template #temaBtn>
+    <button type="button" class="header-btn" (click)="toggleTheme()"
+      [attr.aria-label]="isDarkTheme ? 'Mudar para modo claro' : 'Mudar para modo escuro'">
+      <ion-icon [name]="isDarkTheme ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+    </button>
+  </ng-template>
+</header>
+
+<!-- evento finalizado: aviso fixo embaixo do topo -->
+<div *ngIf="!isInicioRoute && finalizado" class="aviso-fim" role="status">
+  <ion-icon name="flag"></ion-icon> Evento finalizado · obrigado por participar!
+</div>
+
+<app-presentes *ngIf="presenteAberto" [idEvento]="idEvento" (fechar)="presenteAberto = false"></app-presentes>
+
+<!-- Resposta rápida (Sim/Não) abre sozinha em qualquer tela da palestra/humor -->
+<app-resposta-rapida *ngIf="!isInicioRoute && idEvento && tipo && tipo !== 'show'" [codigo]="idEvento"></app-resposta-rapida>

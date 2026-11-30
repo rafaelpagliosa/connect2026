@@ -1,0 +1,128 @@
+.redes {
+  display: flex;
+  gap: 18px;
+  padding: 2px 2px 0;
+
+  a {
+    color: var(--cf-text);
+    font-size: 22px;
+    text-decoration: none;
+  }
+}
+
+// Últimos presentes no estilo "destaques" do Instagram
+.destaques {
+  display: flex;
+  gap: 14px;
+  margin: 4px -18px 0;
+  padding: 4px 18px 8px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.destaque {
+  flex: 0 0 auto;
+  width: 62px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+}
+
+.destaque-emoji {
+  width: 62px;
+  height: 62px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  font-size: 28px;
+}
+
+.destaque-nome {
+  max-width: 100%;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+}
+
+.grade {
+  margin-top: 2px;
+}
+
+.cf-avatar-ini.grande {
+  font-size: 38px;
+}
+
+.evento-linha {
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+
+// publicação só de texto vira um "cartaz" na grade
+.cf-grid-item.texto {
+  display: grid;
+  place-items: center;
+  padding: 10px;
+  background:
+    radial-gradient(70% 70% at 10% 0%, rgba(0, 198, 255, .45), transparent 70%),
+    radial-gradient(70% 70% at 100% 100%, rgba(124, 255, 91, .35), transparent 70%),
+    #07070B;
+}
+
+.tile-texto {
+  display: -webkit-box;
+  -webkit-line-clamp: 5;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 1.3;
+  text-align: center;
+}
+
+.sem-posts {
+  padding: 24px;
+  text-align: center;
+  color: var(--cf-muted);
+}
+
+.redes-links {
+  display: flex;
+  gap: 8px;
+}
+
+.rede {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font-size: 19px;
+  text-decoration: none;
+}
+
+// avatar com story: anel em degradê; sem story: anel cinza fino
+.cf-profile-top > .cf-avatar {
+  background: var(--cf-border);
+  padding: 2px;
+
+  &.com-story {
+    padding: 3px;
+    background: conic-gradient(from 210deg, var(--cf-brand-1), var(--cf-brand-2), var(--cf-hot), var(--cf-brand-1));
+    cursor: pointer;
+  }
+
+  &.story-visto {
+    background: var(--cf-muted);
+  }
+}

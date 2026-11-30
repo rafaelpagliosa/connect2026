@@ -1,0 +1,166 @@
+<!-- ===================== CÓDIGO DE ACESSO ===================== -->
+<div *ngIf="!liberado" class="acesso">
+  <div class="acesso-card">
+    <app-logo [modo]="evento?.tipo || ''" class="acesso-logo"></app-logo>
+    <h1>Telão</h1>
+    <p *ngIf="evento">{{ evento.titulo }} · evento #{{ codigo }}</p>
+    <p *ngIf="!evento" class="erro">Evento #{{ codigo }} não encontrado.</p>
+
+    <ng-container *ngIf="evento">
+      <span class="acesso-label">Digite o código de acesso do telão</span>
+      <div class="pin" [class.erro]="erroPin" aria-live="polite">
+        <span *ngFor="let i of [0, 1, 2, 3]" class="pin-dig" [class.on]="pin.length > i">{{ pin.length > i ? '•' : '' }}</span>
+      </div>
+      <span *ngIf="erroPin" class="erro">Código errado. Tenta de novo.</span>
+      <div class="teclado">
+        <button *ngFor="let t of teclas" type="button" class="tecla" [class.vazia]="!t" (click)="tecla(t)"
+          [attr.aria-label]="t === '⌫' ? 'Apagar' : t">{{ t }}</button>
+      </div>
+      <span class="acesso-dica">O código fica no painel do evento, em "Telão".</span>
+    </ng-container>
+  </div>
+</div>
+
+<!-- ===================== TELÃO ===================== -->
+<!-- evento finalizado: tela de encerramento -->
+<div *ngIf="liberado && evento?.encerradoEm" class="telao-fim">
+  <app-logo [modo]="evento!.tipo" [claro]="true" class="fim-logo"></app-logo>
+  <h1>Obrigado por participar!</h1>
+  <p>{{ evento!.titulo }} foi finalizado.</p>
+</div>
+
+<div *ngIf="liberado && evento" class="telao" [class]="'telao modo-' + evento.tipo">
+  <!-- fundo: fotos da galera / capa -->
+  <div class="fundo" aria-hidden="true">
+    <img *ngFor="let f of fundos; let i = index" [src]="f" [class.on]="i === fundoAtual" alt="">
+  </div>
+
+  <!-- topo -->
+  <header class="topo">
+    <app-logo [modo]="evento.tipo" [claro]="true" class="topo-logo"></app-logo>
+    <div class="topo-titulo">
+      <b>{{ evento.titulo }}</b>
+      <span>{{ dono?.nome }} · {{ evento.local }}</span>
+    </div>
+    <span *ngIf="!evento.encerradoEm" class="topo-vivo"><i></i> AO VIVO</span>
+    <span class="topo-pessoas"><ion-icon name="people"></ion-icon> {{ pessoas }}</span>
+    <span class="topo-hora">{{ hora }}</span>
+    <button type="button" class="topo-cheia" (click)="telaCheia()" title="Tela cheia (F)"><ion-icon name="expand"></ion-icon></button>
+  </header>
+
+  <main class="grade">
+    <!-- ENTRAR -->
+    <section class="col entrar">
+      <div class="qr"><img *ngIf="qrUrl" [src]="qrUrl" alt="QR code pra entrar no evento"></div>
+      <span class="entrar-txt">Aponta a câmera e entra!</span>
+      <span class="entrar-codigo">ou digite o número<b>#{{ evento.codigo }}</b></span>
+    </section>
+
+    <!-- PRINCIPAL (por modo) -->
+    <section class="col principal">
+      <!-- SHOW -->
+      <ng-container *ngIf="evento.tipo === 'show'">
+        <span class="rotulo">PEÇA SUA MÚSICA PELO APP</span>
+        <h2 class="secao titulo-pedidas">Mais pedidas</h2>
+        <ol class="ranking">
+          <li *ngFor="let p of proximas; let i = index">
+            <span class="pos">{{ i + 1 }}</span>
+            <span class="r-info"><b>{{ p.musica }}</b><small>{{ p.artista }}</small></span>
+            <span class="r-hype"><ion-icon name="flame"></ion-icon> {{ p.hypes.length }}</span>
+          </li>
+        </ol>
+        <p *ngIf="proximas.length === 0" class="sub">Ninguém pediu ainda. Aponta a câmera no QR e pede a tua!</p>
+      </ng-container>
+
+      <!-- PALESTRA -->
+      <ng-container *ngIf="evento.tipo === 'palestra'">
+        <div *ngIf="rapida" class="bloco-grande">
+          <span class="rotulo">RESPONDA NO APP</span>
+          <b class="pergunta">{{ rapida.texto }}</b>
+          <div class="sim-nao">
+            <span class="sim" [style.width.%]="pctSim(rapida)">SIM {{ pctSim(rapida) }}%</span>
+            <span class="nao" [style.width.%]="100 - pctSim(rapida)">NÃO {{ 100 - pctSim(rapida) }}%</span>
+          </div>
+          <span class="sub">{{ rapida.sim.length + rapida.nao.length }} respostas</span>
+        </div>
+        <div *ngIf="!rapida && enquete" class="bloco-grande">
+          <span class="rotulo">ENQUETE AO VIVO</span>
+          <b class="pergunta">{{ enquete.pergunta }}</b>
+          <div *ngFor="let o of enquete.opcoes" class="barra">
+            <span class="fill" [style.width.%]="pct(enquete, o.id)"></span>
+            <span class="b-txt">{{ o.texto }}</span>
+            <b>{{ pct(enquete, o.id) }}%</b>
+          </div>
+          <span class="sub">{{ totalVotos(enquete) }} votos</span>
+        </div>
+        <ng-container *ngIf="!rapida && !enquete">
+          <h2 class="secao">Perguntas da plateia</h2>
+          <div *ngFor="let m of perguntasChat" class="pergunta-chat"><b>{{ m.nome }}</b>{{ m.texto }}</div>
+          <p *ngIf="perguntasChat.length === 0" class="sub">Manda tua pergunta pelo chat do app.</p>
+        </ng-container>
+      </ng-container>
+
+      <!-- HUMOR -->
+      <ng-container *ngIf="evento.tipo === 'humor'">
+        <div *ngIf="rapida" class="bloco-grande">
+          <span class="rotulo">RESPONDA NO APP</span>
+          <b class="pergunta">{{ rapida.texto }}</b>
+          <div class="sim-nao">
+            <span class="sim" [style.width.%]="pctSim(rapida)">SIM {{ pctSim(rapida) }}%</span>
+            <span class="nao" [style.width.%]="100 - pctSim(rapida)">NÃO {{ 100 - pctSim(rapida) }}%</span>
+          </div>
+        </div>
+        <div *ngIf="!rapida" class="termo">
+          <span class="rotulo">TERMÔMETRO DA PLATEIA</span>
+          <b class="termo-num">{{ nivel }}%</b>
+          <div class="termo-barra"><span [style.width.%]="nivel"></span></div>
+          <span class="termo-rotulo">{{ rotuloNivel }}</span>
+        </div>
+        <h2 class="secao">Temas mais votados</h2>
+        <ol class="ranking">
+          <li *ngFor="let t of temas; let i = index">
+            <span class="pos">{{ i + 1 }}</span>
+            <span class="r-info"><b>{{ t.texto }}</b><small>por {{ t.nome }}</small></span>
+            <span class="r-hype"><ion-icon name="flame"></ion-icon> {{ t.votos.length }}</span>
+          </li>
+        </ol>
+      </ng-container>
+    </section>
+
+    <!-- FEED AO VIVO -->
+    <section class="col feed">
+      <h2 class="secao">Ao vivo</h2>
+      <div *ngFor="let f of feed; trackBy: trackFeed" class="item">
+        <span class="i-ico"><ion-icon *ngIf="ehIcone(f.icone); else emojiFeed" [name]="f.icone"></ion-icon><ng-template #emojiFeed>{{ f.icone }}</ng-template></span>
+        <span class="i-txt"><b>{{ f.nome }}</b> {{ f.texto }}</span>
+      </div>
+      <p *ngIf="feed.length === 0" class="sub">As interações aparecem aqui.</p>
+    </section>
+  </main>
+
+  <!-- foto nova em destaque -->
+  <div *ngIf="fotoNova" class="foto-nova">
+    <img [src]="fotoNova.imagem" alt="">
+    <span><ion-icon name="camera"></ion-icon> {{ fotoNova.nome }}</span>
+  </div>
+
+  <!-- presente chegando -->
+  <div *ngIf="presenteDaVez as p" class="presente">
+    <span class="p-emoji">{{ p.emoji }}</span>
+    <span class="p-txt"><b>{{ p.nome }}</b> mandou {{ p.tipoNome }} pro {{ dono?.nome }}!</span>
+  </div>
+
+  <!-- chuva de emoji -->
+  <div class="chuva" aria-hidden="true">
+    <span *ngFor="let g of gotas; trackBy: trackGota" class="gota" [style.left.%]="g.x" [style.font-size.px]="g.size"
+      [style.animation-duration.ms]="g.dur">{{ g.emoji }}</span>
+  </div>
+
+  <!-- vencedor do sorteio -->
+  <div *ngIf="vencedor as v" class="vencedor">
+    <span class="v-rotulo">SORTEIO</span>
+    <span class="v-premio">{{ v.premio }}</span>
+    <b class="v-nome" [class.rolando]="v.rolando">{{ v.rolando ? v.nomeRolando : v.nome }}</b>
+    <span *ngIf="!v.rolando" class="v-parabens"><ion-icon name="trophy"></ion-icon> PARABÉNS!</span>
+  </div>
+</div>

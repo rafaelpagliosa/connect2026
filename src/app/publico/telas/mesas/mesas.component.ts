@@ -1,0 +1,100 @@
+import { Component, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
+
+import { Mesa, Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
+
+/**
+ * Mapa ILUSTRATIVO das mesas: não representa o salão de verdade.
+ * Cada "bolha" é um número de mesa que alguém informou, com a galera em volta.
+ */
+@Component({
+  selector: 'app-mesas',
+  templateUrl: './mesas.component.html',
+  styleUrls: ['./mesas.component.scss'],
+})
+export class MesasComponent implements OnInit {
+
+  constructor(
+    private router: Router,
+    private route: ActivatedRoute,
+    private perfilService: PerfilService
+  ) { }
+
+  readonly maxVisiveis = 8; // avatares em volta da mesa; o resto vira "+N"
+
+  idEvento: any;
+  perfil: Perfil | null = null;
+  mesas: Mesa[] = [];
+  mesaAberta: Mesa | null = null;
+
+  private cachePosicoes = new Map<number, { x: number; y: number }[]>();
+
+  ngOnInit(): void {
+    this.idEvento = this.route.snapshot.paramMap.get('id');
+    this.carregar();
+  }
+
+  ionViewWillEnter() {
+    this.carregar();
+  }
+
+  private carregar(): void {
+    this.perfil = this.perfilService.obter(this.idEvento);
+    // sua mesa aparece primeiro
+    this.mesas = this.perfilService.mesas(this.idEvento)
+      .sort((a, b) => Number(this.ehMinha(b)) - Number(this.ehMinha(a)));
+  }
+
+  get pessoasNoEvento(): number {
+    return this.mesas.reduce((t, m) => t + m.pessoas.length, 0);
+  }
+
+  /** Pessoas mostradas em volta da mesa (se passar do limite, guarda 1 lugar pro "+N"). */
+  visiveis(m: Mesa): Pessoa[] {
+    return m.pessoas.length > this.maxVisiveis ? m.pessoas.slice(0, this.maxVisiveis - 1) : m.pessoas;
+  }
+
+  restantes(m: Mesa): number {
+    return m.pessoas.length - this.visiveis(m).length;
+  }
+
+  /** Posições (em % da mesa) distribuídas em círculo, conforme a quantidade. */
+  posicoes(m: Mesa): { x: number; y: number }[] {
+    const n = this.visiveis(m).length + (this.restantes(m) > 0 ? 1 : 0);
+    if (!this.cachePosicoes.has(n)) {
+      this.cachePosicoes.set(n, Array.from({ length: n }, (_, k) => {
+        const ang = (k * 360 / n - 90) * Math.PI / 180;
+        return { x: 50 + 50 * Math.cos(ang), y: 50 + 50 * Math.sin(ang) };
+      }));
+    }
+    return this.cachePosicoes.get(n)!;
+  }
+
+  inicial(nome: string | undefined): string {
+    return (nome || '').trim().charAt(0) || '?';
+  }
+
+  ehMinha(mesa: Mesa | null): boolean {
+    return !!mesa && this.perfil?.mesa === mesa.numero;
+  }
+
+  abrir(mesa: Mesa): void {
+    this.mesaAberta = mesa;
+  }
+
+  fechar(): void {
+    this.mesaAberta = null;
+  }
+
+  trocarMesa(): void {
+    this.router.navigate([`evento/${this.idEvento}/perfil`], { queryParams: { editar: 1 } });
+  }
+
+  mandarSalve(mesa: Mesa): void {
+    this.router.navigate([`evento/${this.idEvento}/comentarios`], { queryParams: { para: `Mesa ${mesa.numero}` } });
+  }
+
+  trackMesa(_: number, m: Mesa) {
+    return m.numero;
+  }
+}

@@ -1,0 +1,76 @@
+<div class="cf-page inicio-page">
+  <app-header></app-header>
+
+  <!-- Passo 1: código -->
+  <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'codigo'">
+    <section class="topo cf-rise">
+      <h1 class="titulo">Entrar no evento</h1>
+      <p class="sub">Digite o número que aparece no telão ou no QR code do evento.</p>
+    </section>
+
+    <form class="cf-card entrar cf-rise" style="--d: .08s" (ngSubmit)="entrar()" autocomplete="off">
+      <label class="cf-label" for="grid-codigo">Número do evento</label>
+      <input type="text" class="cf-field code" id="grid-codigo" name="codigo" [(ngModel)]="codigo"
+        inputmode="numeric" placeholder="0000" maxlength="10">
+
+      <button type="submit" class="cf-btn cf-btn--block">
+        Entrar no evento
+        <ion-icon name="arrow-forward"></ion-icon>
+      </button>
+
+    </form>
+  </main>
+
+  <!-- Passo 2: quem é você -->
+  <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'perfil'">
+    <section class="topo cf-rise">
+      <button type="button" class="cf-chip voltar" (click)="voltar()">
+        <ion-icon name="arrow-back"></ion-icon> {{ evento ? nomesTipo[evento.tipo] + ' · ' : '' }}#{{ codigo }}
+      </button>
+      <div *ngIf="evento" class="evento-confirma">
+        <img *ngIf="evento.capa" [src]="evento.capa" alt="">
+        <span class="ev-txt">
+          <b>{{ evento.titulo }}</b>
+          <span>{{ quando }}{{ evento.local ? ' · ' + evento.local : '' }}</span>
+        </span>
+      </div>
+      <h1 class="titulo">Quem é você?</h1>
+      <p class="sub">{{ pedeMesa ? 'Seu nome aparece nos recados e no mapa das mesas, pra galera te achar.' : 'Seu nome aparece quando você participa do evento.' }}</p>
+    </section>
+
+    <form class="cf-card entrar cf-rise" style="--d: .06s" (ngSubmit)="confirmarPerfil()" autocomplete="off">
+      <div class="campo">
+        <label class="cf-label" for="nome">Seu nome</label>
+        <input type="text" id="nome" name="nome" class="cf-field" [class.is-error]="erroNome" [(ngModel)]="nome"
+          placeholder="Como te chamam?" maxlength="24" (focus)="erroNome = false" autocapitalize="words">
+      </div>
+
+      <div class="campo" *ngIf="pedeMesa">
+        <label class="cf-label" for="mesa">Número da mesa</label>
+        <input type="text" id="mesa" name="mesa" class="cf-field" [class.is-error]="erroMesa" [(ngModel)]="mesaInput"
+          (ngModelChange)="digitouMesa()" (focus)="erroMesa = false" inputmode="numeric" maxlength="4"
+          placeholder="Ex.: 7">
+      </div>
+
+      <label class="aceite" [class.is-error]="erroAceite">
+        <input type="checkbox" name="aceite" [(ngModel)]="aceitouPrivacidade" (ngModelChange)="erroAceite = false">
+        <span class="aceite-box"><ion-icon name="checkmark"></ion-icon></span>
+        <span class="aceite-texto">
+          Li e concordo com a
+          <a *ngIf="politicaPrivacidadeUrl; else semLink" [href]="politicaPrivacidadeUrl" target="_blank"
+            rel="noopener" (click)="$event.stopPropagation()">Política de Privacidade</a>
+          <ng-template #semLink><b>Política de Privacidade</b></ng-template>
+        </span>
+      </label>
+
+      <button type="submit" class="cf-btn cf-btn--block">
+        Entrar <ion-icon name="arrow-forward"></ion-icon>
+      </button>
+    </form>
+  </main>
+
+  <main class="cf-wrap" *ngIf="isLoading">
+    <app-carregamento [message]="'Carregando informações do evento...'"></app-carregamento>
+  </main>
+
+</div>

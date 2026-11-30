@@ -1,0 +1,282 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap feed">
+
+    <!-- Stories: dono + parceiros (todos os modos) e a galera (show) -->
+    <section *ngIf="tipo === 'show' || contasStories.length" class="stories" appSetas [class.dragging]="isDragging" (mousedown)="onMouseDown($event)"
+      (mousemove)="onMouseMove($event)" (mouseup)="onMouseUp()" (mouseleave)="onMouseUp()">
+      <button type="button" class="story" *ngFor="let cs of contasStories" (click)="abrirStoriesDe(cs)">
+        <span class="story-ring" [class.visto]="cs.tudoVisto">
+          <img *ngIf="cs.conta.foto" [src]="cs.conta.foto" [alt]="'Stories de ' + cs.conta.nome" draggable="false">
+          <span *ngIf="!cs.conta.foto" class="story-eu emoji">{{ cs.conta.emoji || inicial(cs.conta.nome) }}</span>
+        </span>
+        <span class="story-name">{{ cs.conta.nome }}</span>
+      </button>
+
+      <label *ngIf="tipo === 'show'" class="story" [class.enviando]="enviandoFoto" aria-label="Mandar foto pros stories da festa">
+        <input type="file" accept="image/*" capture="environment" (change)="enviarFotoStory($event)" hidden>
+        <span class="story-ring story-ring--add">
+          <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="">
+          <span *ngIf="!perfil?.foto" class="story-eu">{{ perfil?.emoji || inicial(perfil?.nome) }}</span>
+          <span class="story-plus"><ion-icon name="add"></ion-icon></span>
+        </span>
+        <span class="story-name">{{ enviandoFoto ? 'Enviando…' : 'Seu story' }}</span>
+      </label>
+
+      <!-- fotos da galera (agrupadas por pessoa) -->
+      <button type="button" class="story" *ngFor="let g of galera; trackBy: trackGalera" (click)="abrirFotosDe(g)">
+        <span class="story-ring" [class.visto]="g.tudoVisto">
+          <img [src]="g.avatar" [alt]="'Fotos de ' + g.nome" draggable="false">
+        </span>
+        <span class="story-name">{{ g.voce ? 'Você' : g.nome }}</span>
+      </button>
+    </section>
+
+    <!-- Evento: capa + quando + onde (todos os tipos) -->
+    <section class="evento-card" *ngIf="evento">
+      <div class="ec-capa" (click)="infoAberta = !infoAberta">
+        <img *ngFor="let s of slides; let i = index; trackBy: trackSlide" [src]="s.img" class="ec-slide"
+          [class.on]="i === slideAtual" alt="">
+        <span *ngIf="slides[slideAtual]?.autor as autor" class="ec-autor"><ion-icon name="camera"></ion-icon> {{ autor }}</span>
+        <span *ngIf="slides.length > 1" class="ec-pontos" aria-hidden="true">
+          <i *ngFor="let s of slides; let i = index" [class.on]="i === slideAtual"></i>
+        </span>
+        <div class="ec-sombra"></div>
+        <div class="ec-info">
+          <b>{{ evento.titulo }}</b>
+          <span>{{ quando }}{{ evento.local ? ' · ' + evento.local : '' }}</span>
+        </div>
+      </div>
+      <p *ngIf="infoAberta && evento.descricao" class="ec-desc">{{ evento.descricao }}</p>
+      <button type="button" class="eh-dono" (click)="roteamento('artista')">
+        <span class="cf-avatar">
+          <img *ngIf="dono?.foto" [src]="dono?.foto" alt="">
+          <span *ngIf="!dono?.foto" class="cf-avatar-ini">{{ dono?.emoji || inicial(dono?.nome) }}</span>
+        </span>
+        <span><b>{{ dono?.nome }}</b> · {{ papel(dono) }}</span>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </button>
+    </section>
+
+    <!-- Ao vivo -->
+    <div class="faixa">
+      <span class="ao-vivo"><span class="cf-live-dot"></span> AO VIVO</span>
+      <span class="faixa-num"><b>{{ totalParticipantes }}</b> no evento</span>
+      <span class="faixa-num"><b>{{ totalInteracoes }}</b> interações</span>
+    </div>
+
+    <!-- Sua mesa (show / humor) -->
+    <button type="button" class="mesa-row" *ngIf="perfil && tipo === 'show'" (click)="roteamento('mesas')">
+      <span class="mesa-row-num">{{ perfil.mesa || '–' }}</span>
+      <span class="mesa-row-info">
+        <b>{{ perfil.mesa ? 'Mesa ' + perfil.mesa : 'Sem mesa' }}</b>
+        <span *ngIf="colegasDeMesa.length > 0">
+          com {{ colegasDeMesa[0].nome }}<ng-container *ngIf="colegasDeMesa.length > 1"> e mais {{ colegasDeMesa.length - 1 }}</ng-container>
+        </span>
+        <span *ngIf="colegasDeMesa.length === 0">Ver quem tá em cada mesa</span>
+      </span>
+      <span class="pilha" *ngIf="colegasDeMesa.length > 0">
+        <span *ngFor="let p of colegasDeMesa.slice(0, 3)" class="pilha-item">
+          <img *ngIf="p.foto" [src]="p.foto" alt="">
+          <ng-container *ngIf="!p.foto">{{ p.emoji || inicial(p.nome) }}</ng-container>
+        </span>
+      </span>
+      <ion-icon class="seta" name="chevron-forward"></ion-icon>
+    </button>
+
+    <!-- ===================== SHOW ===================== -->
+    <ng-container *ngIf="tipo === 'show'">
+      <!-- Presentes pro artista -->
+      <section class="bloco">
+        <div class="bloco-head">
+          <span class="cf-avatar mini">
+            <img *ngIf="dono?.foto" [src]="dono?.foto" alt="">
+            <span *ngIf="!dono?.foto" class="cf-avatar-ini">{{ dono?.emoji || inicial(dono?.nome) }}</span>
+          </span>
+          <b>Manda um presente pro {{ dono?.nome }}</b>
+        </div>
+        <div class="gift-btns" appSetas>
+          <button type="button" *ngFor="let t of tiposPresente" class="gift-btn" (click)="abrirPresente(t.id)"
+            [attr.aria-label]="'Mandar ' + t.nome">{{ t.emoji }}</button>
+        </div>
+        <div class="gift-feed">
+          <p *ngFor="let p of presentesRecentes.slice(0, 3)" [class.meu]="p.meu">
+            <b>{{ p.meu ? 'você' : p.de }}</b> mandou {{ p.emoji }} {{ p.nome }}
+            <span class="gift-tempo">{{ p.tempo }}</span>
+          </p>
+        </div>
+      </section>
+
+      <!-- Top pedidas -->
+      <article class="cf-post">
+        <header class="cf-post-head">
+          <span class="cf-avatar"><img src="assets/brand/icon.svg" alt=""></span>
+          <div class="cf-post-author">
+            <span class="cf-post-name">Top pedidas</span>
+            <span class="cf-post-meta">As mais hypadas da noite</span>
+          </div>
+        </header>
+
+        <ol class="top-list">
+          <li *ngFor="let p of topPedidos; let i = index" class="top-item">
+            <span class="top-rank" [class.first]="i === 0">{{ i + 1 }}</span>
+            <span class="top-cover"><ion-icon name="musical-note"></ion-icon></span>
+            <div class="top-info">
+              <span class="top-title">{{ p.musica }}</span>
+              <span class="top-artist">{{ p.artista }} · pedida por {{ p.nome }}</span>
+            </div>
+            <button type="button" class="like" [class.on]="hypei(p)" (click)="hype(p)" [attr.aria-pressed]="hypei(p)"
+              [attr.aria-label]="'Hype em ' + p.musica">
+              <ion-icon [name]="hypei(p) ? 'flame' : 'flame-outline'"></ion-icon>
+              <small>{{ p.hypes.length }}</small>
+            </button>
+          </li>
+          <li *ngIf="!pedidosProntos" class="top-skel"><app-skeleton tipo="lista" [itens]="3"></app-skeleton></li>
+          <li *ngIf="pedidosProntos && topPedidos.length === 0" class="top-vazio">Ninguém pediu ainda. Seja o primeiro!</li>
+        </ol>
+
+        <button type="button" class="pedir" (click)="roteamento('musicas')">
+          <ion-icon name="musical-notes"></ion-icon> Pedir música
+        </button>
+      </article>
+    </ng-container>
+
+    <!-- ===================== SORTEIO (palestra / humor) ===================== -->
+    <section *ngIf="tipo !== 'show' && sorteio" class="bloco sorteio" [class.ganhou]="euGanhei">
+      <span class="bloco-tag">
+        <span *ngIf="sorteio.status === 'aberto'" class="cf-live-dot"></span> <ion-icon name="gift-outline"></ion-icon> Sorteio de brinde
+      </span>
+      <b class="bloco-titulo">{{ sorteio.premio }}</b>
+
+      <ng-container *ngIf="sorteio.status === 'aberto'">
+        <span class="sorteio-info">{{ sorteio.participantes.length }} participando</span>
+        <button *ngIf="!participando" type="button" class="cf-btn cf-btn--sm" (click)="participar()">
+          <ion-icon name="ticket"></ion-icon> Participar
+        </button>
+        <span *ngIf="participando" class="sorteio-ok"><ion-icon name="checkmark-circle"></ion-icon> Você está concorrendo. Boa sorte!</span>
+      </ng-container>
+
+      <div *ngIf="sorteio.status === 'sorteado'" class="sorteio-vencedor">
+        <ion-icon name="trophy"></ion-icon>
+        <span><small>Vencedor</small><b>{{ euGanhei ? 'VOCÊ!' : vencedorNome(sorteio) }}</b></span>
+      </div>
+    </section>
+
+    <!-- ===================== PALESTRA ===================== -->
+    <ng-container *ngIf="tipo === 'palestra'">
+      <button *ngIf="enqueteAberta" type="button" class="bloco bloco-btn" (click)="roteamento('enquetes')">
+        <span class="bloco-tag"><span class="cf-live-dot"></span> Enquete ao vivo</span>
+        <b class="bloco-titulo">{{ enqueteAberta.pergunta }}</b>
+        <span class="bloco-cta">Votar agora <ion-icon name="arrow-forward"></ion-icon></span>
+      </button>
+
+      <button type="button" class="bloco bloco-btn" (click)="roteamento('chat')">
+        <span class="bloco-tag"><ion-icon name="chatbubbles"></ion-icon> Chat da palestra</span>
+        <span *ngFor="let m of ultimasMsgs" class="chat-linha">
+          <b [class.org]="m.organizador">{{ m.nome }}</b> {{ m.texto }}
+        </span>
+        <span class="bloco-cta">Entrar no chat <ion-icon name="arrow-forward"></ion-icon></span>
+      </button>
+    </ng-container>
+
+    <!-- ===================== HUMOR ===================== -->
+    <ng-container *ngIf="tipo === 'humor'">
+      <button type="button" class="bloco bloco-btn" (click)="roteamento('reacoes')">
+        <span class="bloco-tag"><ion-icon name="pulse-outline"></ion-icon> Termômetro da plateia</span>
+        <span class="mini-termo"><span [style.width.%]="nivelRisadas"></span></span>
+        <span class="bloco-cta">Reagir ao vivo <ion-icon name="arrow-forward"></ion-icon></span>
+      </button>
+
+      <button type="button" class="bloco bloco-btn" (click)="roteamento('temas')">
+        <span class="bloco-tag"><ion-icon name="bulb"></ion-icon> Temas mais votados</span>
+        <span *ngFor="let t of topTemas; let i = index" class="chat-linha"><b>{{ i + 1 }}.</b> {{ t.texto }} · <ion-icon name="flame"></ion-icon> {{ t.votos.length }}</span>
+        <span class="bloco-cta">Mandar um tema <ion-icon name="arrow-forward"></ion-icon></span>
+      </button>
+    </ng-container>
+
+    <!-- ===================== PUBLICAÇÕES (todos) ===================== -->
+    <app-skeleton *ngIf="!feedPronto" tipo="post" [itens]="2" class="feed-skel"></app-skeleton>
+    <article *ngFor="let pub of publicacoes" class="cf-post">
+      <header class="cf-post-head">
+        <button type="button" class="cf-avatar avatar-btn" (click)="abrirAutor(pub)" [attr.aria-label]="'Perfil de ' + autor(pub)?.nome">
+          <img *ngIf="autor(pub)?.foto" [src]="autor(pub)?.foto" alt="">
+          <span *ngIf="!autor(pub)?.foto" class="cf-avatar-ini">{{ autor(pub)?.emoji || inicial(autor(pub)?.nome) }}</span>
+        </button>
+        <div class="cf-post-author">
+          <span class="cf-post-name">
+            {{ autor(pub)?.nome }}
+            <ion-icon *ngIf="!pub.promo" class="cf-verified" name="checkmark-circle"></ion-icon>
+          </span>
+          <span class="cf-post-meta">
+            {{ pub.promo ? 'Patrocinado · parceiro do evento' : papel(autor(pub)) }} · {{ pub.criadoEm | tempo }}
+          </span>
+        </div>
+        <button type="button" class="cf-post-more" aria-label="Mais opções"><ion-icon name="ellipsis-horizontal"></ion-icon></button>
+      </header>
+
+      <!-- com imagem -->
+      <div *ngIf="pub.imagem" class="post-media" (dblclick)="curtirDuplo(pub)">
+        <img appProporcao [src]="pub.imagem" alt="">
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+
+      <!-- só texto: vira um "cartaz" -->
+      <div *ngIf="!pub.imagem" class="post-cartaz" [class.promo]="pub.promo" (dblclick)="curtirDuplo(pub)">
+        <span *ngIf="pub.promo" class="cartaz-tag"><ion-icon name="pricetag"></ion-icon> Promoção</span>
+        <p>{{ pub.texto }}</p>
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+
+      <div class="cf-post-actions">
+        <button type="button" class="cf-action" [class.on]="curti(pub)" (click)="curtir(pub)"
+          [attr.aria-pressed]="curti(pub)" aria-label="Curtir">
+          <ion-icon [name]="curti(pub) ? 'heart' : 'heart-outline'"></ion-icon>
+        </button>
+        <button type="button" class="cf-action" (click)="comentar()" aria-label="Comentar">
+          <ion-icon name="chatbubble-outline"></ion-icon>
+        </button>
+        <button *ngIf="tipo === 'show' && !pub.promo" type="button" class="cf-action" (click)="abrirPresente()"
+          aria-label="Mandar presente pro artista">
+          <ion-icon name="gift-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="cf-post-body">
+        <b>{{ pub.curtidas.length }} {{ pub.curtidas.length === 1 ? 'curtida' : 'curtidas' }}</b><br>
+        <ng-container *ngIf="pub.imagem"><b>{{ autor(pub)?.nome }}</b> {{ pub.texto }}</ng-container>
+      </div>
+    </article>
+
+    <div *ngIf="feedPronto && publicacoes.length === 0" class="feed-vazio">
+      Ainda não tem publicações. Quando o {{ papel(dono).toLowerCase() }} postar, aparece aqui.
+    </div>
+
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories"
+  [idEvento]="idEvento" [modo]="tipo" (visto)="marcarVisto($event)" (fechar)="storiesAbertos = null"></app-modal-stories>
+
+<app-modal-stories *ngIf="fotosAbertas" appFechaNoVoltar (voltar)="fotosAbertas = null" [stories]="fotosAbertas" [startIndex]="inicioFotos"
+  [idEvento]="idEvento" [modo]="tipo" (visto)="marcarFotoVista($event)" (fechar)="fotosAbertas = null"></app-modal-stories>
+
+<!-- Ganhou o sorteio! -->
+<div *ngIf="ganhei" class="ganhei" appFechaNoVoltar (voltar)="ganhei = undefined" role="dialog" aria-modal="true" aria-label="Você ganhou o sorteio">
+  <div class="ganhei-confete" aria-hidden="true">
+    <span *ngFor="let i of [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15]" [style.left.%]="i * 6.3 + 2"
+      [style.animation-delay.ms]="i * 90">{{ ['🎉','🎁','✨','🏆'][i % 4] }}</span>
+  </div>
+  <div class="ganhei-card">
+    <ion-icon class="ganhei-emoji" name="trophy"></ion-icon>
+    <h2>Você ganhou!</h2>
+    <p>{{ ganhei.premio }}</p>
+    <small>Mostre esta tela pra organização retirar o brinde.</small>
+    <button type="button" class="cf-btn cf-btn--block" (click)="ganhei = undefined">Uhuul!</button>
+  </div>
+</div>
+
+<app-presentes *ngIf="presenteAberto" [idEvento]="idEvento" [tipoInicial]="presenteTipo"
+  (fechar)="fecharPresente()"></app-presentes>

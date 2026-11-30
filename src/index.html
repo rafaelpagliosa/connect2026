@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="utf-8" />
+  <title>CONNECT</title>
+
+  <base href="/" />
+
+  <meta name="color-scheme" content="dark light" />
+  <meta name="theme-color" content="#000000" />
+  <meta name="viewport" content="viewport-fit=cover, width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="msapplication-tap-highlight" content="no" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/brand/icon.svg" />
+  <link rel="icon" type="image/png" sizes="32x32" href="assets/icon/favicon-32.png" />
+  <link rel="apple-touch-icon" href="assets/icon/apple-touch-icon.png" />
+  <link rel="manifest" href="assets/manifest.webmanifest" />
+
+  <!-- Tipografia: Anton (logo) + Unbounded (títulos) + Plus Jakarta Sans (texto) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@300;500;700;800&display=swap" rel="stylesheet" />
+
+  <!-- add to homescreen for ios -->
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="CONNECT" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+</head>
+
+<body class="dark">
+  <!-- tema salvo já na abertura (sem "piscar" escuro → claro) -->
+  <script>
+    try { if (localStorage.getItem('theme') === 'light') document.body.className = 'light'; } catch (e) { }
+  </script>
+
+  <app-root>
+    <!-- Skeleton da abertura: aparece na hora e some quando o app carrega -->
+    <style>
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; background: #000; }
+      body.light .boot { background: #fff; }
+      .boot-topo { width: 100%; max-width: 480px; height: 56px; border-bottom: 1px solid rgba(127,127,127,.18); display: flex; align-items: center; justify-content: center; }
+      .boot-col { width: 100%; max-width: 480px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
+      .boot i { display: block; border-radius: 12px; background: #17171c; position: relative; overflow: hidden; }
+      body.light .boot i { background: #ececf1; }
+      .boot i::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
+        background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); animation: bootBrilho 1.3s ease-in-out infinite; }
+      body.light .boot i::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
+      @keyframes bootBrilho { to { transform: translateX(100%); } }
+    </style>
+    <div class="boot" role="status" aria-label="Carregando o CONNECT">
+      <div class="boot-topo"><i style="width: 110px; height: 22px; border-radius: 6px"></i></div>
+      <div class="boot-col">
+        <i style="width: 65%; height: 30px"></i>
+        <i style="width: 90%; height: 14px; border-radius: 7px"></i>
+        <i style="width: 100%; height: 180px; border-radius: 22px; margin-top: 8px"></i>
+        <i style="width: 100%; height: 48px; border-radius: 14px"></i>
+        <i style="width: 100%; height: 48px; border-radius: 14px"></i>
+      </div>
+    </div>
+  </app-root>
+</body>
+
+</html>

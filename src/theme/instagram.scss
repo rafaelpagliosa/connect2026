@@ -1,0 +1,139 @@
+// =============================================================================
+// Camada "estilo Instagram" — carregada por último, ajusta o design system:
+//  - títulos compactos (fonte de texto, sem manchete gigante)
+//  - botões retos (cantos 10px), sem brilho neon
+//  - listas com fio fino em vez de caixas com borda
+//  - abas com sublinhado
+// A marca (logo, degradê nos botões principais) continua.
+// =============================================================================
+
+// ---------------------------------------------------------------- títulos
+.cf-head {
+  gap: 4px;
+  padding-top: 4px;
+}
+
+.cf-h1,
+.org-titulo {
+  font-family: var(--cf-font-body);
+  font-weight: 800;
+  font-size: 22px;
+  line-height: 1.2;
+  letter-spacing: -.01em;
+
+  // sem palavra em degradê no título (o Instagram é sóbrio)
+  .cf-grad-text {
+    background: none;
+    -webkit-text-fill-color: currentColor;
+    color: inherit;
+  }
+}
+
+.cf-h2,
+.org-secao-titulo {
+  font-family: var(--cf-font-body);
+  font-weight: 800;
+  font-size: 16px;
+}
+
+.cf-eyebrow {
+  letter-spacing: .06em;
+}
+
+// ---------------------------------------------------------------- botões
+.cf-btn {
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 10px;
+  font-family: var(--cf-font-body);
+  font-weight: 700;
+  font-size: 14px;
+  letter-spacing: 0;
+  box-shadow: none;
+}
+
+.cf-btn--sm {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 8px;
+  font-size: 13px;
+}
+
+.cf-btn--ghost {
+  border: 0;
+  background: var(--cf-surface-2);
+}
+
+// ---------------------------------------------------------------- campos
+.cf-field {
+  border-radius: 12px;
+  padding: 13px 14px;
+  font-size: 15px;
+}
+
+// ---------------------------------------------------------------- cartões
+.cf-card,
+.org-card {
+  border: 0;
+  border-radius: 16px;
+  box-shadow: none;
+}
+
+// ---------------------------------------------------------------- listas
+.org-lista {
+  gap: 0;
+}
+
+.org-item {
+  padding: 12px 0;
+  border: 0;
+  border-bottom: 1px solid var(--cf-border);
+  border-radius: 0;
+  background: none;
+
+  &:last-child {
+    border-bottom: 0;
+  }
+
+  // destaque (ex.: música tocando agora) — faixa colorida à esquerda
+  &.destaque {
+    margin: 0 -18px;
+    padding: 12px 18px;
+    border-bottom-color: transparent;
+    background: linear-gradient(90deg, rgba(255, 61, 127, .16), transparent 70%);
+    box-shadow: inset 3px 0 0 var(--cf-hot);
+  }
+}
+
+.org-mini-btn {
+  border-radius: 8px;
+}
+
+// ---------------------------------------------------------------- abas
+.org-tabs {
+  gap: 18px;
+  padding-bottom: 0;
+  border-bottom: 1px solid var(--cf-border);
+}
+
+.org-tab {
+  min-height: 44px;
+  padding: 0 2px;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  background: none;
+  color: var(--cf-muted);
+
+  &.on {
+    background: none;
+    color: var(--cf-text);
+    border-bottom-color: var(--cf-text);
+  }
+}
+
+// avisos mais discretos
+.org-aviso {
+  background: none;
+  padding: 0;
+}

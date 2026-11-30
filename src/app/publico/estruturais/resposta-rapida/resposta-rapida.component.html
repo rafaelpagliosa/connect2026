@@ -1,0 +1,26 @@
+<div *ngIf="visivel && pergunta" class="rr" appFechaNoVoltar (voltar)="dispensar()" role="dialog" aria-modal="true" aria-labelledby="rr-pergunta">
+  <div class="rr-fundo" (click)="dispensar()"></div>
+
+  <div class="rr-card">
+    <span class="rr-tag"><span class="cf-live-dot"></span> Resposta rápida</span>
+    <h2 id="rr-pergunta" class="rr-pergunta">{{ pergunta.texto }}</h2>
+
+    <!-- ainda não respondeu -->
+    <div *ngIf="!respondeu" class="rr-botoes">
+      <button type="button" class="rr-btn sim" (click)="responder('sim')"><ion-icon name="thumbs-up"></ion-icon> Sim</button>
+      <button type="button" class="rr-btn nao" (click)="responder('nao')"><ion-icon name="thumbs-down"></ion-icon> Não</button>
+    </div>
+
+    <!-- respondeu: resultado ao vivo -->
+    <div *ngIf="respondeu" class="rr-resultado" aria-live="polite">
+      <div class="rr-barra">
+        <span class="rr-sim" [style.width.%]="pctSim">{{ pctSim }}% Sim</span>
+        <span class="rr-nao" [style.width.%]="100 - pctSim">{{ 100 - pctSim }}% Não</span>
+      </div>
+      <span class="rr-meta">Você respondeu <b>{{ minhaResposta === 'sim' ? 'Sim' : 'Não' }}</b> · {{ total }}
+        {{ total === 1 ? 'resposta' : 'respostas' }}</span>
+    </div>
+
+    <button *ngIf="!respondeu" type="button" class="rr-depois" (click)="dispensar()">Agora não</button>
+  </div>
+</div>

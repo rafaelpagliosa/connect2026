@@ -1,0 +1,153 @@
+.vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 40px 20px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cf-muted);
+
+  ion-icon {
+    font-size: 36px;
+  }
+}
+
+.secao {
+  margin: 8px 0 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--cf-muted);
+}
+
+.enquete {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+
+  &.encerrada {
+    opacity: .85;
+  }
+}
+
+.enq-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.status {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+
+  &.on {
+    background: var(--cf-hot);
+    color: #fff;
+
+    .cf-live-dot {
+      width: 6px;
+      height: 6px;
+      background: #fff;
+    }
+  }
+}
+
+.total {
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+.pergunta {
+  margin: 0;
+  font-family: var(--cf-font-display);
+  font-weight: 600;
+  font-size: 18px;
+  line-height: 1.3;
+}
+
+.opcoes {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.opcao {
+  appearance: none;
+  position: relative;
+  overflow: hidden;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 0 14px;
+  border: 1.5px solid var(--cf-border);
+  border-radius: 14px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 600 15px var(--cf-font-body);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, transform .15s var(--cf-ease);
+
+  &:active:not(:disabled) {
+    transform: scale(.98);
+  }
+
+  &:disabled {
+    cursor: default;
+  }
+
+  &.minha {
+    border-color: var(--cf-brand-1);
+  }
+}
+
+.barra {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: linear-gradient(90deg, rgba(0, 198, 255, .28), rgba(124, 255, 91, .22));
+  transition: width .6s var(--cf-ease);
+
+  .vence & {
+    background: linear-gradient(90deg, rgba(0, 198, 255, .5), rgba(124, 255, 91, .45));
+  }
+}
+
+.op-texto {
+  position: relative;
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  ion-icon {
+    color: var(--cf-brand-1);
+    font-size: 18px;
+  }
+}
+
+.op-pct {
+  position: relative;
+  font-weight: 800;
+}
+
+.dica {
+  margin: 0;
+  font-size: 12px;
+  color: var(--cf-muted);
+}

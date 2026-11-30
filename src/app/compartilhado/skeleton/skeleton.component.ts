@@ -1,0 +1,27 @@
+import { Component, Input } from '@angular/core';
+
+/**
+ * Carregamento em "skeleton" (blocos com brilho no formato do conteúdo).
+ *
+ *  <app-skeleton tipo="lista" [itens]="4"></app-skeleton>
+ *
+ * tipos: lista (avatar + 2 linhas) · grade (quadrados) · post (publicação) · chat (balões)
+ */
+@Component({
+  selector: 'app-skeleton',
+  templateUrl: './skeleton.component.html',
+  styleUrls: ['./skeleton.component.scss'],
+})
+export class SkeletonComponent {
+  @Input() tipo: 'lista' | 'grade' | 'post' | 'chat' = 'lista';
+  @Input() itens = 4;
+
+  get lista(): number[] {
+    return Array.from({ length: this.itens }, (_, i) => i);
+  }
+
+  /** Larguras variadas pra não parecer "copia e cola". */
+  largura(i: number, base = 60): string {
+    return `${base + ((i * 37) % 30)}%`;
+  }
+}

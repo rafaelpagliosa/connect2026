@@ -1,0 +1,76 @@
+<div class="cf-page">
+  <app-org-header titulo="Novo evento" voltarPara="/conta">
+    <button direita type="button" class="criar-txt" (click)="criar()">Criar</button>
+  </app-org-header>
+
+  <main class="cf-wrap" *ngIf="conta">
+    <!-- capa (prévia do jeito que o público vê) -->
+    <div class="capa">
+      <img *ngIf="capa" [src]="capa" alt="Capa do evento">
+      <div class="capa-sombra"></div>
+      <div class="capa-info">
+        <span class="capa-tipo">{{ nomesTipo[tipo] }}</span>
+        <b>{{ titulo || 'Nome do evento' }}</b>
+        <span>{{ quando }}{{ local ? ' · ' + local : '' }}</span>
+      </div>
+      <label class="capa-trocar">
+        <input type="file" accept="image/*" (change)="escolheuCapa($event)" hidden>
+        <ion-icon name="camera"></ion-icon> Trocar capa
+      </label>
+    </div>
+
+    <div class="capas" appSetas>
+      <button type="button" *ngFor="let c of capas" class="capa-op" [class.on]="capa === c.url" (click)="capa = c.url"
+        [attr.aria-label]="'Capa ' + c.nome"><img [src]="c.url" alt=""></button>
+    </div>
+
+    <form class="org-form" (ngSubmit)="criar()" autocomplete="off">
+      <span class="cf-label">Tipo de evento</span>
+      <div class="tipos">
+        <button type="button" *ngFor="let t of tipos" class="tipo" [class.on]="tipo === t.id" (click)="escolherTipo(t.id)"
+          [attr.aria-pressed]="tipo === t.id">
+          <span class="tipo-emoji"><ion-icon [name]="t.icone"></ion-icon></span>
+          <span class="tipo-txt"><b>{{ nomesTipo[t.id] }}</b><small>{{ t.desc }}</small></span>
+          <ion-icon [name]="tipo === t.id ? 'radio-button-on' : 'radio-button-off'"></ion-icon>
+        </button>
+      </div>
+
+      <div>
+        <label class="cf-label" for="ne-titulo">Nome</label>
+        <input id="ne-titulo" name="titulo" class="cf-field" [(ngModel)]="titulo" maxlength="60" placeholder="Ex.: Noite Eletrônica">
+      </div>
+
+      <div class="org-linha">
+        <div>
+          <label class="cf-label" for="ne-data">Data</label>
+          <input id="ne-data" name="data" type="date" class="cf-field" [(ngModel)]="data">
+        </div>
+        <div>
+          <label class="cf-label" for="ne-hora">Hora</label>
+          <input id="ne-hora" name="hora" type="time" class="cf-field" [(ngModel)]="hora">
+        </div>
+      </div>
+
+      <div>
+        <label class="cf-label" for="ne-local">Local</label>
+        <input id="ne-local" name="local" class="cf-field" [(ngModel)]="local" maxlength="60" placeholder="Ex.: Bar do Zé, Centro">
+      </div>
+
+      <div>
+        <span class="cf-label">Localização no mapa <small class="opcional">(opcional: aparece no mapa da home)</small></span>
+        <app-mapa-local *ngIf="mapaPronto" [lat]="lat" [lng]="lng" (mudou)="lat = $event?.lat; lng = $event?.lng"></app-mapa-local>
+      </div>
+
+      <div>
+        <label class="cf-label" for="ne-desc">Descrição</label>
+        <textarea id="ne-desc" name="descricao" class="cf-field" rows="3" [(ngModel)]="descricao" maxlength="300"
+          placeholder="Conta o que vai rolar"></textarea>
+      </div>
+
+      <p *ngIf="erro" class="erro">{{ erro }}</p>
+      <button type="submit" class="cf-btn cf-btn--block">Criar evento e gerar número</button>
+    </form>
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>

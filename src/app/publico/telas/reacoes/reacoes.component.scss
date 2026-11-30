@@ -1,0 +1,121 @@
+.termo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+}
+
+.termo-topo {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+}
+
+.termo-label {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cf-muted);
+}
+
+.termo-nivel {
+  font-family: var(--cf-font-display);
+  font-size: 26px;
+}
+
+.termo-barra {
+  height: 16px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+}
+
+.termo-fill {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #00C6FF, #7CFF5B 50%, #FF9A3D 80%, #FF3D7F);
+  background-size: 400px 100%;
+  transition: width .6s var(--cf-ease);
+}
+
+.termo-rotulo {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.botoes {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+}
+
+.reacao {
+  appearance: none;
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 1px solid var(--cf-border);
+  border-radius: 24px;
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  cursor: pointer;
+  touch-action: manipulation;
+  transition: transform .1s var(--cf-ease), background .2s;
+
+  &:active {
+    transform: scale(.88);
+    background: var(--cf-surface-2);
+  }
+}
+
+.reacao-emoji {
+  font-size: 44px;
+  line-height: 1;
+}
+
+.reacao-total {
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--cf-muted);
+}
+
+.dica {
+  margin: 0;
+  text-align: center;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+// ---------------------------------------------------------------------------
+// Bolhas subindo
+// ---------------------------------------------------------------------------
+.bolhas {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  overflow: hidden;
+  pointer-events: none;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+}
+
+.bolha {
+  position: absolute;
+  bottom: 70px;
+  font-size: 34px;
+  animation-name: subir;
+  animation-timing-function: ease-out;
+  animation-fill-mode: forwards;
+}
+
+@keyframes subir {
+  0% { opacity: 0; transform: translateY(0) scale(.6); }
+  15% { opacity: 1; transform: translateY(-8vh) scale(1.1); }
+  100% { opacity: 0; transform: translateY(-70vh) scale(1) translateX(20px); }
+}

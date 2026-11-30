@@ -1,0 +1,93 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head cf-rise">
+      <span class="cf-eyebrow"><ion-icon name="people"></ion-icon> Galera por mesa</span>
+      <h1 class="cf-h1">Quem tá <span class="cf-grad-text">com quem</span></h1>
+      <p class="cf-lead">{{ pessoasNoEvento }} pessoas em {{ mesas.length }} mesas. Toca numa mesa pra ver quem tá lá.</p>
+    </section>
+
+    <!-- Você -->
+    <section class="voce cf-rise" style="--d: .04s" *ngIf="perfil">
+      <span class="cf-avatar">
+        <img *ngIf="perfil.foto" [src]="perfil.foto" alt="">
+        <span *ngIf="!perfil.foto" class="cf-avatar-ini">{{ perfil.emoji || inicial(perfil.nome) }}</span>
+      </span>
+      <div class="voce-info">
+        <span class="cf-post-name">{{ perfil.nome }}</span>
+        <span class="cf-post-meta">{{ perfil.mesa ? 'Você tá na Mesa ' + perfil.mesa : 'Você tá sem mesa (na pista)' }}</span>
+      </div>
+      <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="trocarMesa()">Trocar</button>
+    </section>
+
+    <!-- Mapa ilustrativo -->
+    <section class="mapa cf-rise" style="--d: .08s" aria-label="Mesas com gente">
+      <button type="button" *ngFor="let m of mesas; trackBy: trackMesa" class="mesa" [class.minha]="ehMinha(m)"
+        (click)="abrir(m)" [attr.aria-label]="'Mesa ' + m.numero + ', ' + m.pessoas.length + ' pessoas'">
+        <span class="mesa-roda">
+          <span class="mesa-tampo">
+            <span class="mesa-num">{{ m.numero }}</span>
+          </span>
+
+          <span *ngFor="let p of visiveis(m); let k = index" class="assento" [class.eu]="p.voce"
+            [style.left.%]="posicoes(m)[k].x" [style.top.%]="posicoes(m)[k].y">
+            <img *ngIf="p.foto" [src]="p.foto" alt="">
+            <ng-container *ngIf="!p.foto">{{ p.emoji || inicial(p.nome) }}</ng-container>
+          </span>
+
+          <span *ngIf="restantes(m) > 0" class="assento mais"
+            [style.left.%]="posicoes(m)[visiveis(m).length].x" [style.top.%]="posicoes(m)[visiveis(m).length].y">
+            +{{ restantes(m) }}
+          </span>
+        </span>
+
+        <span class="mesa-legenda">
+          <ng-container *ngIf="ehMinha(m)"><b>Sua mesa</b> · </ng-container>{{ m.pessoas.length }}
+          {{ m.pessoas.length === 1 ? 'pessoa' : 'pessoas' }}
+        </span>
+      </button>
+    </section>
+
+    <p class="aviso">
+      <ion-icon name="information-circle-outline"></ion-icon>
+      Mapa ilustrativo: as mesas aparecem conforme a galera informa o número, e as posições não representam o salão.
+    </p>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- Detalhe da mesa -->
+<div class="sheet" *ngIf="mesaAberta as m"> appFechaNoVoltar (voltar)="fechar()"
+  <div class="sheet-overlay" (click)="fechar()"></div>
+
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="mesa-titulo">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <div>
+        <h2 class="cf-h2" id="mesa-titulo">Mesa {{ m.numero }}</h2>
+        <span class="cf-post-meta">{{ m.pessoas.length }} {{ m.pessoas.length === 1 ? 'pessoa' : 'pessoas' }} por aqui</span>
+      </div>
+      <button type="button" class="cf-icon-btn" (click)="fechar()" aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+
+    <ul class="gente">
+      <li *ngFor="let p of m.pessoas" class="gente-item">
+        <span class="cf-avatar">
+          <img *ngIf="p.foto" [src]="p.foto" alt="">
+          <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
+        </span>
+        <span class="cf-post-name">{{ p.nome }}</span>
+        <span *ngIf="p.voce" class="cf-chip cf-chip--grad">você</span>
+      </li>
+    </ul>
+
+    <button type="button" class="cf-btn cf-btn--block" (click)="mandarSalve(m)">
+      <ion-icon name="chatbubble-ellipses-outline"></ion-icon> Mandar salve pra mesa
+    </button>
+  </div>
+</div>

@@ -1,0 +1,337 @@
+// =============================================================================
+// Área do organizador (artista / palestrante / comediante / parceiro)
+// Mesmo design system do público, com peças de "painel".
+// =============================================================================
+
+.org-titulo {
+  margin: 0;
+  font-family: var(--cf-font-display);
+  font-weight: 700;
+  font-size: 24px;
+  line-height: 1.15;
+}
+
+.org-sub {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cf-muted);
+}
+
+.org-secao {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.org-secao-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin: 6px 0 0;
+  font-size: 15px;
+  font-weight: 800;
+}
+
+.org-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+}
+
+.org-form {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.org-linha {
+  display: flex;
+  gap: 8px;
+
+  > * {
+    flex: 1;
+    min-width: 0;
+  }
+}
+
+// abas roláveis (segment)
+.org-tabs {
+  display: flex;
+  gap: 6px;
+  margin: 0 -18px;
+  padding: 2px 18px 4px;
+  overflow-x: auto;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+.org-tab {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 38px;
+  padding: 0 14px;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: none;
+  color: var(--cf-text);
+  font: 700 13px var(--cf-font-body);
+  cursor: pointer;
+
+  &.on {
+    background: var(--cf-text);
+    border-color: transparent;
+    color: var(--cf-bg);
+  }
+
+  .badge {
+    min-width: 20px;
+    height: 20px;
+    padding: 0 6px;
+    display: inline-grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--cf-hot);
+    color: #fff;
+    font-size: 11px;
+  }
+}
+
+// escolha (radio em forma de chip)
+.escolhas {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.escolha {
+  appearance: none;
+  flex: 1 1 calc(50% - 8px);
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 52px;
+  padding: 0 14px;
+  border: 1.5px solid var(--cf-border);
+  border-radius: 16px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 700 14px var(--cf-font-body);
+  text-align: left;
+  cursor: pointer;
+
+  .esc-emoji {
+    font-size: 22px;
+  }
+
+  small {
+    display: block;
+    font-weight: 500;
+    font-size: 11px;
+    color: var(--cf-muted);
+  }
+
+  &.on {
+    border-color: var(--cf-brand-1);
+    background: linear-gradient(120deg, rgba(0, 198, 255, .14), rgba(124, 255, 91, .10)), var(--cf-surface-2);
+  }
+}
+
+// lista de itens (pedidos, recados, etc.)
+.org-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.org-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: 16px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+
+  &.destaque {
+    border-color: var(--cf-hot);
+    background: linear-gradient(120deg, rgba(255, 61, 127, .14), transparent), var(--cf-surface);
+  }
+
+  &.apagado {
+    opacity: .5;
+  }
+}
+
+.org-item-info {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 15px;
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--cf-muted);
+    overflow-wrap: anywhere;
+  }
+}
+
+.org-acoes {
+  display: flex;
+  flex-shrink: 0;
+  gap: 6px;
+}
+
+.org-mini-btn {
+  appearance: none;
+  min-width: 40px;
+  height: 40px;
+  padding: 0 12px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  border: 0;
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 700 13px var(--cf-font-body);
+  cursor: pointer;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &.primario {
+    background: var(--cf-grad);
+    color: var(--cf-on-grad);
+  }
+
+  &.perigo {
+    color: var(--cf-hot);
+  }
+}
+
+.org-vazio {
+  padding: 24px 12px;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cf-muted);
+}
+
+.org-codigo {
+  font-family: var(--cf-font-display);
+  font-weight: 800;
+  font-size: 34px;
+  letter-spacing: .04em;
+  line-height: 1;
+}
+
+.org-aviso {
+  display: flex;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: var(--cf-surface-2);
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--cf-muted);
+
+  ion-icon {
+    flex-shrink: 0;
+    margin-top: 2px;
+    font-size: 16px;
+    color: var(--cf-accent-text);
+  }
+
+  b {
+    color: var(--cf-text);
+  }
+}
+
+// barra de resultado (enquetes, presentes)
+.org-barra {
+  position: relative;
+  overflow: hidden;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 12px;
+  border-radius: 10px;
+  background: var(--cf-surface-2);
+  font-size: 14px;
+  font-weight: 600;
+
+  > span {
+    position: relative;
+  }
+
+  .fill {
+    position: absolute;
+    inset: 0 auto 0 0;
+    background: linear-gradient(90deg, rgba(0, 198, 255, .35), rgba(124, 255, 91, .3));
+    transition: width .5s var(--cf-ease);
+  }
+}
+
+.switch-linha {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+  min-height: 48px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font: 700 15px var(--cf-font-body);
+  cursor: pointer;
+}
+
+.cf-switch {
+  position: relative;
+  width: 46px;
+  height: 28px;
+  flex-shrink: 0;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  transition: background .2s;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 3px;
+    left: 3px;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    background: #fff;
+    transition: transform .2s var(--cf-ease);
+  }
+
+  &.on {
+    background: var(--cf-grad);
+
+    &::after {
+      transform: translateX(18px);
+    }
+  }
+}

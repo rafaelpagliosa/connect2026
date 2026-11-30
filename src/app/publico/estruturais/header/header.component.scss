@@ -1,0 +1,120 @@
+:host {
+  display: block;
+  flex-shrink: 0;
+}
+
+.cf-header {
+  position: relative;
+  z-index: 100;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  height: calc(var(--cf-header-h) + env(safe-area-inset-top));
+  padding: env(safe-area-inset-top) 6px 0 16px;
+  // logo à esquerda | número no centro | presente à direita
+  // (laterais com o mesmo tamanho = número centralizado de verdade)
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  column-gap: 8px;
+  align-items: center;
+  background: var(--cf-glass);
+  backdrop-filter: saturate(160%) blur(18px);
+  -webkit-backdrop-filter: saturate(160%) blur(18px);
+  border-bottom: 1px solid var(--cf-border);
+}
+
+.brand {
+  appearance: none;
+  justify-self: start;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.brand-logo {
+  // escala com a tela pra nunca encostar no número do evento (centro)
+  height: clamp(17px, 5.4vw, 21px);
+  --cf-logo-peso: .9;
+}
+
+// na tela de entrada o logo grande já está no conteúdo
+.brand.escondido {
+  visibility: hidden;
+}
+
+.event-id {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  line-height: 1;
+  color: var(--cf-text);
+
+  .cf-live-dot {
+    width: 7px;
+    height: 7px;
+  }
+}
+
+.header-btn {
+  appearance: none;
+  justify-self: end;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 26px;
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease);
+
+  &:active {
+    transform: scale(.88);
+  }
+}
+
+// seta de voltar (tela de entrada do evento)
+.header-btn.voltar {
+  justify-self: start;
+  margin-left: -10px;
+  font-size: 26px;
+}
+
+// logo pequeno no centro (telas de entrada)
+.logo-centro {
+  justify-self: center;
+  height: 20px;
+  --cf-logo-peso: .9;
+}
+
+// aviso "evento finalizado"
+.aviso-fim {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  padding: 8px 16px;
+  background: var(--cf-surface);
+  border-bottom: 1px solid var(--cf-border);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cf-muted);
+
+  ion-icon {
+    color: var(--cf-accent-text);
+  }
+}

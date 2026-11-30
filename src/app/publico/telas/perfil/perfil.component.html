@@ -1,0 +1,111 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-profile">
+      <div class="cf-profile-top">
+        <button type="button" class="cf-avatar eu-avatar" (click)="abrirEditar()" aria-label="Trocar foto do perfil">
+          <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="Sua foto">
+          <span *ngIf="!perfil?.foto" class="cf-avatar-ini" [class.emoji]="perfil?.emoji">
+            {{ perfil?.emoji || inicial(perfil?.nome) }}
+          </span>
+          <span class="eu-cam"><ion-icon name="camera"></ion-icon></span>
+        </button>
+
+        <div class="cf-profile-stats">
+          <div *ngFor="let n of numeros"><b>{{ n.valor }}</b><span>{{ n.rotulo }}</span></div>
+        </div>
+      </div>
+
+      <div class="cf-profile-id">
+        <h1 class="cf-profile-name">{{ perfil?.nome || 'Visitante' }}</h1>
+        <span class="cf-profile-handle">Evento #{{ idEvento }}<ng-container *ngIf="tipo === 'show'"> · {{ perfil?.mesa ? 'Mesa ' + perfil?.mesa : 'Sem mesa' }}</ng-container></span>
+      </div>
+
+      <div class="cf-profile-actions">
+        <button type="button" class="cf-btn cf-btn--ghost" (click)="abrirEditar()">Editar perfil</button>
+        <button type="button" class="cf-btn cf-btn--ghost" (click)="roteamento('compartilhar')">Compartilhar evento</button>
+      </div>
+    </section>
+
+    <section class="opcoes">
+      <button *ngIf="tipo === 'show'" type="button" class="opcao" (click)="roteamento('mesas')">
+        <ion-icon name="people-outline"></ion-icon><span>Mesas</span>
+        <ion-icon class="seta" name="chevron-forward"></ion-icon>
+      </button>
+      <button type="button" class="opcao" (click)="roteamento('artista')">
+        <ion-icon name="star-outline"></ion-icon><span>Quem se apresenta</span>
+        <ion-icon class="seta" name="chevron-forward"></ion-icon>
+      </button>
+      <button type="button" class="opcao" (click)="toggleTheme()" [attr.aria-pressed]="isDarkTheme">
+        <ion-icon [name]="isDarkTheme ? 'moon-outline' : 'sunny-outline'"></ion-icon><span>Modo escuro</span>
+        <span class="switch" [class.on]="isDarkTheme"><span></span></span>
+      </button>
+      <button type="button" class="opcao" (click)="roteamento('sobre')">
+        <ion-icon name="information-circle-outline"></ion-icon><span>Sobre</span>
+        <ion-icon class="seta" name="chevron-forward"></ion-icon>
+      </button>
+      <button type="button" class="opcao danger" (click)="sair()">
+        <ion-icon name="log-out-outline"></ion-icon><span>Sair do evento</span>
+      </button>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- Editar perfil -->
+<div class="sheet" *ngIf="editando"> appFechaNoVoltar (voltar)="fecharEditar()"
+  <div class="sheet-overlay" (click)="fecharEditar()"></div>
+
+  <form class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="editar-titulo" (ngSubmit)="salvar()"
+    autocomplete="off">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <button type="button" class="sheet-txt-btn" (click)="fecharEditar()">Cancelar</button>
+      <h2 class="sheet-title" id="editar-titulo">Editar perfil</h2>
+      <button type="submit" class="sheet-txt-btn ok">Salvar</button>
+    </div>
+
+    <!-- Foto / avatar -->
+    <div class="foto-area">
+      <span class="cf-avatar foto-preview">
+        <img *ngIf="rascunho.foto" [src]="rascunho.foto" alt="Prévia da foto">
+        <span *ngIf="!rascunho.foto" class="cf-avatar-ini" [class.emoji]="rascunho.emoji">
+          {{ rascunho.emoji || inicial(rascunho.nome) }}
+        </span>
+      </span>
+
+      <div class="foto-acoes">
+        <label class="foto-btn">
+          <input type="file" accept="image/*" (change)="escolheuFoto($event)">
+          <ion-icon name="camera-outline"></ion-icon>
+          {{ carregandoFoto ? 'Carregando…' : (rascunho.foto ? 'Trocar foto' : 'Colocar foto') }}
+        </label>
+        <button *ngIf="rascunho.foto || rascunho.emoji" type="button" class="foto-remover" (click)="removerFoto()">
+          Remover
+        </button>
+      </div>
+
+      <span class="cf-label emojis-label">ou escolhe um avatar</span>
+      <div class="emojis">
+        <button type="button" *ngFor="let e of emojis" class="emoji-btn" [class.on]="rascunho.emoji === e"
+          (click)="escolherEmoji(e)" [attr.aria-pressed]="rascunho.emoji === e">{{ e }}</button>
+      </div>
+    </div>
+
+    <div class="campo">
+      <label class="cf-label" for="p-nome">Nome</label>
+      <input type="text" id="p-nome" name="nome" class="cf-field" [class.is-error]="erroNome"
+        [(ngModel)]="rascunho.nome" maxlength="24" autocapitalize="words" (focus)="erroNome = false">
+    </div>
+
+    <div class="campo" *ngIf="tipo === 'show'">
+      <label class="cf-label" for="p-mesa">Número da mesa</label>
+      <input type="text" id="p-mesa" name="mesa" class="cf-field" [class.is-error]="erroMesa"
+        [(ngModel)]="rascunho.mesa" (ngModelChange)="digitouMesa()" inputmode="numeric" maxlength="4"
+        (focus)="erroMesa = false">
+    </div>
+  </form>
+</div>

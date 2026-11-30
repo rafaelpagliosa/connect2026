@@ -1,0 +1,16 @@
+<header class="org-header">
+  <button *ngIf="voltarPara; else logo" type="button" class="h-btn" (click)="voltar()" aria-label="Voltar">
+    <ion-icon name="chevron-back"></ion-icon>
+  </button>
+  <ng-template #logo>
+    <button type="button" class="h-logo" (click)="irInicio()" aria-label="Meus eventos"><app-logo class="logo"></app-logo></button>
+  </ng-template>
+
+  <span class="h-titulo">
+    <ng-container *ngIf="titulo || !voltarPara; else logoCentro">{{ titulo }}</ng-container>
+    <ng-template #logoCentro><app-logo class="logo-centro"></app-logo></ng-template>
+  </span>
+
+  <!-- canto direito: ações da tela (ex.: <button direita ...>) -->
+  <span class="h-direita"><ng-content select="[direita]"></ng-content></span>
+</header>

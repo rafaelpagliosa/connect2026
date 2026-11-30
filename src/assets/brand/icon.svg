@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="f" gradientUnits="userSpaceOnUse" x1="332" y1="0" x2="426" y2="0">
+      <stop offset="0" stop-color="#0097B2"/>
+      <stop offset="1" stop-color="#7ED957"/>
+    </linearGradient>
+    <radialGradient id="g1" cx="0.18" cy="0.12" r="0.75">
+      <stop offset="0" stop-color="#00C6FF" stop-opacity=".30"/>
+      <stop offset="1" stop-color="#00C6FF" stop-opacity="0"/>
+    </radialGradient>
+    <radialGradient id="g2" cx="0.92" cy="0.95" r="0.7">
+      <stop offset="0" stop-color="#7CFF5B" stop-opacity=".22"/>
+      <stop offset="1" stop-color="#7CFF5B" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="512" height="512" rx="116" fill="#07070B"/>
+  <rect width="512" height="512" rx="116" fill="url(#g1)"/>
+  <rect width="512" height="512" rx="116" fill="url(#g2)"/>
+  <!-- C -->
+  <path d="M276 170 A118 118 0 1 0 276 342" fill="none" stroke="#FFFFFF" stroke-width="62"/>
+  <!-- F igual ao do logo: barra de cima, barra do meio, perna só de baixo -->
+  <path d="M344 152 H414 M344 256 H414 M344 256 V362" fill="none" stroke="url(#f)" stroke-width="24" stroke-linecap="square"/>
+</svg>

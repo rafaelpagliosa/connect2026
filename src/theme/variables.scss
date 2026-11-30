@@ -1,0 +1,1011 @@
+// =============================================================================
+// CONNECTfest — Design System
+// -----------------------------------------------------------------------------
+// Este arquivo é carregado por ÚLTIMO (angular.json > styles), então ele ganha
+// do Bootstrap e do Ionic. Tudo que é visual e compartilhado entre telas mora
+// aqui; o SCSS de cada componente só cuida do layout específico da tela.
+//
+// Tema: a classe `dark` ou `light` no <body> troca os tokens abaixo.
+// =============================================================================
+
+:root {
+  // Marca
+  --cf-brand-1: #00C6FF;
+  --cf-brand-2: #7CFF5B;
+  --cf-hot: #FF3D7F;
+  --cf-grad: linear-gradient(120deg, var(--cf-brand-1) 0%, var(--cf-brand-2) 100%);
+  --cf-grad-hot: linear-gradient(120deg, #FF3D7F 0%, #FF9A3D 100%);
+  --cf-on-grad: #06120B;
+
+  // Tipografia
+  --cf-font-display: 'Unbounded', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --cf-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+
+  // Forma e movimento
+  --cf-radius-lg: 26px;
+  --cf-radius: 18px;
+  --cf-radius-sm: 12px;
+  --cf-app-w: 480px;   // mobile-first: largura máxima da "tela de celular"
+  --cf-outside: #0B0B0F; // fundo fora da coluna, no computador
+  --cf-header-h: 60px;
+  --cf-dock-h: 54px;
+  --cf-ease: cubic-bezier(.2, .8, .2, 1);
+
+  // Tema escuro (padrão)
+  --cf-bg: #000000;
+  --cf-surface: #121212;
+  --cf-surface-2: #262626;
+  --cf-border: rgba(255, 255, 255, .12);
+  --cf-text: #F5F5F5;
+  --cf-muted: #A8A8A8;
+  --cf-glass: rgba(0, 0, 0, .92);
+  --cf-shadow: none;
+  --cf-grad-text: var(--cf-grad);
+  --cf-accent-text: #7CFF5B;
+  --cf-glow-1: rgba(0, 198, 255, .22);
+  --cf-glow-2: rgba(124, 255, 91, .12);
+  --cf-glow-3: rgba(255, 61, 127, .16);
+}
+
+body.light {
+  --cf-outside: #F2F2F4;
+  --cf-logo-1: #0088A1; // FEST do logo mais escuro pra ler no branco
+  --cf-logo-2: #3FAE2E;
+  --cf-bg: #FFFFFF;
+  --cf-surface: #FFFFFF;
+  --cf-surface-2: #EFEFEF;
+  --cf-border: #DBDBDB;
+  --cf-text: #0C1014;
+  --cf-muted: #737373;
+  --cf-glass: rgba(255, 255, 255, .94);
+  --cf-shadow: none;
+  --cf-grad-text: linear-gradient(120deg, #0093D0 0%, #22A83F 100%);
+  --cf-accent-text: #007FB0;
+  --cf-glow-1: rgba(0, 198, 255, .20);
+  --cf-glow-2: rgba(124, 255, 91, .22);
+  --cf-glow-3: rgba(255, 61, 127, .10);
+}
+
+// -----------------------------------------------------------------------------
+// Base
+// -----------------------------------------------------------------------------
+html,
+body {
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  font-family: var(--cf-font-body);
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+ion-app {
+  background: var(--cf-bg);
+}
+
+button {
+  font-family: inherit;
+}
+
+::selection {
+  background: var(--cf-brand-1);
+  color: var(--cf-on-grad);
+}
+
+// -----------------------------------------------------------------------------
+// Página
+// -----------------------------------------------------------------------------
+.cf-page {
+  // Só o conteúdo do meio rola; header e barra de baixo ficam travados
+  // (fora da rolagem), igual app nativo.
+  position: relative;
+  flex: 1;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  font-family: var(--cf-font-body);
+}
+
+// área que rola (o <main> de cada tela)
+.cf-page > main {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-x: hidden;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-y: contain;
+  padding-top: 12px;
+  padding-bottom: 24px;
+
+  > * {
+    flex-shrink: 0; // em coluna flex com rolagem, nada pode encolher
+  }
+}
+
+// No computador: a coluna de celular fica no meio, com o resto mais apagado
+@media (min-width: 520px) {
+  .cf-page {
+    background:
+      linear-gradient(to right,
+        var(--cf-outside) calc(50% - var(--cf-app-w) / 2),
+        var(--cf-border) calc(50% - var(--cf-app-w) / 2),
+        var(--cf-bg) calc(50% - var(--cf-app-w) / 2 + 1px),
+        var(--cf-bg) calc(50% + var(--cf-app-w) / 2 - 1px),
+        var(--cf-border) calc(50% + var(--cf-app-w) / 2 - 1px),
+        var(--cf-outside) calc(50% + var(--cf-app-w) / 2));
+  }
+}
+
+.cf-page::before {
+  display: none; // estilo Instagram: fundo chapado
+  content: '';
+  position: fixed;
+  top: -15%;
+  left: -30%;
+  right: -30%;
+  height: 95vh;
+  pointer-events: none;
+  z-index: 0;
+  // some suavemente embaixo (sem "faixa" cortando o fundo)
+  -webkit-mask-image: linear-gradient(to bottom, #000 35%, transparent 92%);
+  mask-image: linear-gradient(to bottom, #000 35%, transparent 92%);
+  background:
+    radial-gradient(38% 42% at 18% 35%, var(--cf-glow-1), transparent 70%),
+    radial-gradient(32% 36% at 86% 22%, var(--cf-glow-3), transparent 70%),
+    radial-gradient(40% 40% at 60% 78%, var(--cf-glow-2), transparent 70%);
+  animation: cfGlow 14s ease-in-out infinite alternate;
+}
+
+.cf-wrap {
+  position: relative;
+  z-index: 1;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  padding: 0 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cf-head {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 6px;
+}
+
+// -----------------------------------------------------------------------------
+// Tipografia
+// -----------------------------------------------------------------------------
+.cf-h1 {
+  margin: 0;
+  font-family: var(--cf-font-display);
+  font-weight: 700;
+  font-size: 30px;
+  line-height: 1.05;
+  letter-spacing: -.02em;
+  color: var(--cf-text);
+}
+
+.cf-h2 {
+  margin: 0;
+  font-family: var(--cf-font-display);
+  font-weight: 600;
+  font-size: 17px;
+  letter-spacing: -.01em;
+  color: var(--cf-text);
+}
+
+.cf-lead {
+  margin: 0;
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--cf-muted);
+}
+
+.cf-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .14em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+}
+
+.cf-grad-text {
+  background: var(--cf-grad-text);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+// Marca: CONNECT pesado + fest fininho em degradê (igual ao logo)
+.cf-wordmark {
+  font-family: var(--cf-font-display);
+  font-weight: 800;
+  letter-spacing: -.03em;
+  color: var(--cf-text);
+  white-space: nowrap;
+
+  .fest {
+    font-weight: 300;
+    letter-spacing: 0;
+    background: var(--cf-grad-text);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+.cf-label {
+  display: block;
+  margin: 0 0 8px 4px;
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+}
+
+// -----------------------------------------------------------------------------
+// Superfícies
+// -----------------------------------------------------------------------------
+.cf-card {
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius-lg);
+  padding: 18px;
+  box-shadow: var(--cf-shadow);
+}
+
+.cf-card-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 14px;
+}
+
+.cf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--cf-text);
+  background: var(--cf-surface-2);
+  border: 1px solid var(--cf-border);
+  width: fit-content;
+}
+
+.cf-chip--grad {
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  border-color: transparent;
+}
+
+.cf-chip--glass {
+  background: rgba(0, 0, 0, .45);
+  color: #fff;
+  border-color: rgba(255, 255, 255, .16);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+}
+
+.cf-live-dot {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--cf-hot);
+  box-shadow: 0 0 0 0 rgba(255, 61, 127, .6);
+  animation: cfPulse 1.8s ease-out infinite;
+  flex-shrink: 0;
+}
+
+// -----------------------------------------------------------------------------
+// Rede social: posts, avatares, perfis
+// -----------------------------------------------------------------------------
+.cf-post {
+  overflow: hidden;
+  margin: 0 -18px;
+  background: var(--cf-bg);
+  border-bottom: 1px solid var(--cf-border);
+  padding-bottom: 4px;
+}
+
+.cf-post-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 10px 12px 14px;
+}
+
+.cf-avatar {
+  position: relative;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  padding: 2px;
+  border-radius: 50%;
+  background: conic-gradient(from 210deg, var(--cf-brand-1), var(--cf-brand-2), var(--cf-hot), var(--cf-brand-1));
+
+  img,
+  .cf-avatar-ini {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid var(--cf-bg);
+  }
+
+  .cf-avatar-ini {
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+    font-family: var(--cf-font-display);
+    font-weight: 700;
+    font-size: 14px;
+    text-transform: uppercase;
+  }
+}
+
+.cf-post-author {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+
+.cf-post-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-weight: 700;
+  font-size: 14px;
+  color: var(--cf-text);
+}
+
+.cf-post-meta {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+.cf-verified {
+  flex-shrink: 0;
+  font-size: 15px;
+  color: var(--cf-brand-1);
+}
+
+.cf-post-more {
+  appearance: none;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cf-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.cf-post-media {
+  display: block;
+  width: 100%;
+  object-fit: cover;
+  background: #000;
+}
+
+.cf-post-actions {
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  padding: 6px 6px 0;
+}
+
+.cf-action {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px;
+  border: 0;
+  border-radius: 999px;
+  background: none;
+  color: var(--cf-text);
+  font: 700 13px var(--cf-font-body);
+  cursor: pointer;
+  transition: color .2s, transform .15s var(--cf-ease);
+
+  ion-icon {
+    font-size: 24px;
+  }
+
+  &:active {
+    transform: scale(.9);
+  }
+
+  &.on {
+    color: var(--cf-hot);
+
+    ion-icon {
+      animation: cfPop .35s var(--cf-ease);
+    }
+  }
+
+  &.push {
+    margin-left: auto;
+  }
+}
+
+.cf-post-body {
+  padding: 4px 14px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--cf-text);
+
+  b {
+    font-weight: 700;
+  }
+
+  .cf-post-meta {
+    display: block;
+    margin-top: 4px;
+  }
+}
+
+// Perfil estilo Instagram (artista / sobre)
+.cf-profile {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding-top: 4px;
+}
+
+.cf-profile-top {
+  display: flex;
+  align-items: center;
+  gap: 24px;
+
+  > .cf-avatar {
+    width: 88px;
+    height: 88px;
+    padding: 3px;
+
+    img {
+      border-width: 3px;
+    }
+  }
+}
+
+.cf-profile-stats {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  text-align: center;
+
+  div {
+    display: flex;
+    flex-direction: column;
+  }
+
+  b {
+    font-weight: 700;
+    font-size: 17px;
+    color: var(--cf-text);
+  }
+
+  span {
+    font-size: 13px;
+    color: var(--cf-text);
+  }
+}
+
+.cf-profile-id {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.cf-profile-name {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin: 0;
+  font-family: var(--cf-font-body);
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--cf-text);
+}
+
+.cf-profile-handle {
+  font-size: 13px;
+  color: var(--cf-muted);
+}
+
+.cf-profile-bio {
+  margin: 0;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cf-text);
+}
+
+.cf-profile-actions {
+  display: flex;
+  gap: 8px;
+
+  .cf-btn {
+    flex: 1;
+    height: 36px;
+    padding: 0 10px;
+    gap: 6px;
+    border-radius: 10px;
+    font: 700 13.5px var(--cf-font-body);
+    box-shadow: none;
+
+    ion-icon {
+      font-size: 16px;
+    }
+  }
+
+  .cf-btn--ghost {
+    border: 0;
+  }
+}
+
+// Grade de fotos estilo perfil
+.cf-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--cf-border);
+}
+
+.cf-tab {
+  flex: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 12px 0;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+  border-bottom: 2px solid transparent;
+  margin-bottom: -1px;
+
+  &.on {
+    color: var(--cf-text);
+    border-image: var(--cf-grad) 1;
+    border-bottom-width: 2px;
+    border-bottom-style: solid;
+  }
+}
+
+.cf-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 3px;
+  margin: 0 -18px;
+}
+
+.cf-grid-item {
+  appearance: none;
+  position: relative;
+  aspect-ratio: 1;
+  padding: 0;
+  border: 0;
+  overflow: hidden;
+  background: var(--cf-surface-2);
+  cursor: pointer;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform .3s var(--cf-ease);
+  }
+
+  &:active img {
+    transform: scale(1.05);
+  }
+}
+
+.cf-grid-likes {
+  position: absolute;
+  left: 6px;
+  bottom: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 11px;
+  font-weight: 800;
+  color: #fff;
+  text-shadow: 0 1px 4px rgba(0, 0, 0, .7);
+}
+
+// -----------------------------------------------------------------------------
+// Botões
+// -----------------------------------------------------------------------------
+.cf-btn {
+  appearance: none;
+  border: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  height: 54px;
+  padding: 0 26px;
+  border-radius: 999px;
+  font-family: var(--cf-font-display);
+  font-weight: 600;
+  font-size: 14px;
+  letter-spacing: .01em;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  box-shadow: 0 10px 28px rgba(0, 198, 255, .28);
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease), box-shadow .2s, opacity .2s;
+
+  ion-icon {
+    font-size: 18px;
+  }
+
+  &:active {
+    transform: scale(.97);
+  }
+
+  &:disabled {
+    opacity: .45;
+    pointer-events: none;
+  }
+}
+
+.cf-btn--block {
+  width: 100%;
+}
+
+.cf-btn--sm {
+  height: 40px;
+  padding: 0 18px;
+  font-size: 12px;
+}
+
+.cf-btn--ghost {
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  border: 1px solid var(--cf-border);
+  box-shadow: none;
+}
+
+.cf-icon-btn {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-size: 20px;
+  color: var(--cf-text);
+  background: var(--cf-surface-2);
+  border: 1px solid var(--cf-border);
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease), background .2s;
+
+  &:active {
+    transform: scale(.92);
+  }
+}
+
+.cf-link {
+  appearance: none;
+  background: none;
+  border: 0;
+  padding: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--cf-accent-text);
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+// -----------------------------------------------------------------------------
+// Campos
+// -----------------------------------------------------------------------------
+.cf-field {
+  width: 100%;
+  display: block;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  border: 1.5px solid transparent;
+  border-radius: var(--cf-radius);
+  padding: 15px 16px;
+  font: 500 16px/1.4 var(--cf-font-body);
+  outline: none;
+  transition: border-color .2s, box-shadow .2s, background .2s;
+
+  &::placeholder {
+    color: var(--cf-muted);
+    opacity: 1;
+  }
+
+  &:focus {
+    border-color: var(--cf-brand-1);
+    box-shadow: 0 0 0 4px rgba(0, 198, 255, .16);
+  }
+
+  &.is-error {
+    border-color: var(--cf-hot);
+    box-shadow: 0 0 0 4px rgba(255, 61, 127, .16);
+  }
+}
+
+textarea.cf-field {
+  resize: none;
+  min-height: 150px;
+  line-height: 1.5;
+}
+
+// -----------------------------------------------------------------------------
+// Equalizer (decoração e loading)
+// -----------------------------------------------------------------------------
+.cf-eq {
+  display: inline-flex;
+  align-items: flex-end;
+  gap: 3px;
+  height: 14px;
+
+  i {
+    display: block;
+    width: 3px;
+    height: 100%;
+    border-radius: 2px;
+    background: var(--cf-grad);
+    transform-origin: bottom;
+    animation: cfEq 1s ease-in-out infinite;
+
+    &:nth-child(2) { animation-delay: -.2s; }
+    &:nth-child(3) { animation-delay: -.5s; }
+    &:nth-child(4) { animation-delay: -.35s; }
+    &:nth-child(5) { animation-delay: -.7s; }
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Entrada das seções
+// -----------------------------------------------------------------------------
+.cf-rise {
+  animation: cfRise .55s var(--cf-ease) both;
+  animation-delay: var(--d, 0s);
+}
+
+// -----------------------------------------------------------------------------
+// Toast do Ionic no tema
+// -----------------------------------------------------------------------------
+ion-toast {
+  --background: var(--cf-surface-2);
+  --color: var(--cf-text);
+  --border-radius: 16px;
+  --box-shadow: 0 16px 40px rgba(0, 0, 0, .35);
+  --button-color: var(--cf-accent-text);
+  font-family: var(--cf-font-body);
+  font-weight: 600;
+}
+
+// -----------------------------------------------------------------------------
+// Animações
+// -----------------------------------------------------------------------------
+@keyframes cfRise {
+  from { opacity: 0; transform: translateY(14px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes cfPulse {
+  0% { box-shadow: 0 0 0 0 rgba(255, 61, 127, .55); }
+  70% { box-shadow: 0 0 0 8px rgba(255, 61, 127, 0); }
+  100% { box-shadow: 0 0 0 0 rgba(255, 61, 127, 0); }
+}
+
+@keyframes cfEq {
+  0%, 100% { transform: scaleY(.3); }
+  50% { transform: scaleY(1); }
+}
+
+@keyframes cfPop {
+  0% { transform: scale(.6); }
+  60% { transform: scale(1.25); }
+  100% { transform: scale(1); }
+}
+
+@keyframes cfGlow {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(4%, 3%, 0) scale(1.08); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *:not(.sv-fill),
+  *::before,
+  *::after {
+    animation-duration: .01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: .01ms !important;
+  }
+}
+
+// Área do organizador
+@import "./organizador";
+
+// Estilo Instagram (por último: ajusta tudo acima)
+@import "./instagram";
+
+
+// -----------------------------------------------------------------------------
+// Setas ◀ ▶ das fileiras que rolam de lado (diretiva appSetas)
+// Só aparecem no PC (mouse); no celular a pessoa arrasta com o dedo.
+// -----------------------------------------------------------------------------
+.cf-seta {
+  display: none;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .cf-seta {
+    position: sticky;
+    z-index: 3;
+    flex: 0 0 34px;
+    align-self: center;
+    display: grid;
+    place-items: center;
+    width: 34px;
+    height: 34px;
+    border-radius: 50%;
+    border: 1px solid var(--cf-border);
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+    font-size: 18px;
+    // halo da cor do fundo: esconde o texto que passa por trás da seta
+    box-shadow:
+      0 0 0 6px var(--cf-seta-fundo, var(--cf-bg)),
+      0 0 16px 12px var(--cf-seta-fundo, var(--cf-bg));
+    cursor: pointer;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity .2s;
+
+    &.visivel {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    &:hover {
+      background: var(--cf-surface);
+    }
+  }
+
+  // "flutua" por cima dos itens, sem empurrar a fileira
+  .cf-seta--esq {
+    left: 0;
+    margin-right: -34px;
+  }
+
+  .cf-seta--dir {
+    right: 0;
+    margin-left: -34px;
+  }
+}
+
+
+// -----------------------------------------------------------------------------
+// Mapas (Leaflet): pino no estilo do app
+// -----------------------------------------------------------------------------
+.cf-pino {
+  background: none;
+  border: 0;
+}
+
+.cf-pino-gota {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  background: var(--cf-grad);
+  border: 2px solid #fff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, .4);
+
+  ion-icon {
+    transform: rotate(45deg);
+    font-size: 16px;
+    color: var(--cf-on-grad);
+  }
+
+  .cf-pino--on & {
+    width: 38px;
+    height: 38px;
+    border-width: 3px;
+  }
+}
+
+.leaflet-container {
+  font-family: var(--cf-font-body);
+}
+
+.cf-label .opcional {
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+  color: var(--cf-muted);
+}
+
+// mapa escuro: inverte as cores do OpenStreetMap (os pinos não são afetados)
+.cf-mapa-escuro .leaflet-tile-pane {
+  filter: invert(1) hue-rotate(180deg) brightness(.9) contrast(.9) saturate(.6);
+}
+
+.cf-mapa-escuro.leaflet-container {
+  background: #1b1d22;
+}
+
+// fileiras dentro de cartões: o halo usa a cor do cartão
+.org-card .cf-com-setas,
+.cf-card .cf-com-setas,
+.sheet-panel .cf-com-setas {
+  --cf-seta-fundo: var(--cf-surface);
+}
+
+
+// -----------------------------------------------------------------------------
+// Skeleton (carregando): bloco com brilho passando
+// -----------------------------------------------------------------------------
+.cf-skel {
+  display: block;
+  position: relative;
+  overflow: hidden;
+  background: var(--cf-surface-2);
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .07), transparent);
+    animation: cfBrilho 1.3s ease-in-out infinite;
+  }
+}
+
+body.light .cf-skel::after {
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, .7), transparent);
+}
+
+@keyframes cfBrilho {
+  to { transform: translateX(100%); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .cf-skel::after { animation: none; }
+}

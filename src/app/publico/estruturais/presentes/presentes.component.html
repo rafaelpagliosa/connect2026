@@ -1,0 +1,45 @@
+<!-- Gaveta de escolha -->
+<div class="sheet" *ngIf="!enviado" appFechaNoVoltar (voltar)="fechar.emit()">
+  <div class="sheet-overlay" (click)="fechar.emit()"></div>
+
+  <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="presente-titulo">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <span class="cf-avatar">
+        <img *ngIf="artista?.foto" [src]="artista?.foto" alt="">
+        <span *ngIf="!artista?.foto" class="cf-avatar-ini">{{ artista?.emoji || artista?.nome?.charAt(0) }}</span>
+      </span>
+      <div class="sheet-id">
+        <h2 class="cf-h2" id="presente-titulo">Mandar presente</h2>
+        <span class="cf-post-meta">pro {{ artista?.nome }}</span>
+      </div>
+      <button type="button" class="cf-icon-btn" (click)="fechar.emit()" aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+
+    <div class="tipos" role="radiogroup" aria-label="Presente">
+      <button type="button" *ngFor="let t of presenteService.tipos" class="tipo" [class.on]="t.id === tipo.id"
+        role="radio" [attr.aria-checked]="t.id === tipo.id" (click)="tipo = t">
+        <span class="tipo-emoji">{{ t.emoji }}</span>
+        <span class="tipo-nome">{{ t.nome }}</span>
+      </button>
+    </div>
+
+    <button type="button" class="cf-btn cf-btn--block" (click)="enviar()">
+      Mandar {{ tipo.emoji }} {{ tipo.nome }}
+    </button>
+  </div>
+</div>
+
+<!-- Chuva de emoji -->
+<div class="chuva" *ngIf="enviado" role="status" aria-live="polite">
+  <span *ngFor="let g of chuva" class="gota" [style.left.%]="g.x" [style.font-size.px]="g.size"
+    [style.animation-delay.ms]="g.delay" [style.animation-duration.ms]="g.dur">{{ tipo.emoji }}</span>
+
+  <div class="chuva-msg">
+    <span class="chuva-emoji">{{ tipo.emoji }}</span>
+    <span>{{ tipo.nome }} enviado pro <b>{{ artista?.nome }}</b>!</span>
+  </div>
+</div>

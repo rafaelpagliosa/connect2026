@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 1000">
+  <defs>
+    <radialGradient id="bg" cx=".5" cy=".45" r=".8">
+      <stop offset="0" stop-color="#3B1A05"/><stop offset=".7" stop-color="#140902"/><stop offset="1" stop-color="#060301"/>
+    </radialGradient>
+    <linearGradient id="batata" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#FFE08A"/><stop offset="1" stop-color="#F2B232"/>
+    </linearGradient>
+    <linearGradient id="caixa" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#FF3D7F"/><stop offset="1" stop-color="#FF6A3D"/>
+    </linearGradient>
+  </defs>
+  <rect width="800" height="1000" fill="url(#bg)"/>
+  <circle cx="400" cy="500" r="330" fill="#FFB547" fill-opacity=".12"/>
+  <!-- batatas -->
+  <g fill="url(#batata)" stroke="#C98A14" stroke-width="4">
+    <rect x="250" y="250" width="38" height="300" rx="8" transform="rotate(-14 269 400)"/>
+    <rect x="300" y="210" width="38" height="320" rx="8" transform="rotate(-6 319 370)"/>
+    <rect x="350" y="190" width="38" height="330" rx="8"/>
+    <rect x="400" y="200" width="38" height="320" rx="8" transform="rotate(5 419 360)"/>
+    <rect x="450" y="225" width="38" height="310" rx="8" transform="rotate(11 469 380)"/>
+    <rect x="500" y="260" width="38" height="290" rx="8" transform="rotate(17 519 405)"/>
+    <rect x="325" y="240" width="36" height="300" rx="8" transform="rotate(8 343 390)"/>
+    <rect x="425" y="235" width="36" height="300" rx="8" transform="rotate(-9 443 385)"/>
+  </g>
+  <!-- caixinha -->
+  <path d="M220 470 H580 L540 800 H260 Z" fill="url(#caixa)"/>
+  <path d="M220 470 H580 L540 800 H260 Z" fill="none" stroke="#fff" stroke-opacity=".25" stroke-width="6"/>
+  <path d="M300 560 q100 60 200 0" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round"/>
+  <circle cx="330" cy="525" r="12" fill="#fff"/><circle cx="470" cy="525" r="12" fill="#fff"/>
+  <!-- molho -->
+  <ellipse cx="640" cy="790" rx="90" ry="34" fill="#C4161C"/>
+  <ellipse cx="640" cy="782" rx="78" ry="24" fill="#E63A2E"/>
+  <ellipse cx="610" cy="776" rx="20" ry="6" fill="#fff" fill-opacity=".4"/>
+  <g fill="#FFE08A"><circle cx="150" cy="260" r="6"/><circle cx="660" cy="220" r="5"/><circle cx="140" cy="760" r="7"/></g>
+</svg>

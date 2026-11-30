@@ -1,0 +1,32 @@
+<div class="ml">
+  <!-- (sem <form>: este bloco fica dentro do formulário do evento) -->
+  <div class="ml-busca">
+    <ion-icon name="search-outline"></ion-icon>
+    <input [(ngModel)]="busca" [ngModelOptions]="{ standalone: true }" placeholder="Buscar endereço (rua, número, cidade)"
+      enterkeyhint="search" autocomplete="off" (keydown.enter)="$event.preventDefault(); buscar()">
+    <button type="button" class="ml-ir" (click)="buscar()" [disabled]="buscando" aria-label="Buscar">
+      <ion-icon [name]="buscando ? 'hourglass-outline' : 'arrow-forward'"></ion-icon>
+    </button>
+  </div>
+
+  <ul *ngIf="resultados.length" class="ml-resultados">
+    <li *ngFor="let r of resultados">
+      <button type="button" (click)="escolher(r)"><ion-icon name="location-outline"></ion-icon> {{ r.nome }}</button>
+    </li>
+  </ul>
+
+  <div #mapa class="ml-mapa" aria-label="Mapa: toque para marcar o local do evento"></div>
+
+  <div class="ml-rodape">
+    <span class="ml-status" [class.ok]="temPonto">
+      <ion-icon [name]="temPonto ? 'checkmark-circle' : 'hand-left-outline'"></ion-icon>
+      {{ temPonto ? 'Local marcado. Arraste o pino pra ajustar.' : 'Toque no mapa pra marcar o local.' }}
+    </span>
+    <span class="ml-acoes">
+      <button type="button" (click)="usarMinhaPosicao()"><ion-icon name="locate-outline"></ion-icon> Minha localização</button>
+      <button *ngIf="temPonto" type="button" class="ml-remover" (click)="remover()">Remover</button>
+    </span>
+  </div>
+
+  <p *ngIf="aviso" class="ml-aviso">{{ aviso }}</p>
+</div>

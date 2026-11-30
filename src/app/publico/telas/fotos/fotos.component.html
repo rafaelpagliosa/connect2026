@@ -1,0 +1,46 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head cf-rise">
+      <span class="cf-eyebrow"><ion-icon name="camera"></ion-icon> Fotos do evento</span>
+      <h1 class="cf-h1">Aparece no <span class="cf-grad-text">feed</span></h1>
+    </section>
+
+    <!-- Criar post -->
+    <section class="cf-post novo cf-rise" style="--d: .05s">
+      <div class="novo-arte">
+        <img src="assets/pessoasSelfie.png" alt="Ilustração de amigos tirando selfie">
+      </div>
+      <div class="novo-texto">
+        <h2 class="cf-h2">Mostra que tá curtindo!</h2>
+        <p class="cf-lead">Tira aquela foto com a galera e registra esse momento no feed do evento.</p>
+        <label class="cf-btn cf-btn--block capturar">
+          <input type="file" accept="image/*" capture="environment" (change)="enviar($event)" hidden>
+          <ion-icon name="camera"></ion-icon> {{ enviando ? 'Enviando…' : 'Tirar foto' }}
+        </label>
+      </div>
+    </section>
+
+    <!-- Galeria -->
+    <section class="cf-rise" style="--d: .1s">
+      <div class="cf-tabs">
+        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Da galera</span>
+      </div>
+      <div class="cf-grid grade">
+        <button type="button" *ngFor="let f of fotos; let i = index" class="cf-grid-item" (click)="storyAberto = i"
+          [attr.aria-label]="'Abrir foto de ' + f.title">
+          <img [src]="f.img" alt="" loading="lazy">
+          <span class="cf-grid-likes"><ion-icon name="eye"></ion-icon> {{ f.likes }}</span>
+        </button>
+      </div>
+      <app-skeleton *ngIf="!pronto" tipo="grade" [itens]="9"></app-skeleton>
+      <p *ngIf="pronto && fotos.length === 0" class="sem-fotos">Ninguém mandou foto ainda. Seja o primeiro!</p>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<app-modal-stories *ngIf="storyAberto !== null" appFechaNoVoltar (voltar)="storyAberto = null" [stories]="fotos" [startIndex]="storyAberto"
+  [idEvento]="idEvento" modo="show" (fechar)="storyAberto = null"></app-modal-stories>

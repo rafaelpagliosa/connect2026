@@ -1,0 +1,36 @@
+<div class="jogo" role="dialog" aria-modal="true" aria-label="CONNECT Drop">
+  <canvas #tela class="tela" (pointermove)="mover($event)" (pointerdown)="mover($event)"></canvas>
+
+  <!-- placar -->
+  <div class="placar">
+    <span class="pontos">{{ pontos }}</span>
+    <span class="vidas" [attr.aria-label]="vidas + ' vidas'">
+      <ion-icon *ngFor="let i of coracoes" [name]="i < vidas ? 'heart' : 'heart-outline'"></ion-icon>
+    </span>
+    <button type="button" class="x" (click)="sair()" aria-label="Fechar jogo"><ion-icon name="close"></ion-icon></button>
+  </div>
+
+  <!-- início -->
+  <div *ngIf="estado === 'inicio'" class="painel">
+    <app-logo [claro]="true" class="logo"></app-logo>
+    <h2>DROP</h2>
+    <p>Pegue as notas com a mesa de som.<br>Desvie das caveiras.</p>
+    <ul class="regras">
+      <li><span>🎵</span> +1</li>
+      <li><span>💖</span> +3</li>
+      <li><span>⭐</span> +5</li>
+      <li><span>💀</span> −1 vida</li>
+    </ul>
+    <button type="button" class="cf-btn cf-btn--block" (click)="comecar()">Jogar</button>
+    <small>Arraste o dedo (ou use ← →) · recorde: {{ recorde }}</small>
+  </div>
+
+  <!-- fim -->
+  <div *ngIf="estado === 'fim'" class="painel">
+    <span class="fim-rotulo">{{ novoRecorde ? 'Novo recorde!' : 'Fim de jogo' }}</span>
+    <b class="fim-pontos">{{ pontos }}</b>
+    <small>recorde: {{ recorde }}</small>
+    <button type="button" class="cf-btn cf-btn--block" (click)="comecar()">Jogar de novo</button>
+    <button type="button" class="sec" (click)="sair()">Voltar pro CONNECT</button>
+  </div>
+</div>

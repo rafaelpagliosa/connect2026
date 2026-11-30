@@ -1,0 +1,42 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap">
+    <section class="cf-head">
+      <span class="cf-eyebrow"><ion-icon name="happy"></ion-icon> Reações ao vivo</span>
+      <h1 class="cf-h1">Ri <span class="cf-grad-text">alto</span>, mesmo</h1>
+    </section>
+
+    <!-- Termômetro de risadas -->
+    <section class="termo" aria-live="polite">
+      <div class="termo-topo">
+        <span class="termo-label">Termômetro da plateia</span>
+        <b class="termo-nivel">{{ nivel }}%</b>
+      </div>
+      <div class="termo-barra" role="meter" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="nivel"
+        aria-label="Termômetro de risadas">
+        <span class="termo-fill" [style.width.%]="nivel"></span>
+      </div>
+      <span class="termo-rotulo">{{ rotulo }}</span>
+    </section>
+
+    <!-- Botões -->
+    <section class="botoes">
+      <button type="button" *ngFor="let b of botoes" class="reacao" (click)="reagir(b.emoji)"
+        [attr.aria-label]="b.nome">
+        <span class="reacao-emoji">{{ b.emoji }}</span>
+        <span class="reacao-total">{{ total(b.emoji) }}</span>
+      </button>
+    </section>
+
+    <p class="dica">Toca quantas vezes quiser. O comediante vê o termômetro em tempo real.</p>
+  </main>
+
+  <app-footer></app-footer>
+</div>
+
+<!-- Bolhas subindo -->
+<div class="bolhas" aria-hidden="true">
+  <span *ngFor="let b of bolhas; trackBy: trackBolha" class="bolha" [style.left.%]="b.x"
+    [style.animation-duration.ms]="b.dur">{{ b.emoji }}</span>
+</div>

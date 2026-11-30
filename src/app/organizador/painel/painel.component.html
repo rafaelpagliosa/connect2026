@@ -1,0 +1,144 @@
+<div class="cf-page">
+  <app-org-header titulo="Meus eventos">
+    <button *ngIf="!ehParceiro" direita type="button" (click)="novoEvento()" aria-label="Criar evento">
+      <ion-icon name="add-circle-outline"></ion-icon>
+    </button>
+  </app-org-header>
+
+  <main class="cf-wrap" *ngIf="conta">
+    <p class="ola">Oi, <b>{{ conta.nome }}</b> · {{ papel }}</p>
+
+    <!-- Parceiro: explica como funciona -->
+    <div *ngIf="ehParceiro" class="org-aviso">
+      <ion-icon name="information-circle"></ion-icon>
+      <span>
+        Como <b>parceiro</b>, você publica promoções nos eventos de quem te adicionar.
+        Passe seu e-mail <b>{{ conta.email }}</b> pro artista te incluir.
+      </span>
+    </div>
+
+    <!-- Lista | Calendário (abas com ícone, estilo Instagram) -->
+    <nav class="vistas" role="tablist" aria-label="Como ver os eventos">
+      <button type="button" class="vista" role="tab" [class.on]="vista === 'lista'" [attr.aria-selected]="vista === 'lista'"
+        (click)="trocarVista('lista')">
+        <ion-icon name="list-outline"></ion-icon> Lista
+      </button>
+      <button type="button" class="vista" role="tab" [class.on]="vista === 'calendario'"
+        [attr.aria-selected]="vista === 'calendario'" (click)="trocarVista('calendario')">
+        <ion-icon name="calendar-outline"></ion-icon> Calendário
+      </button>
+    </nav>
+
+    <!-- ========================== LISTA ========================== -->
+    <ng-container *ngIf="vista === 'lista'">
+      <section class="org-secao" *ngIf="!ehParceiro">
+        <button *ngIf="meus.length === 0" type="button" class="vazio-criar" (click)="novoEvento()">
+          <ion-icon name="add-circle-outline"></ion-icon>
+          <b>Crie seu primeiro evento</b>
+          <span>Capa, data, hora e local. O número do evento é gerado na hora.</span>
+        </button>
+
+        <h2 *ngIf="proximos.length" class="org-secao-titulo">Próximos</h2>
+        <ng-container *ngFor="let e of proximos">
+          <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+        </ng-container>
+
+        <h2 *ngIf="passados.length" class="org-secao-titulo passados-titulo">Já aconteceram</h2>
+        <div class="passados">
+          <ng-container *ngFor="let e of passados">
+            <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+          </ng-container>
+        </div>
+      </section>
+
+      <section class="org-secao" *ngIf="comoParceiro.length > 0 || ehParceiro">
+        <h2 class="org-secao-titulo">Eventos em que sou parceiro</h2>
+        <ng-container *ngFor="let e of comoParceiro">
+          <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+        </ng-container>
+        <p *ngIf="comoParceiro.length === 0" class="org-vazio">Nenhum artista te adicionou ainda.</p>
+      </section>
+    </ng-container>
+
+    <!-- ======================== CALENDÁRIO ======================== -->
+    <ng-container *ngIf="vista === 'calendario'">
+      <section class="calendario">
+        <div class="cal-topo">
+          <button type="button" class="cal-nav" (click)="mudarMes(-1)" aria-label="Mês anterior">
+            <ion-icon name="chevron-back"></ion-icon>
+          </button>
+          <b class="cal-mes">{{ tituloMes }}</b>
+          <button type="button" class="cal-nav" (click)="mudarMes(1)" aria-label="Próximo mês">
+            <ion-icon name="chevron-forward"></ion-icon>
+          </button>
+          <button type="button" class="cal-hoje" (click)="irParaHoje()">Hoje</button>
+        </div>
+
+        <div class="cal-grade" role="grid" [attr.aria-label]="tituloMes">
+          <span *ngFor="let d of diasSemana" class="cal-semana">{{ d }}</span>
+
+          <ng-container *ngFor="let semana of semanas">
+            <button type="button" *ngFor="let d of semana" class="cal-dia" role="gridcell"
+              [class.fora]="!d.doMes" [class.hoje]="d.hoje" [class.sel]="d.iso === diaSel" [class.tem]="d.eventos.length"
+              (click)="escolherDia(d)"
+              [attr.aria-label]="d.numero + (d.eventos.length ? ', ' + d.eventos.length + ' evento(s)' : '')"
+              [attr.aria-selected]="d.iso === diaSel">
+              <span class="cal-num">{{ d.numero }}</span>
+              <span class="cal-pontos">
+                <i *ngFor="let e of d.eventos.slice(0, 3)" [class]="'p-' + e.tipo"></i>
+              </span>
+            </button>
+          </ng-container>
+        </div>
+
+        <div class="cal-legenda">
+          <span><i class="p-show"></i> Show</span>
+          <span><i class="p-palestra"></i> Palestra</span>
+          <span><i class="p-humor"></i> Humor</span>
+        </div>
+      </section>
+
+      <!-- eventos do dia escolhido -->
+      <section class="org-secao dia">
+        <h2 class="org-secao-titulo">{{ tituloDia }}</h2>
+        <ng-container *ngFor="let e of eventosDoDia">
+          <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+        </ng-container>
+
+        <ng-container *ngIf="eventosDoDia.length === 0">
+          <p class="org-vazio">Nada marcado nesse dia.</p>
+        </ng-container>
+        <button *ngIf="!ehParceiro && !diaSelPassou" type="button" class="cf-btn cf-btn--ghost cf-btn--block"
+          (click)="novoEvento(diaSel)">
+          <ion-icon name="add"></ion-icon> Criar evento nesse dia
+        </button>
+
+        <p *ngIf="semData" class="sem-data">{{ semData }} {{ semData === 1 ? 'evento' : 'eventos' }} sem data não
+          {{ semData === 1 ? 'aparece' : 'aparecem' }} no calendário.</p>
+      </section>
+    </ng-container>
+
+    <!-- linha de evento (usada na lista e no calendário) -->
+    <ng-template #linha let-e>
+      <button type="button" class="evento" (click)="gerenciar(e)">
+        <span class="ev-capa">
+          <img *ngIf="e.capa" [src]="e.capa" alt="">
+          <ion-icon *ngIf="!e.capa" [name]="emoji(e.tipo)"></ion-icon>
+          <span *ngIf="e.aoVivo" class="ev-live"></span>
+        </span>
+        <span class="ev-info">
+          <b>{{ e.titulo }}</b>
+          <span>{{ quando(e) || 'Sem data' }}{{ e.local ? ' · ' + e.local : '' }}</span>
+          <small>
+            <ng-container *ngIf="!ehParceiroDe(e)">{{ nomeTipo(e) }}</ng-container>
+            <ng-container *ngIf="ehParceiroDe(e)">Parceiro · de {{ dono(e)?.nome }}</ng-container>
+            · número <b>#{{ e.codigo }}</b>
+          </small>
+        </span>
+        <ion-icon class="seta" name="chevron-forward"></ion-icon>
+      </button>
+    </ng-template>
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>

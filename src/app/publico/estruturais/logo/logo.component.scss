@@ -1,0 +1,67 @@
+:host {
+  display: inline-block;
+  height: 22px;
+  line-height: 0;
+  color: var(--cf-text);
+}
+
+.logo {
+  height: 100%;
+  width: auto;
+  overflow: visible;
+
+  &.claro {
+    color: #fff;
+  }
+}
+
+.connect {
+  font-family: 'Anton', 'Impact', sans-serif;
+  font-size: 67px; // altura das maiúsculas = altura total do logo
+  fill: currentColor;
+  // contorno arredondado: deixa a Anton mais gorda e com cantos redondos, igual ao original
+  stroke: currentColor;
+  // em tamanhos pequenos use um peso menor pra não fechar o miolo das letras:
+  // app-logo { --cf-logo-peso: 1; }
+  stroke-width: var(--cf-logo-peso, 2.6);
+  stroke-linejoin: round;
+  paint-order: stroke;
+}
+
+.s1 { stop-color: var(--cf-logo-1, #0097B2); }
+.s2 { stop-color: var(--cf-logo-2, #7ED957); }
+
+// sobre fundo escuro (stories, convite, banner) o degradê volta a ser o vivo
+.claro {
+  --cf-logo-1: #0097B2;
+  --cf-logo-2: #7ED957;
+}
+
+.fest {
+  filter: drop-shadow(0 0 2px rgba(0, 151, 178, .35));
+}
+
+// FEST se desenhando, letra por letra
+.animado .t {
+  stroke-dasharray: 1;
+  stroke-dashoffset: 1;
+  animation: desenhar .7s cubic-bezier(.6, 0, .2, 1) forwards;
+}
+
+.animado .t1 { animation-delay: .15s; }
+.animado .t2 { animation-delay: .3s; }
+.animado .t3 { animation-delay: .45s; }
+.animado .t4 { animation-delay: .6s; }
+
+.animado .connect {
+  animation: surgir .5s ease both;
+}
+
+@keyframes desenhar {
+  to { stroke-dashoffset: 0; }
+}
+
+@keyframes surgir {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
