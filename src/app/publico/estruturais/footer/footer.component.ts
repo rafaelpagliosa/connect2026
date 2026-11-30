@@ -39,6 +39,11 @@ const ABAS: Record<TipoEvento, { rota: string; icone: string; label: string }[]>
 })
 export class FooterComponent implements OnInit, OnDestroy {
 
+  /** Tipo do evento (o logo da barra lateral do PC ganha FEST/TALK/LOL). */
+  get tipo(): TipoEvento | '' {
+    return this.backend.evento(this.idEvento)?.tipo || '';
+  }
+
   constructor(
     private router: Router,
     private nav: NavegacaoService,

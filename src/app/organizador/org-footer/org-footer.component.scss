@@ -70,3 +70,68 @@
     border-color: var(--cf-text);
   }
 }
+
+// (no celular: logo e nomes escondidos — a barra continua só com ícones)
+.tab-logo,
+.tab-rotulo {
+  display: none;
+}
+
+// =====================================================================
+// PC (a partir de 1024 px): barra LATERAL à esquerda, com logo e nomes
+// (como o Instagram no computador). No celular nada muda.
+// =====================================================================
+@media (min-width: 1024px) {
+  .tabbar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: var(--cf-lateral);
+    max-width: none;
+    height: auto;
+    margin: 0;
+    padding: 28px 14px;
+    flex-direction: column;
+    align-items: stretch;
+    justify-content: flex-start;
+    gap: 4px;
+    border-top: 0;
+    border-right: 1px solid var(--cf-border);
+    background: var(--cf-bg);
+    backdrop-filter: none;
+    -webkit-backdrop-filter: none;
+  }
+
+  .tab-logo {
+    display: block;
+    height: 24px;
+    margin: 0 12px 28px;
+  }
+
+  .tab {
+    flex: none;
+    height: 52px;
+    display: flex;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 16px;
+    padding: 0 12px;
+    border-radius: 12px;
+    font-size: 25px;
+    transition: background .15s;
+
+    &:hover {
+      background: var(--cf-surface);
+    }
+
+    &.active .tab-rotulo {
+      font-weight: 800;
+    }
+  }
+
+  .tab-rotulo {
+    display: inline;
+    font: 500 15px var(--cf-font-body);
+  }
+}

@@ -257,3 +257,14 @@
     opacity: .8;
   }
 }
+
+// PC: story em pé no centro (como no Instagram), sem esticar na largura
+@media (min-width: 1024px) {
+  .sv {
+    max-width: min(var(--cf-app-w), calc(100vh * 9 / 16));
+    border-radius: 14px;
+    overflow: hidden;
+    // fundo escuro em volta do story (como no Instagram)
+    box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .92);
+  }
+}

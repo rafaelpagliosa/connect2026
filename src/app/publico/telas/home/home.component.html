@@ -68,7 +68,7 @@
     <!-- Ao vivo -->
 
     <div class="faixa">
-      <span class="ao-vivo"><span class="cf-live-dot"></span> AO VIVO</span>
+      <span *ngIf="noAr" class="ao-vivo"><span class="cf-live-dot"></span> AO VIVO</span>
       <span class="faixa-num"><b>{{ online || 1 }}</b> online agora</span>
       <span class="faixa-num"><b>{{ totalInteracoes }}</b> interações</span>
     </div>

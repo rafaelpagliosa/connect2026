@@ -1,11 +1,15 @@
 <nav class="tabbar" aria-label="Navegação do organizador">
+  <!-- (só no PC) logo no topo da barra lateral -->
+  <app-logo class="tab-logo"></app-logo>
   <button type="button" class="tab" [class.active]="ativo('/conta')" (click)="ir('/conta')" aria-label="Meus eventos">
     <ion-icon [name]="ativo('/conta') ? 'calendar' : 'calendar-outline'"></ion-icon>
+    <span class="tab-rotulo">Meus eventos</span>
   </button>
 
   <button type="button" class="tab" [class.active]="ativo(rotaMais)" (click)="ir(rotaMais)"
     [attr.aria-label]="ehParceiro ? 'Nova promoção' : 'Criar evento'">
     <ion-icon [name]="ativo(rotaMais) ? 'add-circle' : 'add-circle-outline'"></ion-icon>
+    <span class="tab-rotulo">{{ ehParceiro ? 'Nova promoção' : 'Criar evento' }}</span>
   </button>
 
   <button type="button" class="tab" [class.active]="ativo('/conta/perfil') || ativo('/conta/nova')" (click)="ir('/conta/perfil')"
@@ -14,5 +18,6 @@
       <img *ngIf="sessao.conta?.foto" [src]="sessao.conta?.foto" alt="">
       <span *ngIf="!sessao.conta?.foto" [class.emoji]="sessao.conta?.emoji">{{ sessao.conta?.emoji || inicial() }}</span>
     </span>
+    <span class="tab-rotulo">Perfil</span>
   </button>
 </nav>

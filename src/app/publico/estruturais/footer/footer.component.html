@@ -1,8 +1,11 @@
 <nav class="tabbar" aria-label="Navegação do evento">
+  <!-- (só no PC) logo no topo da barra lateral -->
+  <app-logo class="tab-logo" [modo]="tipo"></app-logo>
   <button *ngFor="let item of itens" type="button" class="tab" [class.active]="currentRoute === item.rota"
     (click)="roteamento(item.rota)" [attr.aria-label]="item.label"
     [attr.aria-current]="currentRoute === item.rota ? 'page' : null">
     <ion-icon [name]="currentRoute === item.rota ? item.icone : item.icone + '-outline'"></ion-icon>
+    <span class="tab-rotulo">{{ item.label }}</span>
   </button>
 
   <!-- Perfil -->
@@ -12,5 +15,6 @@
       <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="">
       <span *ngIf="!perfil?.foto" [class.emoji]="perfil?.emoji">{{ perfil?.emoji || inicial }}</span>
     </span>
+    <span class="tab-rotulo">Perfil</span>
   </button>
 </nav>

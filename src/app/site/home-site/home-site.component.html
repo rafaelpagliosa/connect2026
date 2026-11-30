@@ -4,7 +4,17 @@
     <ion-icon [name]="escuro ? 'sunny-outline' : 'moon-outline'"></ion-icon>
   </button>
 
+  <!-- logado: quem é você (foto + nome), leva pros seus eventos -->
+  <button *ngIf="conta as c" type="button" class="eu" (click)="irOrganizador()" [attr.aria-label]="'Conectado como ' + c.nome + '. Ir para meus eventos'">
+    <span class="eu-avatar">
+      <img *ngIf="c.foto" [src]="c.foto" alt="">
+      <span *ngIf="!c.foto">{{ c.emoji || c.nome.charAt(0) }}</span>
+    </span>
+    <span class="eu-txt"><small>Conectado</small><b>{{ c.nome }}</b></span>
+  </button>
+
   <main class="tela">
+
     <div class="centro">
       <app-logo [animado]="true" class="logo" (click)="toqueNoLogo()"></app-logo>
       <p class="frase">Sua plateia no centro do evento.</p>
@@ -29,7 +39,14 @@
         <button type="button" (click)="irOrganizador(true)">Criar conta</button>
       </ng-container>
       <ng-template #jaLogado>
-        <button type="button" (click)="irOrganizador()">Ir para meus eventos</button>
+        <span class="logado-linha">
+          <span class="logado-ponto"></span> Conectado como <b>&#64;{{ conta?.handle }}</b>
+        </span>
+        <span class="logado-acoes">
+          <button type="button" (click)="irOrganizador()">Meus eventos</button>
+          <span class="ponto">·</span>
+          <button type="button" class="sair" (click)="sair()">Sair</button>
+        </span>
       </ng-template>
     </div>
 

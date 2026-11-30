@@ -292,3 +292,108 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+// ------------------------------------------------------- logado
+.eu {
+  appearance: none;
+  position: absolute;
+  z-index: 2;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: max(10px, calc(50% - var(--cf-app-w) / 2 + 10px));
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: calc(100% - 80px);
+  padding: 4px 12px 4px 4px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.eu-avatar {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 2px;
+  border-radius: 50%;
+  background: var(--cf-grad);
+
+  img,
+  span {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    border: 2px solid var(--cf-surface);
+    object-fit: cover;
+    background: var(--cf-surface-2);
+    font-size: 13px;
+    font-weight: 800;
+  }
+}
+
+.eu-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  line-height: 1.15;
+
+  small {
+    font-size: 10.5px;
+    font-weight: 700;
+    color: var(--cf-accent-text);
+  }
+
+  b {
+    font-size: 13px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.logado-linha {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+
+  b {
+    color: var(--cf-text);
+  }
+}
+
+.logado-ponto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #2fbf5b;
+  box-shadow: 0 0 0 3px rgba(47, 191, 91, .2);
+}
+
+.logado-acoes {
+  display: block;
+  margin-top: 6px;
+
+  .sair {
+    color: var(--cf-muted);
+  }
+}
+
+// =====================================================================
+// PC (a partir de 1024 px): só ajusta a posição do "conectado" e do tema
+// =====================================================================
+@media (min-width: 1024px) {
+  .eu {
+    left: 24px;
+    top: 20px;
+  }
+
+  .tema {
+    right: 24px !important;
+    top: 20px !important;
+  }
+}

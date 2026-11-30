@@ -1009,3 +1009,36 @@ body.light .cf-skel::after {
 @media (prefers-reduced-motion: reduce) {
   .cf-skel::after { animation: none; }
 }
+
+
+// =============================================================================
+// VERSÃO PC (a partir de 1024 px). No celular NADA disso vale.
+//  - coluna de conteúdo mais larga (640 px), sem as faixas escuras dos lados
+//  - a barra de baixo vira barra lateral à esquerda (ver os footers)
+// =============================================================================
+@media (min-width: 1024px) {
+  :root {
+    --cf-app-w: 640px;
+    --cf-lateral: 248px; // largura da barra lateral
+  }
+
+  .cf-page {
+    background: var(--cf-bg) !important;
+  }
+
+  // telas com barra de navegação: o conteúdo começa depois da barra lateral
+  .cf-page:has(app-footer),
+  .cf-page:has(app-org-footer) {
+    padding-left: var(--cf-lateral);
+  }
+
+  // as gavetas (sheets) viram janelas no centro, em vez de subir de baixo
+  .sheet {
+    align-items: center !important;
+  }
+
+  .sheet-panel {
+    max-width: 520px !important;
+    border-radius: 22px !important;
+  }
+}

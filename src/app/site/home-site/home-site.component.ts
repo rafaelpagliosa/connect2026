@@ -47,6 +47,15 @@ export class HomeSiteComponent {
     return !!this.sessao.conta;
   }
 
+  /** Conta logada (artista/organizador/parceiro), pra mostrar quem está conectado. */
+  get conta() {
+    return this.sessao.conta;
+  }
+
+  async sair(): Promise<void> {
+    await this.sessao.sair();
+  }
+
   readonly destaques: Destaque[] = [
     {
       id: 'show', rotulo: 'Shows', icone: 'musical-notes', modo: 'show', titulo: 'Shows e festas',

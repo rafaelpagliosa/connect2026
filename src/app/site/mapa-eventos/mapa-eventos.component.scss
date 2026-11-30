@@ -230,3 +230,26 @@
   opacity: 0;
   cursor: pointer;
 }
+
+// PC: o mapa ocupa a tela toda; o cartão do evento fica num canto
+@media (min-width: 1024px) {
+  .topo,
+  .area {
+    max-width: none;
+  }
+
+  .topo {
+    padding: 0 16px;
+  }
+
+  .cartao {
+    left: 24px;
+    right: auto;
+    bottom: 24px;
+    width: 380px;
+  }
+
+  .filtros {
+    justify-content: center;
+  }
+}

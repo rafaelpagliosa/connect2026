@@ -5,7 +5,7 @@ import { ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
-import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento, aniversarioHoje } from '../../../core/modelos';
+import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento, aniversarioHoje, situacaoEvento } from '../../../core/modelos';
 import { reduzirImagem } from '../../../core/imagem';
 import { StoryItem } from '../../estruturais/modal-stories/modal-stories.component';
 import { Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
@@ -117,6 +117,12 @@ export class HomeComponent implements OnInit, OnDestroy {
       .flatMap(id => this.backend.publicacoesDoPerfil(id))
       .filter(p => p.visivel !== false && !jaNoEvento.has(chave(p)));
     return [...doEvento, ...doPerfil].sort((a, b) => b.criadoEm - a.criadoEm);
+  }
+
+  /** O evento está acontecendo agora? (no dia dele, não finalizado e ao vivo) */
+  get noAr(): boolean {
+    const ev = this.backend.evento(String(this.idEvento));
+    return situacaoEvento(ev) === 'aberto' && !!ev?.aoVivo;
   }
 
   /** Hoje é meu aniversário? (pela data que informei na entrada) */
