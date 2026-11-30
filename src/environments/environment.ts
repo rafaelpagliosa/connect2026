@@ -20,7 +20,8 @@ export const environment = {
     palestra: true, // chat, enquetes e resposta rápida
     social: true,   // publicações e stories (imagens no Storage)
     fotos: true,    // fotos da galera (capa, stories da festa e telão)
-    humor: true,    // reações, temas e sorteio de brindes   // contas de artista/parceiro + eventos
+    humor: true,    // reações, temas e sorteio de brindes
+    participantes: true, // quem entrou no evento (restringir/excluir) + cadastro completo do artista   // contas de artista/parceiro + eventos
   },
 };
 

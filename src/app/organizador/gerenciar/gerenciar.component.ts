@@ -7,16 +7,16 @@ import { BackendService } from '../../core/backend.service';
 import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
 import {
-  FotoEvento, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema,
+  FotoEvento, Participante, idade, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema,
   dataEvento, MOTIVOS_RECUSA,
 } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
 
-type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'publicar' | 'parceiros' | 'evento';
+type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'publico' | 'publicar' | 'parceiros' | 'evento';
 
 const ROTULOS: Record<Aba, string> = {
   pedidos: 'Pedidos', recados: 'Recados', presentes: 'Presentes', chat: 'Chat', enquetes: 'Enquetes',
-  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', publicar: 'Publicar', parceiros: 'Parceiros', evento: 'Evento',
+  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', publico: 'Público', publicar: 'Publicar', parceiros: 'Parceiros', evento: 'Evento',
 };
 
 /**
@@ -43,6 +43,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   readonly icones: Record<Aba, string> = {
     pedidos: 'musical-notes-outline', recados: 'chatbubbles-outline', presentes: 'gift-outline', chat: 'chatbox-ellipses-outline',
     enquetes: 'bar-chart-outline', reacoes: 'happy-outline', temas: 'bulb-outline', rapida: 'flash-outline', sorteio: 'ticket-outline',
+    publico: 'people-circle-outline',
     publicar: 'megaphone-outline', parceiros: 'people-outline', evento: 'settings-outline',
   };
   readonly nomesTipo = NOMES_TIPO;
@@ -137,7 +138,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       palestra: ['chat', 'rapida', 'enquetes', 'sorteio'],
       humor: ['reacoes', 'rapida', 'temas', 'sorteio'],
     };
-    return [...porTipo[this.evento!.tipo], 'publicar', 'parceiros', 'evento'];
+    return [...porTipo[this.evento!.tipo], 'publico', 'publicar', 'parceiros', 'evento'];
   }
 
   private carregar(): void {
@@ -484,8 +485,52 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   }
 
   /** Dados do módulo já chegaram do banco? (enquanto não, skeleton) */
-  pronto(modulo: 'pedidos' | 'show' | 'palestra' | 'fotos' | 'humor'): boolean {
+  pronto(modulo: 'pedidos' | 'show' | 'palestra' | 'fotos' | 'humor' | 'participantes'): boolean {
     return this.backend.pronto(modulo, this.codigo);
+  }
+
+  // ------------------------------------------------------------ público
+  buscaPublico = '';
+  readonly idade = idade;
+
+  /** Quem entrou no evento (restringidos por último), com busca por nome. */
+  get publico(): Participante[] {
+    const q = this.buscaPublico.trim().toLowerCase();
+    return this.backend.participantes(this.codigo)
+      .filter(p => !q || p.nome.toLowerCase().includes(q) || String(p.mesa ?? '').includes(q))
+      .sort((a, b) => (a.status === 'bloqueado' ? 1 : 0) - (b.status === 'bloqueado' ? 1 : 0) || a.nome.localeCompare(b.nome));
+  }
+
+  get totalPublico(): number {
+    return this.backend.participantes(this.codigo).length;
+  }
+
+  get restringidos(): number {
+    return this.backend.participantes(this.codigo).filter(p => p.status === 'bloqueado').length;
+  }
+
+  async alternarRestricao(p: Participante): Promise<void> {
+    const restringir = p.status !== 'bloqueado';
+    const msg = restringir
+      ? `Restringir ${p.nome}?\n\nA pessoa continua vendo o evento, mas não consegue mais pedir música, mandar recado, foto, chat, reagir ou participar de sorteio.`
+      : `Liberar ${p.nome} pra interagir de novo?`;
+    if (!confirm(msg)) return;
+    try {
+      await this.backend.restringirParticipante(this.codigo, p.id, restringir);
+      (await this.toast.create({ message: restringir ? `${p.nome} foi restringido(a).` : `${p.nome} liberado(a).`, duration: 1800, position: 'top' })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3000, position: 'top' })).present();
+    }
+  }
+
+  async excluir(p: Participante): Promise<void> {
+    if (!confirm(`Excluir ${p.nome} do evento?\n\nA pessoa sai do evento e precisa entrar de novo. Pra impedir que ela volte a interagir, use "Restringir".`)) return;
+    try {
+      await this.backend.excluirParticipante(this.codigo, p.id);
+      (await this.toast.create({ message: `${p.nome} foi excluído(a) do evento.`, duration: 1800, position: 'top' })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3000, position: 'top' })).present();
+    }
   }
 
   // ----------------------------------------------------- fotos da galera

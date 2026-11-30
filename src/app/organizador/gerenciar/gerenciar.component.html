@@ -341,6 +341,50 @@
       </div>
     </section>
 
+    <!-- ================= PÚBLICO (restringir / excluir) ================= -->
+    <section *ngIf="aba === 'publico'" class="org-secao">
+      <div class="org-aviso">
+        <ion-icon name="information-circle"></ion-icon>
+        <span><b>Restringir</b>: a pessoa vê o evento, mas não interage mais (nem saindo e entrando de novo).
+          <b>Excluir</b>: tira do evento; ela precisa entrar de novo.</span>
+      </div>
+      <div class="pub-topo">
+        <div class="pub-busca">
+          <ion-icon name="search-outline"></ion-icon>
+          <input name="buscaPublico" [(ngModel)]="buscaPublico" placeholder="Buscar por nome ou mesa" autocomplete="off">
+        </div>
+        <span class="pub-total">{{ totalPublico }} {{ totalPublico === 1 ? 'pessoa' : 'pessoas' }}<ng-container *ngIf="restringidos"> · {{ restringidos }} restrit{{ restringidos === 1 ? 'a' : 'as' }}</ng-container></span>
+      </div>
+
+      <app-skeleton *ngIf="!pronto('participantes')" tipo="lista" [itens]="5"></app-skeleton>
+      <div class="org-lista">
+        <div *ngFor="let p of publico" class="org-item pessoa" [class.restrita]="p.status === 'bloqueado'">
+          <span class="cf-avatar mini">
+            <img *ngIf="p.foto" [src]="p.foto" alt="">
+            <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || p.nome.charAt(0) }}</span>
+          </span>
+          <span class="org-item-info">
+            <b>{{ p.nome }}<span *ngIf="p.status === 'bloqueado'" class="tag-restrita">restrita</span></b>
+            <span>
+              {{ p.mesa ? 'mesa ' + p.mesa : 'sem mesa' }}
+              · {{ idade(p.nascimento) !== undefined ? idade(p.nascimento) + ' anos' : 'idade não informada' }}
+              · entrou {{ p.criadoEm | tempo }}
+            </span>
+          </span>
+          <button type="button" class="org-mini-btn" (click)="alternarRestricao(p)"
+            [attr.aria-label]="p.status === 'bloqueado' ? 'Liberar ' + p.nome : 'Restringir ' + p.nome">
+            <ion-icon [name]="p.status === 'bloqueado' ? 'lock-open-outline' : 'hand-left-outline'"></ion-icon>
+          </button>
+          <button type="button" class="org-mini-btn perigo" (click)="excluir(p)" [attr.aria-label]="'Excluir ' + p.nome">
+            <ion-icon name="person-remove-outline"></ion-icon>
+          </button>
+        </div>
+      </div>
+      <p *ngIf="pronto('participantes') && publico.length === 0" class="org-vazio">
+        {{ buscaPublico ? 'Ninguém com esse nome.' : 'Ninguém entrou no evento ainda.' }}
+      </p>
+    </section>
+
     <!-- ================= PARCEIROS ================= -->
     <section *ngIf="aba === 'parceiros'" class="org-secao">
       <div class="org-aviso">
@@ -496,7 +540,7 @@
 </div>
 
 <!-- Não vou tocar: motivo com 1 toque -->
-<div class="sheet-motivo" *ngIf="recusando as p"> appFechaNoVoltar (voltar)="recusando = undefined"
+<div class="sheet-motivo" *ngIf="recusando as p" appFechaNoVoltar (voltar)="recusando = undefined">
   <div class="sm-fundo" (click)="recusando = undefined"></div>
   <div class="sm-painel" role="dialog" aria-modal="true" aria-label="Motivo">
     <span class="sm-grip"></span>

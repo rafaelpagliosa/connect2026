@@ -1012,3 +1012,56 @@
     color: var(--cf-muted);
   }
 }
+
+// aba Público
+.pub-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.pub-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface-2);
+
+  ion-icon {
+    color: var(--cf-muted);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--cf-text);
+    font: 500 15px var(--cf-font-body);
+  }
+}
+
+.pub-total {
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cf-muted);
+}
+
+.pessoa.restrita {
+  opacity: .65;
+}
+
+.tag-restrita {
+  margin-left: 6px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: rgba(255, 61, 127, .15);
+  color: var(--cf-hot);
+  font-size: 10.5px;
+  font-weight: 800;
+  vertical-align: middle;
+}

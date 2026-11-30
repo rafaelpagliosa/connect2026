@@ -42,7 +42,7 @@ export class SupabaseService {
   }
 
   /** Liga um módulo no Supabase só se estiver configurado E conectado. */
-  usar(modulo: 'pedidos' | 'contas' | 'recados' | 'palestra' | 'social' | 'fotos' | 'humor'): boolean {
+  usar(modulo: 'pedidos' | 'contas' | 'recados' | 'palestra' | 'social' | 'fotos' | 'humor' | 'participantes'): boolean {
     return this.conectado && !!environment.supabase[modulo];
   }
 

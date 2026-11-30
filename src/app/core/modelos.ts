@@ -64,6 +64,34 @@ export interface Participante {
   aceitouPrivacidade?: boolean;
   aceitouEm?: string;
   criadoEm: number;
+  nascimento?: string;              // 'AAAA-MM-DD' (privado: só a pessoa e o dono do evento)
+  status?: 'ativo' | 'bloqueado';   // bloqueado = restringido pelo dono (não interage)
+  sincronizado?: boolean;           // já confirmado no banco (cache local)
+}
+
+/** Dados privados do artista/organizador (CPF, endereço…). Só a própria conta vê. */
+export interface CadastroCompleto {
+  nomeCompleto: string;
+  cpf: string;          // só números
+  nascimento: string;   // 'AAAA-MM-DD'
+  telefone: string;     // só números (DDD + número)
+  cep: string;          // só números
+  logradouro: string;
+  numero: string;
+  complemento?: string;
+  bairro: string;
+  cidade: string;
+  uf: string;
+}
+
+/** Idade (anos completos) a partir de 'AAAA-MM-DD'. */
+export function idade(nascimento?: string): number | undefined {
+  if (!nascimento) return undefined;
+  const [a, m, d] = nascimento.split('-').map(Number);
+  const hoje = new Date();
+  let anos = hoje.getFullYear() - a;
+  if (hoje.getMonth() + 1 < m || (hoje.getMonth() + 1 === m && hoje.getDate() < d)) anos--;
+  return anos;
 }
 
 /**

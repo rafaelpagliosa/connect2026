@@ -12,6 +12,7 @@ export interface Perfil {
   emoji?: string;  // avatar de emoji, quando não tem foto
   aceitouPrivacidade?: boolean;
   aceitouEm?: string; // data/hora do aceite (ISO)
+  nascimento?: string; // 'AAAA-MM-DD' (privado: só você e o dono do evento)
 }
 
 export interface Pessoa {
@@ -62,7 +63,7 @@ export class PerfilService {
     if (!p) return null;
     return {
       nome: p.nome, mesa: p.mesa, foto: p.foto, emoji: p.emoji,
-      aceitouPrivacidade: p.aceitouPrivacidade, aceitouEm: p.aceitouEm,
+      aceitouPrivacidade: p.aceitouPrivacidade, aceitouEm: p.aceitouEm, nascimento: p.nascimento,
     };
   }
 
@@ -72,6 +73,7 @@ export class PerfilService {
       id: this.pessoaId,
       codigo: String(idEvento),
       criadoEm: atual?.criadoEm || Date.now(),
+      nascimento: atual?.nascimento,
       ...perfil,
     });
     this.mudou.next();

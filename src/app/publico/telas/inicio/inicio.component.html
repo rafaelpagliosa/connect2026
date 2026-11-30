@@ -52,6 +52,13 @@
           placeholder="Ex.: 7">
       </div>
 
+      <div class="campo">
+        <label class="cf-label" for="nascimento">Data de nascimento</label>
+        <input type="date" id="nascimento" name="nascimento" class="cf-field" [class.is-error]="erroNascimento"
+          [(ngModel)]="nascimento" (focus)="erroNascimento = false" min="1900-01-01" [max]="hojeIso">
+        <small class="campo-dica">Só o organizador do evento vê (pra conferir a idade).</small>
+      </div>
+
       <label class="aceite" [class.is-error]="erroAceite">
         <input type="checkbox" name="aceite" [(ngModel)]="aceitouPrivacidade" (ngModelChange)="erroAceite = false">
         <span class="aceite-box"><ion-icon name="checkmark"></ion-icon></span>

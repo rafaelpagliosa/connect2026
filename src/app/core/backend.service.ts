@@ -4,7 +4,7 @@ import { Observable, Subject, merge, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import {
-  Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado,
+  CadastroCompleto, Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado,
   DURACAO_STORY_MS, FotoEvento, PerguntaRapida, Sorteio, Story, StatusPedido, Tema, TipoEvento, novoId,
 } from './modelos';
 import { VERSAO_DB, criarSeed } from './seed';
@@ -60,9 +60,10 @@ export class BackendService {
    * Os dados já chegaram? Fora do Supabase (simulado) é sempre "sim".
    * Módulos: pedidos · show (recados/presentes) · palestra · social · fotos · humor
    */
-  pronto(modulo: 'pedidos' | 'show' | 'palestra' | 'social' | 'fotos' | 'humor', codigo = ''): boolean {
+  pronto(modulo: 'pedidos' | 'show' | 'palestra' | 'social' | 'fotos' | 'humor' | 'participantes', codigo = ''): boolean {
     const remoto = { pedidos: this.pedidosNoSupabase, show: this.recadosNoSupabase, palestra: this.palestraNoSupabase,
-      social: this.socialNoSupabase, fotos: this.fotosNoSupabase, humor: this.humorNoSupabase }[modulo];
+      social: this.socialNoSupabase, fotos: this.fotosNoSupabase, humor: this.humorNoSupabase,
+      participantes: this.participantesNoSupabase }[modulo];
     return !remoto || this.carregados.has(modulo + ':' + codigo);
   }
 
@@ -159,6 +160,7 @@ export class BackendService {
       this.supabase.usar('fotos') ? faltando('fotos_evento') : Promise.resolve(false),
       this.supabase.usar('humor') ? faltando('sorteios') : Promise.resolve(false),
     ]);
+    if (this.supabase.usar('participantes') && await faltando('participantes')) this.tabelasDeParticipantesExistem = false;
     if (semRecados) this.tabelasDeRecadosExistem = false;
     if (semPalestra) this.tabelasDePalestraExistem = false;
     if (semSocial) this.tabelasSociaisExistem = false;
@@ -557,19 +559,112 @@ export class BackendService {
   // Participantes (público)
   // ===================================================================
 
+  // No Supabase: a lista do evento vem do banco; a MINHA participação também
+  // fica guardada no aparelho (cache) pras telas não "piscarem" pra entrada
+  // enquanto o banco responde.
+
   participante(id: string, codigo: string): Participante | undefined {
+    if (this.participantesNoSupabase) {
+      this.garantirParticipantes(codigo);
+      const remoto = this.participantesRemotos.get(codigo)?.find(p => p.id === id);
+      if (remoto) return remoto;
+    }
     return this.db.participantes.find(p => p.id === id && p.codigo === codigo);
   }
 
   salvarParticipante(p: Participante): void {
     const i = this.db.participantes.findIndex(x => x.id === p.id && x.codigo === p.codigo);
-    if (i >= 0) this.db.participantes[i] = p;
+    if (i >= 0) this.db.participantes[i] = { ...this.db.participantes[i], ...p };
     else this.db.participantes.push(p);
     this.salvar();
+    if (this.participantesNoSupabase) this.enviarParticipante(p);
   }
 
   participantes(codigo: string): Participante[] {
+    if (this.participantesNoSupabase) {
+      this.garantirParticipantes(codigo);
+      if (this.carregados.has('participantes:' + codigo)) return [...(this.participantesRemotos.get(codigo) || [])];
+    }
     return this.db.participantes.filter(p => p.codigo === codigo);
+  }
+
+  /** Dono do evento: restringe (não interage) ou libera um participante. */
+  async restringirParticipante(codigo: string, participanteId: string, restringir: boolean): Promise<void> {
+    if (!this.participantesNoSupabase) {
+      const p = this.db.participantes.find(x => x.codigo === codigo && x.id === participanteId);
+      if (p) { p.status = restringir ? 'bloqueado' : 'ativo'; this.salvar(); }
+      return;
+    }
+    const p = this.participantesRemotos.get(codigo)?.find(x => x.id === participanteId);
+    if (p) { p.status = restringir ? 'bloqueado' : 'ativo'; this.mudou$.next(); }
+    const { error } = await this.supabase.cliente.from('participantes')
+      .update({ status: restringir ? 'bloqueado' : 'ativo' }).eq('codigo', codigo).eq('participante_id', participanteId);
+    this.agendarBuscaParticipantes(codigo, 0);
+    if (error) this.erro(error.message);
+  }
+
+  /** Dono do evento: tira a pessoa do evento (ela precisa entrar de novo). */
+  async excluirParticipante(codigo: string, participanteId: string): Promise<void> {
+    if (!this.participantesNoSupabase) {
+      this.db.participantes = this.db.participantes.filter(x => !(x.codigo === codigo && x.id === participanteId));
+      this.salvar();
+      return;
+    }
+    this.participantesRemotos.set(codigo, (this.participantesRemotos.get(codigo) || []).filter(x => x.id !== participanteId));
+    this.mudou$.next();
+    const { error } = await this.supabase.cliente.from('participantes').delete().eq('codigo', codigo).eq('participante_id', participanteId);
+    this.agendarBuscaParticipantes(codigo, 0);
+    if (error) this.erro(error.message);
+  }
+
+  // ------------------------------------------------ cadastro completo (artista)
+  private cadastroCache?: CadastroCompleto | null;
+
+  /**
+   * Dados privados da conta logada (CPF, endereço…).
+   * null = ainda não preencheu · undefined = não deu pra saber agora (erro/offline)
+   */
+  async meuCadastro(forcar = false): Promise<CadastroCompleto | null | undefined> {
+    if (!this.cadastroNoSupabase || !this.supabase.contaId) return undefined;
+    if (this.cadastroCache !== undefined && !forcar) return this.cadastroCache;
+    const { data, error } = await this.supabase.cliente.from('perfis_privados').select('*').eq('id', this.supabase.contaId).maybeSingle();
+    if (error) {
+      if (/does not exist|schema cache/i.test(error.message)) this.tabelasDeParticipantesExistem = false;
+      return undefined;
+    }
+    this.cadastroCache = data ? {
+      nomeCompleto: data.nome_completo, cpf: data.cpf, nascimento: data.nascimento, telefone: data.telefone, cep: data.cep,
+      logradouro: data.logradouro, numero: data.numero, complemento: data.complemento || undefined, bairro: data.bairro,
+      cidade: data.cidade, uf: data.uf,
+    } : null;
+    return this.cadastroCache;
+  }
+
+  /** O cadastro completo é exigido? (só com o banco ligado e o script 012 rodado) */
+  get cadastroNoSupabase(): boolean {
+    return this.participantesNoSupabase;
+  }
+
+  async salvarCadastro(c: CadastroCompleto): Promise<void> {
+    const { error } = await this.supabase.cliente.from('perfis_privados').upsert({
+      id: this.supabase.contaId,
+      nome_completo: c.nomeCompleto.trim(), cpf: c.cpf, nascimento: c.nascimento, telefone: c.telefone, cep: c.cep,
+      logradouro: c.logradouro.trim(), numero: c.numero.trim(), complemento: c.complemento?.trim() || null,
+      bairro: c.bairro.trim(), cidade: c.cidade.trim(), uf: c.uf.toUpperCase(), atualizado_em: new Date().toISOString(),
+    });
+    if (error) {
+      const m = error.message;
+      if (/perfis_privados_cpf_key|duplicate key/i.test(m)) this.erro('Esse CPF já está cadastrado em outra conta.');
+      if (/cpf_check|cpf_valido/i.test(m)) this.erro('CPF inválido. Confere os números?');
+      if (/nascimento/i.test(m)) this.erro('Data de nascimento inválida (é preciso ter pelo menos 16 anos).');
+      this.erro(m);
+    }
+    this.cadastroCache = { ...c };
+  }
+
+  /** Esquece o cadastro em memória (ex.: trocou de conta). */
+  limparCacheCadastro(): void {
+    this.cadastroCache = undefined;
   }
 
   // ===================================================================
@@ -1964,6 +2059,111 @@ export class BackendService {
     this.sorteiosRemotos.set(s.codigo, (this.sorteiosRemotos.get(s.codigo) || []).filter(x => x.id !== id));
     this.mudou$.next();
     if (!id.startsWith('tmp-')) this.gravarHumor(s.codigo, 'apagar sorteio', this.supabase.cliente.from('sorteios').delete().eq('id', id));
+  }
+
+  // ===================================================================
+  // Participantes no Supabase
+  // ===================================================================
+
+  private participantesRemotos = new Map<string, Participante[]>();
+  private canaisParticipantes = new Map<string, RealtimeChannel>();
+  private buscasParticipantes = new Map<string, any>();
+  /** Fica false se o script 012 ainda não rodou (aí segue no simulado/aparelho). */
+  private tabelasDeParticipantesExistem = true;
+
+  get participantesNoSupabase(): boolean {
+    return this.supabase.usar('participantes') && this.contasNoSupabase && this.tabelasDeParticipantesExistem;
+  }
+
+  private garantirParticipantes(codigo: string): void {
+    if (!codigo || this.canaisParticipantes.has(codigo)) return;
+    const canal = this.supabase.cliente.channel('participantes-' + codigo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'participantes', filter: `codigo=eq.${codigo}` },
+        () => this.agendarBuscaParticipantes(codigo))
+      .subscribe();
+    this.canaisParticipantes.set(codigo, canal);
+    this.agendarBuscaParticipantes(codigo, 0);
+  }
+
+  private agendarBuscaParticipantes(codigo: string, atraso = 250): void {
+    clearTimeout(this.buscasParticipantes.get(codigo));
+    this.buscasParticipantes.set(codigo, setTimeout(() => this.buscarParticipantes(codigo), atraso));
+  }
+
+  private async buscarParticipantes(codigo: string): Promise<void> {
+    const sb = this.supabase.cliente;
+    // o nascimento só volta pra própria pessoa e pro dono do evento (regra do banco)
+    const [p, priv] = await Promise.all([
+      sb.from('participantes').select('*').eq('codigo', codigo),
+      sb.from('participantes_privado').select('participante_id, nascimento').eq('codigo', codigo),
+    ]);
+    const erro = p.error || priv.error;
+    if (erro) {
+      if (erro.code === '42P01' || erro.code === 'PGRST205' || /does not exist|schema cache/i.test(erro.message)) {
+        this.tabelasDeParticipantesExistem = false;
+        console.warn('[Supabase] tabela de participantes não existe (rode supabase/012_participantes_e_cadastro.sql).');
+      } else {
+        console.warn('[Supabase] erro ao buscar participantes:', erro.message);
+      }
+      this.zone.run(() => this.mudou$.next());
+      return;
+    }
+    const nasc = new Map<string, string>((priv.data || []).map((x: any) => [x.participante_id, x.nascimento]));
+    const lista: Participante[] = (p.data || []).map((x: any) => ({
+      id: x.participante_id, codigo: x.codigo, nome: x.nome, mesa: x.mesa, foto: x.foto || undefined, emoji: x.emoji || undefined,
+      aceitouPrivacidade: true, aceitouEm: x.aceitou_em || undefined, criadoEm: Date.parse(x.criado_em),
+      nascimento: nasc.get(x.participante_id), status: x.status, sincronizado: true,
+    }));
+    this.zone.run(() => {
+      this.marcarCarregado('participantes', codigo);
+      this.participantesRemotos.set(codigo, lista);
+      this.conferirMinhaParticipacao(codigo, lista);
+      this.mudou$.next();
+    });
+  }
+
+  /**
+   * Minha participação (cache do aparelho) x banco:
+   *  - já confirmada antes e sumiu do banco → o dono me excluiu: apaga o cache
+   *  - nunca foi pro banco (entrei antes do script 012 / falhou) → envia agora
+   *  - está no banco → atualiza o cache (status, etc.)
+   */
+  private conferirMinhaParticipacao(codigo: string, lista: Participante[]): void {
+    const eu = this.supabase.usuarioId;
+    const local = this.db.participantes.find(x => x.codigo === codigo && x.id === eu);
+    if (!local) return;
+    const remoto = lista.find(x => x.id === eu);
+    if (remoto) {
+      Object.assign(local, { status: remoto.status, sincronizado: true });
+      this.gravar();
+    } else if (local.sincronizado) {
+      this.db.participantes = this.db.participantes.filter(x => x !== local);
+      this.gravar();
+    } else {
+      this.enviarParticipante(local);
+    }
+  }
+
+  private async enviarParticipante(p: Participante): Promise<void> {
+    if (p.id !== this.supabase.usuarioId) return; // só a própria pessoa
+    const foto = await this.paraLink(p.foto);
+    const { error } = await this.supabase.cliente.from('participantes').upsert({
+      codigo: p.codigo, participante_id: p.id, nome: p.nome.trim().slice(0, 40), mesa: p.mesa ?? null,
+      foto: foto && !foto.startsWith('data:') ? foto : null, emoji: p.emoji ?? null,
+      aceitou_em: p.aceitouEm || new Date().toISOString(),
+    });
+    if (error) {
+      console.warn('[Supabase] participação não salva:', error.message);
+      return;
+    }
+    if (p.nascimento) {
+      const { error: e2 } = await this.supabase.cliente.from('participantes_privado')
+        .upsert({ codigo: p.codigo, participante_id: p.id, nascimento: p.nascimento });
+      if (e2) console.warn('[Supabase] nascimento não salvo:', e2.message);
+    }
+    const local = this.db.participantes.find(x => x.codigo === p.codigo && x.id === p.id);
+    if (local) { local.sincronizado = true; this.gravar(); }
+    this.agendarBuscaParticipantes(p.codigo, 0);
   }
 
   // ===================================================================

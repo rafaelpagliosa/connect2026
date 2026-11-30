@@ -12,14 +12,18 @@ import { OrgFooterComponent } from './org-footer/org-footer.component';
 import { NovaComponent } from './nova/nova.component';
 import { NovoEventoComponent } from './novo-evento/novo-evento.component';
 import { TelaoComponent } from './telao/telao.component';
+import { CompletarComponent } from './completar/completar.component';
+import { cadastroCompletoGuard } from '../core/cadastro.guard';
 
 const routes: Routes = [
-  { path: 'conta', component: PainelComponent },              // meus eventos
+  // (área do organizador: quem não completou o cadastro vai pra "Complete seu cadastro")
+  { path: 'conta', component: PainelComponent, canActivate: [cadastroCompletoGuard] },              // meus eventos
   { path: 'conta/entrar', component: EntrarComponent },       // login / cadastro
-  { path: 'conta/perfil', component: ContaPerfilComponent },  // meu perfil (estilo Instagram)
-  { path: 'conta/nova', component: NovaComponent },           // nova publicação
-  { path: 'conta/evento-novo', component: NovoEventoComponent }, // criar evento
-  { path: 'conta/evento/:codigo', component: GerenciarComponent }, // gerenciar evento
+  { path: 'conta/completar', component: CompletarComponent },  // cadastro completo (CPF, endereço…)
+  { path: 'conta/perfil', component: ContaPerfilComponent, canActivate: [cadastroCompletoGuard] },  // meu perfil
+  { path: 'conta/nova', component: NovaComponent, canActivate: [cadastroCompletoGuard] },           // nova publicação
+  { path: 'conta/evento-novo', component: NovoEventoComponent, canActivate: [cadastroCompletoGuard] }, // criar evento
+  { path: 'conta/evento/:codigo', component: GerenciarComponent, canActivate: [cadastroCompletoGuard] }, // gerenciar evento
   { path: 'telao/:codigo', component: TelaoComponent },       // telão (projetar no palco)
 ];
 
@@ -35,6 +39,7 @@ const routes: Routes = [
     NovaComponent,
     NovoEventoComponent,
     TelaoComponent,
+    CompletarComponent,
   ],
 })
 export class OrganizadorModule { }

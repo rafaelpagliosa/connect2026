@@ -94,7 +94,7 @@
   (fechar)="storiesAbertos = null"></app-modal-stories>
 
 <!-- Publicação pronta aberta -->
-<div class="sheet" *ngIf="aberta as p"> appFechaNoVoltar (voltar)="aberta = undefined"
+<div class="sheet" *ngIf="aberta as p" appFechaNoVoltar (voltar)="aberta = undefined">
   <div class="sheet-overlay" (click)="aberta = undefined"></div>
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Publicação pronta">
     <span class="sheet-grip"></span>
@@ -116,7 +116,7 @@
 </div>
 
 <!-- Configurações (☰) -->
-<div class="sheet" *ngIf="config"> appFechaNoVoltar (voltar)="config = false"
+<div class="sheet" *ngIf="config" appFechaNoVoltar (voltar)="config = false">
   <div class="sheet-overlay" (click)="config = false"></div>
   <div class="sheet-panel config" role="dialog" aria-modal="true" aria-label="Configurações">
     <span class="sheet-grip"></span>
@@ -128,6 +128,9 @@
     <button type="button" class="opcao" (click)="abrirEditar(); config = false">
       <ion-icon name="create-outline"></ion-icon><span>Editar perfil</span>
     </button>
+    <a class="opcao" routerLink="/conta/completar" [queryParams]="{ editar: 1 }" (click)="config = false">
+      <ion-icon name="id-card-outline"></ion-icon><span>Dados da conta</span>
+    </a>
     <button type="button" class="opcao perigo" (click)="sair()">
       <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
     </button>
@@ -135,7 +138,7 @@
 </div>
 
 <!-- Editar perfil -->
-<div class="sheet" *ngIf="editando"> appFechaNoVoltar (voltar)="editando = false"
+<div class="sheet" *ngIf="editando" appFechaNoVoltar (voltar)="editando = false">
   <div class="sheet-overlay" (click)="editando = false"></div>
   <form class="sheet-panel" role="dialog" aria-modal="true" aria-label="Editar perfil" (ngSubmit)="salvar()" autocomplete="off">
     <span class="sheet-grip"></span>

@@ -34,6 +34,16 @@ export class HeaderComponent implements OnInit {
   isInicioRoute: boolean = false;
   presenteAberto = false;
 
+  /** O dono do evento me restringiu? (vejo tudo, mas não interajo) */
+  get restringido(): boolean {
+    const eu = this.backend.participante(this.sessaoId, String(this.idEvento));
+    return eu?.status === 'bloqueado';
+  }
+
+  private get sessaoId(): string {
+    try { return localStorage.getItem('cf-pessoa') || ''; } catch { return ''; }
+  }
+
   /** O dono finalizou o evento? */
   get finalizado(): boolean {
     return !!this.backend.evento(this.idEvento)?.encerradoEm;

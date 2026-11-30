@@ -45,11 +45,13 @@ export class SessaoService {
   }
 
   entrar(conta: Conta): void {
+    this.backend.limparCacheCadastro();
     try { sessionStorage.setItem('cf-conta', conta.id); } catch { }
     this.contaMudou.next();
   }
 
   async sair(): Promise<void> {
+    this.backend.limparCacheCadastro();
     try { sessionStorage.removeItem('cf-conta'); } catch { }
     if (this.backend.contasNoSupabase) await this.supabase.sairConta();
     this.contaMudou.next();

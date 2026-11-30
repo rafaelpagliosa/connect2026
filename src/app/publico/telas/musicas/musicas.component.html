@@ -97,7 +97,7 @@
 </div>
 
 <!-- Bottom sheet da lista -->
-<div class="sheet" *ngIf="modalAberto"> appFechaNoVoltar (voltar)="modalAberto = false"
+<div class="sheet" *ngIf="modalAberto" appFechaNoVoltar (voltar)="modalAberto = false">
   <div class="sheet-overlay modal-overlay" (click)="fecharModal($event)"></div>
 
   <div class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="sheet-title">
@@ -136,7 +136,7 @@
 </div>
 
 <!-- Pedir digitando o nome (a música pode não estar na busca) -->
-<div class="sheet" *ngIf="digitarAberto"> appFechaNoVoltar (voltar)="digitarAberto = false"
+<div class="sheet" *ngIf="digitarAberto" appFechaNoVoltar (voltar)="digitarAberto = false">
   <div class="sheet-overlay modal-overlay" (click)="digitarAberto = false"></div>
 
   <form class="sheet-panel digitar" role="dialog" aria-modal="true" aria-labelledby="digitar-titulo"

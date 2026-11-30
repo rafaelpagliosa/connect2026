@@ -1,0 +1,450 @@
+.topo {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 12px;
+}
+
+.selo {
+  align-self: flex-start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-muted);
+  font-size: 12px;
+  font-weight: 600;
+
+  ion-icon {
+    color: var(--cf-accent-text);
+  }
+}
+
+.titulo {
+  margin: 4px 0 0;
+  font: 800 30px/1.1 var(--cf-font-body);
+  letter-spacing: -.02em;
+}
+
+.sub {
+  margin: 0;
+  color: var(--cf-muted);
+  font-size: 15px;
+  line-height: 1.5;
+}
+
+// ------------------------------------------------------ Entrar | Criar conta
+.alternar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 4px;
+  margin-top: 8px;
+  border-radius: 14px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+
+  button {
+    appearance: none;
+    height: 40px;
+    border: 0;
+    border-radius: 10px;
+    background: none;
+    color: var(--cf-muted);
+    font: 700 14px var(--cf-font-body);
+    cursor: pointer;
+    transition: background .2s, color .2s;
+
+    &.on {
+      background: var(--cf-surface-2);
+      color: var(--cf-text);
+      box-shadow: 0 1px 0 rgba(255, 255, 255, .04), 0 4px 14px rgba(0, 0, 0, .18);
+    }
+  }
+}
+
+.cartao {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 20px 16px;
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+}
+
+// ------------------------------------------------------------------ campos
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  label {
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--cf-text);
+  }
+}
+
+.entrada {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 50px;
+  padding: 0 14px;
+  border-radius: 14px;
+  border: 1.5px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  transition: border-color .2s, box-shadow .2s;
+
+  &:focus-within {
+    border-color: var(--cf-brand-1);
+    box-shadow: 0 0 0 4px rgba(0, 198, 255, .15);
+  }
+
+  > ion-icon {
+    flex-shrink: 0;
+    font-size: 19px;
+    color: var(--cf-muted);
+  }
+
+  input {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    border: 0;
+    outline: 0;
+    background: none;
+    color: var(--cf-text);
+    font: 500 16px var(--cf-font-body); // 16px: o iPhone não dá zoom no campo
+
+    &::placeholder {
+      color: var(--cf-muted);
+      opacity: .7;
+    }
+  }
+
+  .com-erro & {
+    border-color: var(--cf-hot);
+  }
+}
+
+.arroba {
+  font-weight: 800;
+  font-size: 17px;
+  color: var(--cf-muted);
+}
+
+.olho {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 36px;
+  height: 36px;
+  margin-right: -8px;
+  border: 0;
+  border-radius: 10px;
+  background: none;
+  color: var(--cf-muted);
+  font-size: 20px;
+  cursor: pointer;
+}
+
+.dica {
+  font-size: 12px;
+  color: var(--cf-muted);
+}
+
+.msg-erro {
+  font-size: 12.5px;
+  font-weight: 600;
+  color: var(--cf-hot);
+}
+
+// força da senha
+.forca {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+
+  .barras {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 4px;
+    flex: 1;
+  }
+
+  i {
+    height: 4px;
+    border-radius: 4px;
+    background: var(--cf-border);
+    transition: background .2s;
+  }
+
+  small {
+    min-width: 72px;
+    text-align: right;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--cf-muted);
+  }
+
+  &[data-nivel='1'] i:nth-child(-n + 1) { background: var(--cf-hot); }
+  &[data-nivel='2'] i:nth-child(-n + 2) { background: #f5b400; }
+  &[data-nivel='3'] i:nth-child(-n + 3) { background: #2fbf5b; }
+  &[data-nivel='4'] i { background: #2fbf5b; }
+  &[data-nivel='1'] small { color: var(--cf-hot); }
+}
+
+// ------------------------------------------------------------------ papéis
+.papeis {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  border: 0;
+
+  legend {
+    margin-bottom: 8px;
+    padding: 0;
+    font-size: 13px;
+    font-weight: 700;
+  }
+}
+
+.papel {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 12px;
+  border-radius: 16px;
+  border: 1.5px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  text-align: left;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+
+  &.on {
+    border-color: var(--cf-brand-1);
+    background: linear-gradient(120deg, rgba(0, 198, 255, .10), rgba(124, 255, 91, .06)), var(--cf-surface-2);
+  }
+}
+
+.papel-icone {
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  font-size: 21px;
+  color: var(--cf-text);
+
+  .on & {
+    background: var(--cf-grad);
+    border-color: transparent;
+    color: var(--cf-on-grad);
+  }
+}
+
+.papel-texto {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b {
+    font-size: 15px;
+  }
+
+  small {
+    font-size: 12.5px;
+    line-height: 1.35;
+    color: var(--cf-muted);
+  }
+}
+
+.papel-check {
+  flex-shrink: 0;
+  font-size: 22px;
+  color: var(--cf-accent-text);
+  opacity: 0;
+  transition: opacity .2s;
+
+  .on & {
+    opacity: 1;
+  }
+}
+
+// ------------------------------------------------------------------ aceite
+.aceite {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  cursor: pointer;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--cf-muted);
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  b {
+    color: var(--cf-text);
+  }
+}
+
+.aceite-box {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 7px;
+  border: 2px solid var(--cf-muted);
+  color: transparent;
+  font-size: 15px;
+  transition: background .2s, border-color .2s, color .2s;
+
+  .aceite input:checked + & {
+    background: var(--cf-grad);
+    border-color: transparent;
+    color: var(--cf-on-grad);
+  }
+
+  .aceite input:focus-visible + & {
+    box-shadow: 0 0 0 4px rgba(0, 198, 255, .25);
+  }
+
+  .aceite.com-erro & {
+    border-color: var(--cf-hot);
+  }
+}
+
+// ----------------------------------------------------------------- avisos
+.alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 12px;
+  background: rgba(255, 61, 127, .12);
+  color: var(--cf-hot);
+  font-size: 14px;
+  font-weight: 600;
+  line-height: 1.4;
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 19px;
+  }
+}
+
+.rodape-form {
+  margin: 0;
+  text-align: center;
+  font-size: 14px;
+  color: var(--cf-muted);
+}
+
+.link {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cf-accent-text);
+  font: 700 14px var(--cf-font-body);
+  cursor: pointer;
+}
+
+.seguro {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 24px;
+  font-size: 12px;
+  color: var(--cf-muted);
+
+  ion-icon {
+    font-size: 16px;
+  }
+}
+
+// ---------------------------------------------- cadastro completo
+.grupo {
+  margin-top: 4px;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  color: var(--cf-muted);
+}
+
+.linha {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+
+  .campo-cep {
+    grid-column: span 1;
+  }
+}
+
+.campo-num {
+  max-width: 120px;
+}
+
+.linha:has(.campo-num) {
+  grid-template-columns: 110px 1fr;
+}
+
+.linha:has(.campo-uf) {
+  grid-template-columns: 1fr 96px;
+}
+
+// os campos aqui são diretos (sem o ícone da .entrada)
+.campo input,
+.campo select {
+  height: 48px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1.5px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 500 16px var(--cf-font-body);
+  outline: 0;
+  width: 100%;
+  min-width: 0;
+  transition: border-color .2s, box-shadow .2s;
+
+  &:focus {
+    border-color: var(--cf-brand-1);
+    box-shadow: 0 0 0 4px rgba(0, 198, 255, .15);
+  }
+}
+
+.campo.com-erro input,
+.campo.com-erro select {
+  border-color: var(--cf-hot);
+}
+
+.opcional {
+  font-weight: 500;
+  color: var(--cf-muted);
+}

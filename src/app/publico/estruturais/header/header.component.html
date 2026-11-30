@@ -32,6 +32,9 @@
 </header>
 
 <!-- evento finalizado: aviso fixo embaixo do topo -->
+<div *ngIf="!isInicioRoute && restringido" class="aviso-fim aviso-restrito" role="status">
+  <ion-icon name="hand-left"></ion-icon> O organizador restringiu sua participação neste evento.
+</div>
 <div *ngIf="!isInicioRoute && finalizado" class="aviso-fim" role="status">
   <ion-icon name="flag"></ion-icon> Evento finalizado · obrigado por participar!
 </div>

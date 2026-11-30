@@ -48,6 +48,9 @@ export class InicioComponent implements OnInit {
   etapa: 'codigo' | 'perfil' = 'codigo';
   nome = '';
   mesaInput = '';           // número que a pessoa digitou (livre)
+  nascimento = '';          // 'AAAA-MM-DD'
+  erroNascimento = false;
+  readonly hojeIso = new Date().toISOString().slice(0, 10);
   aceitouPrivacidade = false;
   erroNome = false;
   erroMesa = false;
@@ -103,6 +106,7 @@ export class InicioComponent implements OnInit {
     if (salvo) {
       this.mesaInput = salvo.mesa ? String(salvo.mesa) : '';
       this.aceitouPrivacidade = !!salvo.aceitouPrivacidade;
+      this.nascimento = salvo.nascimento || '';
     }
     this.etapa = 'perfil';
   }
@@ -114,11 +118,13 @@ export class InicioComponent implements OnInit {
   async confirmarPerfil() {
     this.erroNome = !this.nome.trim();
     this.erroMesa = this.pedeMesa && !(Number(this.mesaInput) > 0);
+    this.erroNascimento = !this.nascimentoValido();
     this.erroAceite = !this.aceitouPrivacidade;
 
     const faltando = [
       this.erroNome && 'seu nome',
       this.erroMesa && 'o número da mesa',
+      this.erroNascimento && 'sua data de nascimento',
       this.erroAceite && 'o aceite da Política de Privacidade',
     ].filter(Boolean);
 
@@ -135,10 +141,17 @@ export class InicioComponent implements OnInit {
     this.perfilService.salvar(this.codigo, {
       nome: this.nome.trim(),
       mesa: this.pedeMesa ? Number(this.mesaInput) : null,
+      nascimento: this.nascimento,
       aceitouPrivacidade: true,
       aceitouEm: new Date().toISOString(),
     });
     this.irParaEvento();
+  }
+
+  /** Data real, no passado e depois de 1900. */
+  nascimentoValido(): boolean {
+    const d = this.nascimento;
+    return /^\d{4}-\d{2}-\d{2}$/.test(d) && d >= '1900-01-01' && d <= this.hojeIso;
   }
 
   voltar(): void {

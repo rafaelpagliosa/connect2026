@@ -1,0 +1,111 @@
+<div class="cf-page">
+  <app-org-header [titulo]="editando ? 'Dados da conta' : ''" [voltarPara]="editando ? '/conta/perfil' : undefined"></app-org-header>
+
+  <main class="cf-wrap">
+    <section class="topo">
+      <span class="selo"><ion-icon name="shield-checkmark-outline"></ion-icon> Dados privados: só você vê</span>
+      <h1 class="titulo">{{ editando ? 'Seus dados' : 'Complete seu cadastro' }}</h1>
+      <p class="sub">
+        {{ editando
+          ? 'Mantenha seus dados atualizados. Eles não aparecem no seu perfil público.'
+          : 'Oi' + (nomeConta ? ', ' + nomeConta : '') + '! Antes de criar eventos, precisamos de alguns dados. Eles não aparecem no seu perfil público.' }}
+      </p>
+    </section>
+
+    <app-skeleton *ngIf="carregando" tipo="lista" [itens]="6"></app-skeleton>
+
+    <form *ngIf="!carregando" class="cartao" (ngSubmit)="salvar()" autocomplete="on" novalidate>
+      <span class="grupo">Seus dados</span>
+
+      <div class="campo" [class.com-erro]="erros.nomeCompleto">
+        <label for="cc-nome">Nome completo</label>
+        <input id="cc-nome" name="nomeCompleto" [(ngModel)]="f.nomeCompleto" (ngModelChange)="erros.nomeCompleto = ''"
+          autocomplete="name" maxlength="120" placeholder="Como está no documento">
+        <small *ngIf="erros.nomeCompleto" class="msg-erro">{{ erros.nomeCompleto }}</small>
+      </div>
+
+      <div class="linha">
+        <div class="campo" [class.com-erro]="erros.cpf">
+          <label for="cc-cpf">CPF</label>
+          <input id="cc-cpf" name="cpf" [ngModel]="f.cpf" (ngModelChange)="digitou('cpf', $event)" inputmode="numeric"
+            maxlength="14" placeholder="000.000.000-00">
+          <small *ngIf="erros.cpf" class="msg-erro">{{ erros.cpf }}</small>
+        </div>
+        <div class="campo" [class.com-erro]="erros.nascimento">
+          <label for="cc-nasc">Nascimento</label>
+          <input id="cc-nasc" name="nascimento" type="date" [(ngModel)]="f.nascimento" (ngModelChange)="erros.nascimento = ''"
+            min="1900-01-01" [max]="maxNascimento" autocomplete="bday">
+          <small *ngIf="erros.nascimento" class="msg-erro">{{ erros.nascimento }}</small>
+        </div>
+      </div>
+
+      <div class="campo" [class.com-erro]="erros.telefone">
+        <label for="cc-tel">Celular (WhatsApp)</label>
+        <input id="cc-tel" name="telefone" [ngModel]="f.telefone" (ngModelChange)="digitou('telefone', $event)" inputmode="tel"
+          autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000">
+        <small *ngIf="erros.telefone" class="msg-erro">{{ erros.telefone }}</small>
+      </div>
+
+      <span class="grupo">Endereço</span>
+
+      <div class="linha">
+        <div class="campo campo-cep" [class.com-erro]="erros.cep">
+          <label for="cc-cep">CEP</label>
+          <input id="cc-cep" name="cep" [ngModel]="f.cep" (ngModelChange)="digitou('cep', $event)" inputmode="numeric"
+            autocomplete="postal-code" maxlength="9" placeholder="00000-000">
+          <small *ngIf="buscandoCep" class="dica">Buscando endereço…</small>
+          <small *ngIf="erros.cep" class="msg-erro">{{ erros.cep }}</small>
+        </div>
+        <div class="campo campo-uf" [class.com-erro]="erros.uf">
+          <label for="cc-uf">UF</label>
+          <select id="cc-uf" name="uf" [(ngModel)]="f.uf" (ngModelChange)="erros.uf = ''">
+            <option value="" disabled>—</option>
+            <option *ngFor="let u of ufs" [value]="u">{{ u }}</option>
+          </select>
+          <small *ngIf="erros.uf" class="msg-erro">{{ erros.uf }}</small>
+        </div>
+      </div>
+
+      <div class="campo" [class.com-erro]="erros.cidade">
+        <label for="cc-cidade">Cidade</label>
+        <input id="cc-cidade" name="cidade" [(ngModel)]="f.cidade" (ngModelChange)="erros.cidade = ''" autocomplete="address-level2" maxlength="80">
+        <small *ngIf="erros.cidade" class="msg-erro">{{ erros.cidade }}</small>
+      </div>
+
+      <div class="campo" [class.com-erro]="erros.logradouro">
+        <label for="cc-rua">Rua</label>
+        <input id="cc-rua" name="logradouro" [(ngModel)]="f.logradouro" (ngModelChange)="erros.logradouro = ''" autocomplete="address-line1" maxlength="120">
+        <small *ngIf="erros.logradouro" class="msg-erro">{{ erros.logradouro }}</small>
+      </div>
+
+      <div class="linha">
+        <div class="campo campo-num" [class.com-erro]="erros.numero">
+          <label for="cc-num">Número</label>
+          <input id="cc-num" name="numero" [(ngModel)]="f.numero" (ngModelChange)="erros.numero = ''" maxlength="10">
+          <small *ngIf="erros.numero" class="msg-erro">{{ erros.numero }}</small>
+        </div>
+        <div class="campo">
+          <label for="cc-comp">Complemento <small class="opcional">(opcional)</small></label>
+          <input id="cc-comp" name="complemento" [(ngModel)]="f.complemento" autocomplete="address-line2" maxlength="60" placeholder="Apto, bloco…">
+        </div>
+      </div>
+
+      <div class="campo" [class.com-erro]="erros.bairro">
+        <label for="cc-bairro">Bairro</label>
+        <input id="cc-bairro" name="bairro" [(ngModel)]="f.bairro" (ngModelChange)="erros.bairro = ''" maxlength="80">
+        <small *ngIf="erros.bairro" class="msg-erro">{{ erros.bairro }}</small>
+      </div>
+
+      <p *ngIf="erro" class="alerta" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> {{ erro }}</p>
+
+      <button type="submit" class="cf-btn cf-btn--block" [disabled]="salvando">
+        {{ salvando ? 'Salvando…' : (editando ? 'Salvar alterações' : 'Concluir cadastro') }}
+        <ion-icon *ngIf="!salvando" name="arrow-forward"></ion-icon>
+      </button>
+
+      <p *ngIf="!editando" class="rodape-form">Não é você? <button type="button" class="link" (click)="sair()">Sair da conta</button></p>
+    </form>
+
+    <p class="seguro"><ion-icon name="lock-closed-outline"></ion-icon> Protegido: só a sua conta consegue ver esses dados.</p>
+  </main>
+</div>

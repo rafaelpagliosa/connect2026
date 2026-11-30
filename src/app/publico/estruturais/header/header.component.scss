@@ -118,3 +118,11 @@
     color: var(--cf-accent-text);
   }
 }
+
+.aviso-restrito {
+  color: var(--cf-hot);
+
+  ion-icon {
+    color: var(--cf-hot);
+  }
+}
