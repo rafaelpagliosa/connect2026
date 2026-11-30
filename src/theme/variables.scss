@@ -1042,3 +1042,22 @@ body.light .cf-skel::after {
     border-radius: 22px !important;
   }
 }
+
+// Tela grande (a partir de 1280 px): telas marcadas com "tela-larga" usam
+// uma coluna bem mais larga (o cabeçalho acompanha)
+// PC (a partir de 1024 px): telas marcadas com "tela-larga" usam a LARGURA
+// TODA ao lado da barra lateral (o cabeçalho acompanha)
+@media (min-width: 1024px) {
+  .cf-page.tela-larga {
+    --cf-app-w: 100%;
+  }
+
+  .cf-page.tela-larga > main {
+    padding-left: 24px;
+    padding-right: 24px;
+  }
+
+  .cf-page.tela-larga .cf-wrap {
+    max-width: none;
+  }
+}

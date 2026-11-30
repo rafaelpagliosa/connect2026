@@ -82,6 +82,13 @@ export class PainelComponent implements OnInit, OnDestroy {
     this.montarCalendario();
   }
 
+  /** Eventos acontecendo hoje (resumo da tela grande). */
+  get hojeCount(): number {
+    const hoje = new Date();
+    const iso = `${hoje.getFullYear()}-${String(hoje.getMonth() + 1).padStart(2, '0')}-${String(hoje.getDate()).padStart(2, '0')}`;
+    return this.meus.filter(e => e.data === iso && !e.encerradoEm).length;
+  }
+
   // ------------------------------------------------------------------ vista
   trocarVista(v: 'lista' | 'calendario'): void {
     this.vista = v;

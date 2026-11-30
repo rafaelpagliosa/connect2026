@@ -1,4 +1,4 @@
-<div class="cf-page">
+<div class="cf-page tela-larga">
   <app-org-header titulo="Meus eventos">
     <button *ngIf="!ehParceiro" direita type="button" (click)="novoEvento()" aria-label="Criar evento">
       <ion-icon name="add-circle-outline"></ion-icon>
@@ -29,8 +29,10 @@
       </button>
     </nav>
 
+    <div class="layout">
     <!-- ========================== LISTA ========================== -->
-    <ng-container *ngIf="vista === 'lista'">
+    <!-- (celular: aparece na aba Lista · tela grande: sempre, à esquerda) -->
+    <div class="col-lista" [class.so-na-aba]="vista !== 'lista'">
       <section class="org-secao" *ngIf="!ehParceiro">
         <button *ngIf="meus.length === 0" type="button" class="vazio-criar" (click)="novoEvento()">
           <ion-icon name="add-circle-outline"></ion-icon>
@@ -39,12 +41,14 @@
         </button>
 
         <h2 *ngIf="proximos.length" class="org-secao-titulo">Próximos</h2>
-        <ng-container *ngFor="let e of proximos">
-          <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
-        </ng-container>
+        <div class="grade">
+          <ng-container *ngFor="let e of proximos">
+            <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+          </ng-container>
+        </div>
 
         <h2 *ngIf="passados.length" class="org-secao-titulo passados-titulo">Já aconteceram</h2>
-        <div class="passados">
+        <div class="passados grade">
           <ng-container *ngFor="let e of passados">
             <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
           </ng-container>
@@ -53,15 +57,28 @@
 
       <section class="org-secao" *ngIf="comoParceiro.length > 0 || ehParceiro">
         <h2 class="org-secao-titulo">Eventos em que sou parceiro</h2>
-        <ng-container *ngFor="let e of comoParceiro">
-          <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
-        </ng-container>
+        <div class="grade">
+          <ng-container *ngFor="let e of comoParceiro">
+            <ng-container *ngTemplateOutlet="linha; context: { $implicit: e }"></ng-container>
+          </ng-container>
+        </div>
         <p *ngIf="comoParceiro.length === 0" class="org-vazio">Nenhum artista te adicionou ainda.</p>
       </section>
-    </ng-container>
+    </div>
 
     <!-- ======================== CALENDÁRIO ======================== -->
-    <ng-container *ngIf="vista === 'calendario'">
+    <!-- (celular: aparece na aba Calendário · tela grande: sempre, à direita) -->
+    <aside class="col-lado" [class.so-na-aba]="vista !== 'calendario'">
+      <!-- resumo (só em tela grande) -->
+      <section *ngIf="!ehParceiro" class="resumo">
+        <div class="rs-item"><b>{{ hojeCount }}</b><span>hoje</span></div>
+        <div class="rs-item"><b>{{ proximos.length }}</b><span>próximos</span></div>
+        <div class="rs-item"><b>{{ passados.length }}</b><span>já aconteceram</span></div>
+        <button type="button" class="cf-btn cf-btn--block rs-criar" (click)="novoEvento()">
+          <ion-icon name="add"></ion-icon> Criar evento
+        </button>
+      </section>
+
       <section class="calendario">
         <div class="cal-topo">
           <button type="button" class="cal-nav" (click)="mudarMes(-1)" aria-label="Mês anterior">
@@ -116,7 +133,8 @@
         <p *ngIf="semData" class="sem-data">{{ semData }} {{ semData === 1 ? 'evento' : 'eventos' }} sem data não
           {{ semData === 1 ? 'aparece' : 'aparecem' }} no calendário.</p>
       </section>
-    </ng-container>
+    </aside>
+    </div>
 
     <!-- linha de evento (usada na lista e no calendário) -->
     <ng-template #linha let-e>

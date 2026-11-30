@@ -323,3 +323,153 @@
   color: var(--cf-muted);
   text-align: center;
 }
+
+// ---------------------------------------------------------------------
+// Celular / tela até 1023 px: igual antes — uma aba por vez
+// ---------------------------------------------------------------------
+.so-na-aba {
+  display: none !important;
+}
+
+.resumo {
+  display: none;
+}
+
+.grade {
+  display: contents; // no celular a lista continua uma embaixo da outra
+}
+
+// =====================================================================
+// PC (a partir de 1024 px): eventos em grade à esquerda,
+// calendário + resumo sempre à direita (sem as abas)
+// =====================================================================
+@media (min-width: 1024px) {
+  .vistas {
+    display: none;
+  }
+
+  .so-na-aba {
+    display: block !important;
+  }
+
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 32px;
+    align-items: start;
+  }
+
+  .col-lado {
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  .resumo {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 8px;
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--cf-border);
+    background: var(--cf-surface);
+  }
+
+  .rs-item {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 2px;
+    padding: 8px 4px;
+    border-radius: 12px;
+    background: var(--cf-surface-2);
+
+    b {
+      font-size: 24px;
+      line-height: 1.1;
+    }
+
+    span {
+      font-size: 11.5px;
+      color: var(--cf-muted);
+      text-align: center;
+    }
+  }
+
+  .rs-criar {
+    grid-column: 1 / -1;
+    margin-top: 4px;
+  }
+
+  .calendario {
+    padding: 16px;
+    border-radius: 18px;
+    border: 1px solid var(--cf-border);
+    background: var(--cf-surface);
+  }
+
+  // eventos em cartões com a capa grande
+  .grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 16px;
+    margin-bottom: 8px;
+
+    .evento {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 0;
+      padding: 0;
+      border-radius: 18px;
+      border: 1px solid var(--cf-border);
+      background: var(--cf-surface);
+      overflow: hidden;
+      transition: transform .15s, border-color .15s;
+
+      &:hover {
+        transform: translateY(-2px);
+        border-color: var(--cf-brand-1);
+      }
+    }
+
+    .ev-capa {
+      width: 100%;
+      height: auto;
+      aspect-ratio: 16 / 9;
+      border-radius: 0;
+      font-size: 40px;
+      overflow: hidden;
+
+      // a capa preenche o quadro 16:9 (sem esticar o cartão)
+      img {
+        position: absolute;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 0;
+      }
+    }
+
+    .ev-live {
+      top: 10px;
+      right: 10px;
+      width: 12px;
+      height: 12px;
+    }
+
+    .ev-info {
+      padding: 12px 14px 14px;
+    }
+
+    .seta {
+      display: none;
+    }
+  }
+
+  .passados.grade {
+    opacity: .75;
+  }
+}
