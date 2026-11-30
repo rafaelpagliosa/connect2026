@@ -1,4 +1,7 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Subscription } from 'rxjs';
+
+import { BackendService } from '../../../core/backend.service';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Mesa, Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
@@ -12,12 +15,13 @@ import { Mesa, Perfil, PerfilService, Pessoa } from '../../services/perfil.servi
   templateUrl: './mesas.component.html',
   styleUrls: ['./mesas.component.scss'],
 })
-export class MesasComponent implements OnInit {
+export class MesasComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
     private route: ActivatedRoute,
-    private perfilService: PerfilService
+    private perfilService: PerfilService,
+    private backend: BackendService
   ) { }
 
   readonly maxVisiveis = 8; // avatares em volta da mesa; o resto vira "+N"
@@ -29,9 +33,21 @@ export class MesasComponent implements OnInit {
 
   private cachePosicoes = new Map<number, { x: number; y: number }[]>();
 
+  private sub?: Subscription;
+
   ngOnInit(): void {
     this.idEvento = this.route.snapshot.paramMap.get('id');
-    this.carregar();
+    // a lista de quem está no evento vem do banco e muda ao vivo (gente entrando/trocando de mesa)
+    this.sub = this.backend.aoVivo(() => 0).subscribe(() => this.carregar());
+  }
+
+  ngOnDestroy(): void {
+    this.sub?.unsubscribe();
+  }
+
+  /** A lista do evento já chegou do banco? (enquanto não, skeleton) */
+  get pronto(): boolean {
+    return this.backend.pronto('participantes', String(this.idEvento));
   }
 
   ionViewWillEnter() {

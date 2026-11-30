@@ -5,7 +5,7 @@
     <section class="cf-head cf-rise">
       <span class="cf-eyebrow"><ion-icon name="people"></ion-icon> Galera por mesa</span>
       <h1 class="cf-h1">Quem tá <span class="cf-grad-text">com quem</span></h1>
-      <p class="cf-lead">{{ pessoasNoEvento }} pessoas em {{ mesas.length }} mesas. Toca numa mesa pra ver quem tá lá.</p>
+      <p class="cf-lead">{{ pessoasNoEvento }} {{ pessoasNoEvento === 1 ? 'pessoa' : 'pessoas' }} em {{ mesas.length }} {{ mesas.length === 1 ? 'mesa' : 'mesas' }}. Toca numa mesa pra ver quem tá lá.</p>
     </section>
 
     <!-- Você -->
@@ -22,7 +22,8 @@
     </section>
 
     <!-- Mapa ilustrativo -->
-    <section class="mapa cf-rise" style="--d: .08s" aria-label="Mesas com gente">
+    <app-skeleton *ngIf="!pronto" tipo="grade" [itens]="6"></app-skeleton>
+    <section *ngIf="pronto" class="mapa cf-rise" style="--d: .08s" aria-label="Mesas com gente">
       <button type="button" *ngFor="let m of mesas; trackBy: trackMesa" class="mesa" [class.minha]="ehMinha(m)"
         (click)="abrir(m)" [attr.aria-label]="'Mesa ' + m.numero + ', ' + m.pessoas.length + ' pessoas'">
         <span class="mesa-roda">
