@@ -138,14 +138,14 @@ insert into publicacoes (codigo, autor_id, texto, imagem, criado_em)
 select x.codigo, p.id, x.texto, x.imagem, now() - x.ha
 from (values
   -- no feed dos eventos
-  ('10', 'marshmello', 'Hoje é dia de festa! Bora fazer barulho que a noite tá só começando 🔊', 'assets/example.jpg', interval '40 minutes'),
+  ('10', 'djteste', 'Hoje é dia de festa! Bora fazer barulho que a noite tá só começando 🔊', 'assets/exemplos/palco.svg', interval '40 minutes'),
   ('10', 'bardoze',    'Chopp em dobro até as 23h pra quem tá no Show #10! Mostra o app no balcão 🍻', 'assets/exemplos/chopp.svg', interval '25 minutes'),
-  ('10', 'marshmello', 'Bastidores antes de subir no palco 👀', 'assets/example2.jpg', interval '10 minutes'),
+  ('10', 'djteste', 'Bastidores antes de subir no palco 👀', 'assets/exemplos/palco.svg', interval '10 minutes'),
   ('20', 'anasouza',   'Os slides da palestra vão ficar disponíveis aqui no final. Manda tuas perguntas no chat! 💬', null, interval '20 minutes'),
   ('30', 'leorisada',  'Hoje tem piada nova. Se não rir, a culpa é tua 😂', 'assets/exemplos/risada.svg', interval '15 minutes'),
   -- prontas do perfil (codigo null)
-  (null, 'marshmello', 'Hoje tem set novo! Pede tua música pelo app 🎧', 'assets/exemplos/palco.svg', interval '5000 minutes'),
-  (null, 'marshmello', 'Obrigado pela energia, galera! Até a próxima 🙌', null, interval '4000 minutes'),
+  (null, 'djteste', 'Hoje tem set novo! Pede tua música pelo app 🎧', 'assets/exemplos/palco.svg', interval '5000 minutes'),
+  (null, 'djteste', 'Obrigado pela energia, galera! Até a próxima 🙌', null, interval '4000 minutes'),
   (null, 'bardoze',    'Chopp em dobro até as 23h! Mostra o app no balcão 🍻', 'assets/exemplos/chopp.svg', interval '3000 minutes'),
   (null, 'bardoze',    'Drink da casa com 30% off pra quem tá no evento 🍹', 'assets/exemplos/drink.svg', interval '2900 minutes'),
   (null, 'bardoze',    'Porção de batata grátis na compra de 2 chopps 🍟', 'assets/exemplos/porcao.svg', interval '2800 minutes'),
@@ -157,8 +157,8 @@ join perfis p on p.handle = x.handle;
 insert into stories (autor_id, imagem, texto, criado_em)
 select p.id, x.imagem, x.texto, now() - x.ha
 from (values
-  ('marshmello', 'assets/exemplos/palco.svg', 'Passagem de som feita ✅ Hoje vai ser histórico!', interval '90 minutes'),
-  ('marshmello', 'assets/example2.jpg', 'Pede tua música pelo app 🎧', interval '30 minutes'),
+  ('djteste', 'assets/exemplos/palco.svg', 'Passagem de som feita ✅ Hoje vai ser histórico!', interval '90 minutes'),
+  ('djteste', 'assets/exemplos/palco.svg', 'Pede tua música pelo app 🎧', interval '30 minutes'),
   ('bardoze', 'assets/exemplos/chopp.svg', 'Chopp em dobro até 23h 🍻', interval '45 minutes'),
   ('anasouza', 'assets/exemplos/microfone.svg', 'Começando em 10 min! Já manda tua pergunta 💬', interval '20 minutes'),
   ('leorisada', 'assets/exemplos/risada.svg', 'Hoje tem piada nova 😂', interval '25 minutes')

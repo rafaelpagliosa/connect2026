@@ -56,7 +56,7 @@ alter table foto_vistos replica identity full;
 
 -- exemplos no show #10 (os mesmos do simulado)
 insert into fotos_evento (codigo, participante_id, nome, imagem, criado_em) values
-  ('10', gen_random_uuid(), 'Joana', 'assets/stories/02.jpg', now() - interval '35 minutes'),
-  ('10', gen_random_uuid(), 'Mario', 'assets/stories/01.jpg', now() - interval '22 minutes'),
-  ('10', gen_random_uuid(), 'Rian', 'assets/stories/03.jpg', now() - interval '14 minutes'),
-  ('10', gen_random_uuid(), 'Amanda', 'assets/example3.jpg', now() - interval '6 minutes');
+  ('10', gen_random_uuid(), 'Joana', 'assets/exemplos/chopp.svg', now() - interval '35 minutes'),
+  ('10', gen_random_uuid(), 'Mario', 'assets/exemplos/drink.svg', now() - interval '22 minutes'),
+  ('10', gen_random_uuid(), 'Rian', 'assets/exemplos/porcao.svg', now() - interval '14 minutes'),
+  ('10', gen_random_uuid(), 'Amanda', 'assets/exemplos/palco.svg', now() - interval '6 minutes');

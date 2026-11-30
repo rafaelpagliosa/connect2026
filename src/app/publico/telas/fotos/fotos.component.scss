@@ -69,3 +69,18 @@
     max-width: 560px;
   }
 }
+
+// ilustração da câmera (no lugar da imagem antiga)
+.arte-icone {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  max-width: 200px;
+  aspect-ratio: 1;
+  margin-bottom: 18px;
+  border-radius: 50%;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font-size: 84px;
+  box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+}

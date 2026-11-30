@@ -40,6 +40,6 @@ create policy "TEMPORARIO atualizar status" on pedidos
 
 -- 3) PEDIDOS DE EXEMPLO no evento #10 (pra fila não começar vazia)
 insert into pedidos (codigo, participante_id, nome, musica, artista, criado_em) values
-  ('10', gen_random_uuid(), 'Joana', 'Alone', 'Marshmello', now() - interval '30 minutes'),
-  ('10', gen_random_uuid(), 'Rian', 'Happier', 'Marshmello', now() - interval '12 minutes'),
-  ('10', gen_random_uuid(), 'Mario', 'Friends', 'Marshmello & Anne-Marie', now() - interval '6 minutes');
+  ('10', gen_random_uuid(), 'Joana', 'Evidências', 'Chitãozinho & Xororó', now() - interval '30 minutes'),
+  ('10', gen_random_uuid(), 'Rian', 'Tempo Perdido', 'Legião Urbana', now() - interval '12 minutes'),
+  ('10', gen_random_uuid(), 'Mario', 'Garota de Ipanema', 'Tom Jobim', now() - interval '6 minutes');

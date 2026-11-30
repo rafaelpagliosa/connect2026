@@ -1,4 +1,4 @@
-/** Imagens de exemplo (ilustrações próprias em SVG + fotos de exemplo) pra publicar sem upload. */
+/** Imagens de exemplo (ilustrações próprias em SVG) pra publicar sem upload. */
 export const IMAGENS_EXEMPLO: { url: string; nome: string }[] = [
   { url: 'assets/exemplos/chopp.svg', nome: 'Chopp' },
   { url: 'assets/exemplos/drink.svg', nome: 'Drink' },
@@ -6,10 +6,6 @@ export const IMAGENS_EXEMPLO: { url: string; nome: string }[] = [
   { url: 'assets/exemplos/palco.svg', nome: 'Palco' },
   { url: 'assets/exemplos/microfone.svg', nome: 'Microfone' },
   { url: 'assets/exemplos/risada.svg', nome: 'Humor' },
-  { url: 'assets/example.jpg', nome: 'Show' },
-  { url: 'assets/example2.jpg', nome: 'DJ' },
-  { url: 'assets/example3.jpg', nome: 'Artista' },
-  { url: 'assets/stories/01.jpg', nome: 'Galera' },
 ];
 
 /** Redes sociais do perfil: rótulo, ícone (ionicons) e como montar o link. */
