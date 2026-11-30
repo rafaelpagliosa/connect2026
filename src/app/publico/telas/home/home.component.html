@@ -60,6 +60,8 @@
     </section>
 
     <!-- feliz aniversário (pela data de nascimento informada na entrada) -->
+    <!-- coluna lateral no PC (no celular: some, os blocos seguem na ordem de sempre) -->
+    <aside class="col-lateral">
     <section *ngIf="meuAniversario" class="parabens cf-rise">
       <ion-icon name="gift"></ion-icon>
       <span><b>Feliz aniversário, {{ meuAniversario }}!</b> Hoje a festa é sua.</span>
@@ -203,6 +205,10 @@
     </ng-container>
 
     <!-- ===================== PUBLICAÇÕES (todos) ===================== -->
+    </aside>
+
+    <!-- feed (no PC: em grade, ao lado dos blocos) -->
+    <div class="col-feed">
     <app-skeleton *ngIf="!feedPronto" tipo="post" [itens]="2" class="feed-skel"></app-skeleton>
     <article *ngFor="let pub of publicacoes" class="cf-post">
       <header class="cf-post-head">
@@ -257,6 +263,7 @@
 
     <div *ngIf="feedPronto && publicacoes.length === 0" class="feed-vazio">
       Ainda não tem publicações. Quando o {{ papel(dono).toLowerCase() }} postar, aparece aqui.
+    </div>
     </div>
 
   </main>

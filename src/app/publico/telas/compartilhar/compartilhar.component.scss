@@ -122,3 +122,16 @@
   font-weight: 700;
   font-size: 13px;
 }
+
+@media (min-width: 1024px) {
+  main.cf-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 480px) minmax(0, 1fr);
+    gap: 16px 40px;
+    align-items: start;
+  }
+
+  .cf-head {
+    grid-column: 1 / -1;
+  }
+}

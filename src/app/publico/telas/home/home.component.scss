@@ -1164,3 +1164,55 @@ label.story {
     font-size: 26px;
   }
 }
+
+// colunas do PC: no celular os blocos seguem um embaixo do outro (sem mudar nada)
+.col-lateral,
+.col-feed {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .feed {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 380px;
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .stories {
+    grid-column: 1 / -1;
+  }
+
+  .evento-card {
+    grid-column: 1;
+  }
+
+  .col-lateral {
+    grid-column: 2;
+    grid-row: 2 / span 2;
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .col-feed {
+    grid-column: 1;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 16px;
+    align-items: start;
+  }
+
+  .col-feed .cf-post {
+    border: 1px solid var(--cf-border);
+    border-radius: 18px;
+    overflow: hidden;
+  }
+
+  .feed-skel,
+  .feed-vazio {
+    grid-column: 1 / -1;
+  }
+}

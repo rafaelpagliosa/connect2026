@@ -183,3 +183,28 @@
     color: var(--cf-accent-text);
   }
 }
+
+@media (min-width: 1024px) {
+  main.cf-wrap {
+    display: grid;
+    grid-template-columns: minmax(320px, 440px) minmax(0, 1fr);
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  .modos {
+    grid-column: 1 / -1;
+  }
+
+  .previa {
+    grid-column: 1;
+    grid-row: 2 / span 3;
+    position: sticky;
+    top: 12px;
+  }
+
+  .imagens,
+  .org-form {
+    grid-column: 2;
+  }
+}

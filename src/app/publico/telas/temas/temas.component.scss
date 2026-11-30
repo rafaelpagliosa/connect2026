@@ -96,3 +96,15 @@
   text-align: center;
   color: var(--cf-muted);
 }
+
+@media (min-width: 1024px) {
+  .lista {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 12px;
+  }
+
+  .sugerir {
+    max-width: 720px;
+  }
+}

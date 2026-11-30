@@ -119,3 +119,9 @@
   15% { opacity: 1; transform: translateY(-8vh) scale(1.1); }
   100% { opacity: 0; transform: translateY(-70vh) scale(1) translateX(20px); }
 }
+
+@media (min-width: 1024px) {
+  .botoes {
+    grid-template-columns: repeat(6, 1fr) !important;
+  }
+}

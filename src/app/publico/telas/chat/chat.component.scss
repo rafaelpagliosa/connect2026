@@ -181,3 +181,10 @@
     opacity: .4;
   }
 }
+
+@media (min-width: 1024px) {
+  // mensagens sem esticar demais na tela larga
+  .msg {
+    max-width: min(70%, 720px);
+  }
+}

@@ -143,3 +143,17 @@
     opacity: .4;
   }
 }
+
+@media (min-width: 1024px) {
+  // recados em colunas (como um mural)
+  .comentarios {
+    display: block;
+    columns: 3 320px;
+    column-gap: 32px;
+  }
+
+  .comentario {
+    break-inside: avoid;
+    margin-bottom: 18px;
+  }
+}

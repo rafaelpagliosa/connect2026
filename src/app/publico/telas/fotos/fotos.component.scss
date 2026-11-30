@@ -49,3 +49,23 @@
   text-align: center;
   color: var(--cf-muted);
 }
+
+// PC: ilustração e texto lado a lado (o topo não ocupa a tela toda)
+@media (min-width: 1024px) {
+  .novo {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 40px;
+  }
+
+  .novo-arte {
+    flex: 0 0 220px;
+    max-width: 220px;
+  }
+
+  .novo-texto {
+    flex: 1;
+    max-width: 560px;
+  }
+}

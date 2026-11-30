@@ -63,3 +63,12 @@
   height: 28px;
   margin: 4px 0 -2px;
 }
+
+@media (min-width: 1024px) {
+  main.cf-wrap {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 40px;
+    align-items: start;
+  }
+}

@@ -569,3 +569,26 @@
   font-weight: 600;
   color: var(--cf-hot);
 }
+
+@media (min-width: 1024px) {
+  // pedidos da galera e resultados em colunas
+  .pedidos,
+  .resultados {
+    display: grid !important;
+    grid-template-columns: repeat(auto-fill, minmax(360px, 1fr));
+    gap: 10px 20px;
+    align-items: start;
+  }
+
+  .pedidos > h2,
+  .pedidos > app-skeleton,
+  .pedidos > .estado,
+  .resultados > h2,
+  .resultados > .pedir-digitado {
+    grid-column: 1 / -1;
+  }
+
+  .busca {
+    max-width: 720px;
+  }
+}

@@ -8,7 +8,9 @@
     </button>
   </app-org-header>
 
-  <main class="cf-wrap" *ngIf="evento">
+  <main class="cf-wrap g-layout" *ngIf="evento">
+    <!-- coluna lateral no PC (no celular: some, tudo segue na ordem de sempre) -->
+    <aside class="g-lado">
     <!-- Cabeçalho -->
     <section class="topo-compacto">
       <span class="tc-capa">
@@ -37,6 +39,18 @@
       <button type="button" class="niver-x" (click)="verAniversariantes = false" aria-label="Fechar aviso"><ion-icon name="close"></ion-icon></button>
     </section>
 
+    <!-- (só no PC) atalhos rápidos -->
+    <section class="org-card g-atalhos so-pc">
+      <div class="ga-linha"><span><ion-icon name="people"></ion-icon> Online agora</span><b>{{ online }}</b></div>
+      <div class="ga-linha"><span><ion-icon name="person-add-outline"></ion-icon> Entraram no evento</span><b>{{ totalPublico }}</b></div>
+      <div class="ga-linha"><span><ion-icon name="tv-outline"></ion-icon> Código do telão</span><b>{{ ehDono ? pinTelao : '—' }}</b></div>
+      <button *ngIf="ehDono" type="button" class="cf-btn cf-btn--sm cf-btn--block" (click)="abrirTelao()">
+        <ion-icon name="tv-outline"></ion-icon> Abrir telão
+      </button>
+    </section>
+    </aside>
+
+    <div class="g-principal">
     <!-- Abas -->
     <nav class="org-tabs" appSetas aria-label="Seções do evento">
       <button type="button" *ngFor="let a of abas" class="org-tab" [class.on]="aba === a" (click)="aba = a">
@@ -557,6 +571,7 @@
         </button>
       </div>
     </section>
+    </div>
   </main>
 
   <app-org-footer></app-org-footer>

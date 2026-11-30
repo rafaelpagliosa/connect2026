@@ -1116,3 +1116,77 @@
 .org-item.oculta {
   opacity: .55;
 }
+
+// colunas do PC (no celular: nada muda)
+.g-lado,
+.g-principal {
+  display: contents;
+}
+
+@media (min-width: 1024px) {
+  .g-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    column-gap: 32px;
+    align-items: start;
+  }
+
+  .g-lado {
+    grid-column: 2;
+    grid-row: 1;
+    position: sticky;
+    top: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
+
+  .g-principal {
+    grid-column: 1;
+    grid-row: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    min-width: 0;
+  }
+
+  .topo-compacto {
+    padding: 14px;
+    border-radius: 18px;
+    border: 1px solid var(--cf-border);
+    background: var(--cf-surface);
+  }
+
+  .g-atalhos {
+    display: flex !important;
+    flex-direction: column;
+    gap: 10px;
+  }
+
+  .ga-linha {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 14px;
+
+    span {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--cf-muted);
+    }
+
+    b {
+      font-size: 16px;
+    }
+  }
+
+  // listas e grades ganham colunas
+  .fm-grade {
+    grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+  }
+
+  .resumo {
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  }
+}

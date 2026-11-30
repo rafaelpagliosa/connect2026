@@ -175,3 +175,35 @@ input[type=time] {
   font-weight: 700;
   font-size: 14px;
 }
+
+@media (min-width: 1024px) {
+  main.cf-wrap {
+    display: grid;
+    grid-template-columns: minmax(360px, 520px) minmax(0, 1fr);
+    // a 1ª linha (prévia) fica do tamanho dela; a sobra do formulário vai pra 2ª
+    grid-template-rows: auto 1fr;
+    column-gap: 40px;
+    align-items: start;
+  }
+
+  // esquerda: prévia da capa + as capas pra escolher, uma embaixo da outra
+  .capa {
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  .capas {
+    grid-column: 1;
+    grid-row: 2;
+    margin: 12px 0 0;
+    padding: 0;
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+
+  // direita: o formulário inteiro
+  .org-form {
+    grid-column: 2;
+    grid-row: 1 / span 2;
+  }
+}
