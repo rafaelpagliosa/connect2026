@@ -13,15 +13,134 @@
       </button>
     </nav>
 
+    <!-- prévia do story: exatamente como o público vai ver -->
+    <div *ngIf="modo === 'story'" class="previa story">
+      <app-story-arte [imagem]="imagem" [texto]="texto" [(estilo)]="estilo" [evento]="eventoPrevia" [editavel]="true"
+        [(selecionado)]="sel"></app-story-arte>
+      <span *ngIf="soTexto && !texto" class="previa-dica">Escreve seu texto na aba Texto</span>
+    </div>
+
+    <!-- elemento selecionado na prévia: tamanho, giro, apagar -->
+    <div *ngIf="modo === 'story'" class="sel-barra" [class.vazia]="!sel">
+      <ng-container *ngIf="sel; else dicaArrastar">
+        <b class="sel-nome">{{ nomeSel }}</b>
+        <label><ion-icon name="resize-outline"></ion-icon>
+          <input type="range" min="0.5" max="2.5" step="0.05" [ngModel]="posSel?.s || 1" (ngModelChange)="mudarSel({ s: +$event })" aria-label="Tamanho"></label>
+        <label><ion-icon name="refresh-outline"></ion-icon>
+          <input type="range" min="-45" max="45" step="1" [ngModel]="posSel?.r || 0" (ngModelChange)="mudarSel({ r: +$event })" aria-label="Girar"></label>
+        <button type="button" class="sel-ic" (click)="tirarSel()" aria-label="Tirar" title="Tirar"><ion-icon name="trash-outline"></ion-icon></button>
+      </ng-container>
+      <ng-template #dicaArrastar>
+        <span class="sel-dica"><ion-icon name="hand-left-outline"></ion-icon> Arraste o texto, os adesivos e os emojis na prévia. Toque num deles pra mudar o tamanho e girar.</span>
+      </ng-template>
+    </div>
+
     <!-- prévia -->
-    <div class="previa" [class.vazia]="!imagem" [class.story]="modo === 'story'">
-      <p *ngIf="modo === 'story' && texto" class="story-texto">{{ texto }}</p>
+    <div *ngIf="modo !== 'story'" class="previa" [class.vazia]="!imagem">
       <img *ngIf="imagem" [src]="imagem" alt="Prévia">
       <span *ngIf="!imagem" class="previa-txt">{{ texto || 'Escolhe uma imagem ou publica só com texto' }}</span>
     </div>
 
+    <!-- ===================== editor do story ===================== -->
+    <section *ngIf="modo === 'story'" class="editor">
+      <nav class="ed-abas" role="tablist">
+        <button type="button" role="tab" [class.on]="aba === 'fundo'" (click)="aba = 'fundo'"><ion-icon name="image-outline"></ion-icon> Fundo</button>
+        <button type="button" role="tab" [class.on]="aba === 'texto'" (click)="aba = 'texto'"><ion-icon name="text-outline"></ion-icon> Texto</button>
+        <button type="button" role="tab" [class.on]="aba === 'filtro'" (click)="aba = 'filtro'" [disabled]="soTexto"><ion-icon name="color-filter-outline"></ion-icon> Filtro</button>
+        <button type="button" role="tab" [class.on]="aba === 'adesivos'" (click)="aba = 'adesivos'"><ion-icon name="pricetags-outline"></ion-icon> Adesivos</button>
+      </nav>
+
+      <!-- FUNDO: foto ou cor -->
+      <div *ngIf="aba === 'fundo'" class="ed-painel">
+        <span class="ed-rotulo">Foto</span>
+        <div class="imagens" appSetas>
+          <label class="img-op upload" aria-label="Escolher foto do celular">
+            <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
+            <ion-icon name="camera-outline"></ion-icon>
+          </label>
+          <button type="button" *ngFor="let ex of exemplos" class="img-op" [class.on]="imagem === ex.url"
+            (click)="usarImagem(ex.url)" [attr.aria-label]="ex.nome"><img [src]="ex.url" alt=""></button>
+        </div>
+        <span class="ed-rotulo">Ou só texto num fundo colorido</span>
+        <div class="ed-fundos">
+          <button type="button" *ngFor="let f of fundos" class="ed-fundo" [class.on]="soTexto && estilo.fundo === f.id"
+            [style.background]="f.css" (click)="usarFundo(f.id)" [attr.aria-label]="'Fundo ' + f.nome" [title]="f.nome"></button>
+        </div>
+      </div>
+
+      <!-- TEXTO -->
+      <div *ngIf="aba === 'texto'" class="ed-painel">
+        <textarea name="textoStory" class="cf-field" rows="2" [(ngModel)]="texto" maxlength="90"
+          placeholder="Ex.: Começando em 10 min! 🔥"></textarea>
+
+        <span class="ed-rotulo">Fonte</span>
+        <div class="ed-chips">
+          <button type="button" *ngFor="let f of fontes" class="ed-chip fonte" [ngClass]="'f-' + f.id" [class.on]="estilo.fonte === f.id"
+            (click)="mudar({ fonte: f.id })">{{ f.nome }}</button>
+        </div>
+
+        <span class="ed-rotulo">Cor</span>
+        <div class="ed-cores">
+          <button type="button" *ngFor="let c of coresTexto" class="ed-cor" [class.on]="estilo.cor === c" [style.background]="c"
+            (click)="mudar({ cor: c })" [attr.aria-label]="'Cor ' + c"></button>
+        </div>
+
+        <div class="ed-linha">
+          <div>
+            <span class="ed-rotulo">Destaque</span>
+            <div class="ed-seg">
+              <button type="button" [class.on]="estilo.destaque === 'nada'" (click)="mudar({ destaque: 'nada' })">Nada</button>
+              <button type="button" [class.on]="estilo.destaque === 'sombra'" (click)="mudar({ destaque: 'sombra' })">Sombra</button>
+              <button type="button" [class.on]="estilo.destaque === 'caixa'" (click)="mudar({ destaque: 'caixa' })">Caixa</button>
+            </div>
+          </div>
+          <div>
+            <span class="ed-rotulo">Tamanho</span>
+            <div class="ed-seg">
+              <button type="button" [class.on]="estilo.tamanho === 'p'" (click)="mudar({ tamanho: 'p' })">P</button>
+              <button type="button" [class.on]="estilo.tamanho === 'm'" (click)="mudar({ tamanho: 'm' })">M</button>
+              <button type="button" [class.on]="estilo.tamanho === 'g'" (click)="mudar({ tamanho: 'g' })">G</button>
+            </div>
+          </div>
+        </div>
+
+        <span class="ed-rotulo">Posição</span>
+        <div class="ed-seg">
+          <button type="button" [class.on]="estilo.posicao === 'topo'" (click)="mudar({ posicao: 'topo' })"><ion-icon name="arrow-up"></ion-icon> Topo</button>
+          <button type="button" [class.on]="estilo.posicao === 'meio'" (click)="mudar({ posicao: 'meio' })"><ion-icon name="remove"></ion-icon> Meio</button>
+          <button type="button" [class.on]="estilo.posicao === 'base'" (click)="mudar({ posicao: 'base' })"><ion-icon name="arrow-down"></ion-icon> Base</button>
+        </div>
+      </div>
+
+      <!-- FILTRO (só com foto) -->
+      <div *ngIf="aba === 'filtro'" class="ed-painel">
+        <div class="ed-filtros">
+          <button type="button" *ngFor="let f of filtros" class="ed-filtro" [class.on]="(estilo.filtro || 'normal') === f.id"
+            (click)="mudar({ filtro: f.id })">
+            <img [src]="imagem" alt="" [style.filter]="f.css">
+            <span>{{ f.nome }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- ADESIVOS do evento -->
+      <div *ngIf="aba === 'adesivos'" class="ed-painel">
+        <p class="ed-dica"><ion-icon name="sparkles-outline"></ion-icon> Os adesivos mostram os dados do evento onde a galera está vendo o story.</p>
+        <div class="ed-chips">
+          <button type="button" *ngFor="let a of adesivos" class="ed-chip" [class.on]="temAdesivo(a.id)" (click)="alternarAdesivo(a.id)"
+            [attr.aria-pressed]="temAdesivo(a.id)">
+            <ion-icon [name]="temAdesivo(a.id) ? 'checkmark' : a.icone"></ion-icon> {{ a.nome }}
+          </button>
+        </div>
+        <span class="ed-rotulo">Emojis</span>
+        <div class="ed-emojis">
+          <button type="button" *ngFor="let e of emojis" (click)="adicionarEmoji(e)" [attr.aria-label]="'Emoji ' + e">{{ e }}</button>
+        </div>
+      </div>
+    </section>
+
     <!-- escolher imagem -->
-    <div class="imagens" appSetas>
+    <div *ngIf="modo !== 'story'" class="imagens" appSetas>
       <label class="img-op upload" aria-label="Escolher foto do celular">
         <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
         <ion-icon name="camera-outline"></ion-icon>
@@ -38,8 +157,6 @@
 
     <!-- Story -->
     <form *ngIf="modo === 'story'" class="org-form" (ngSubmit)="publicarStory()" autocomplete="off">
-      <input name="textoStory" class="cf-field" [(ngModel)]="texto" maxlength="90"
-        placeholder="Texto por cima (opcional) — ex.: Começando em 10 min!">
       <p class="dica-story"><ion-icon name="time-outline"></ion-icon> Fica no ar por 24h e aparece primeiro na fileira de
         stories de todos os seus eventos.</p>
       <button type="submit" class="cf-btn cf-btn--block">Publicar story</button>

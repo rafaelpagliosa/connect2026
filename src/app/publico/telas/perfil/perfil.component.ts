@@ -3,7 +3,12 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../../core/backend.service';
+import { DialogoService } from '../../../core/dialogo.service';
+import { SupabaseService } from '../../../core/supabase.service';
+import { REDES } from '../../../core/exemplos';
+import { Redes, Semaforo, paraHandle, recursoLigado } from '../../../core/modelos';
 import { Perfil, PerfilService } from '../../services/perfil.service';
+import { EnvioService } from '../../../core/envio.service';
 import { PresenteService } from '../../services/presente.service';
 
 /**
@@ -18,13 +23,19 @@ import { PresenteService } from '../../services/presente.service';
 export class PerfilComponent implements OnInit {
 
   constructor(
+    private envio: EnvioService,
     private router: Router,
     private route: ActivatedRoute,
     private toastController: ToastController,
     private perfilService: PerfilService,
     private presenteService: PresenteService,
-    private backend: BackendService
+    private backend: BackendService,
+    private supabase: SupabaseService,
+    private dialogo: DialogoService
   ) { }
+
+  /** Redes que o participante pode mostrar (WhatsApp fica de fora: é o telefone dele). */
+  readonly redesDisponiveis = REDES.filter(r => r.id !== 'whatsapp');
 
   readonly emojis = ['😎', '🥳', '🤠', '😜', '🦄', '🐱', '👽', '🎧', '🔥', '⭐', '🍕', '🌈'];
 
@@ -40,7 +51,13 @@ export class PerfilComponent implements OnInit {
 
   // edição
   editando = false;
-  rascunho = { nome: '', mesa: '', foto: '' as string | undefined, emoji: '' as string | undefined };
+  rascunho = { nome: '', mesa: '', foto: '' as string | undefined, emoji: '' as string | undefined, redes: {} as Redes, semaforo: null as Semaforo | null, bio: '', handle: '' };
+  erroHandle = '';
+
+  /** O artista ligou o semáforo neste evento? */
+  get temSemaforo(): boolean {
+    return recursoLigado(this.backend.evento(String(this.idEvento)), 'semaforo');
+  }
   erroNome = false;
   erroMesa = false;
   carregandoFoto = false;
@@ -93,6 +110,12 @@ export class PerfilComponent implements OnInit {
     }
   }
 
+  /** Minhas redes preenchidas, já com o link. */
+  get minhasRedes() {
+    const r = this.perfil?.redes || {};
+    return this.redesDisponiveis.filter(x => r[x.id]).map(x => ({ ...x, link: x.link(r[x.id]!) }));
+  }
+
   inicial(nome: string | undefined): string {
     return (nome || '').trim().charAt(0) || '?';
   }
@@ -108,7 +131,12 @@ export class PerfilComponent implements OnInit {
       mesa: this.perfil?.mesa ? String(this.perfil.mesa) : '',
       foto: this.perfil?.foto,
       emoji: this.perfil?.emoji,
+      redes: { ...(this.perfil?.redes || {}) },
+      semaforo: this.perfil?.semaforo || null,
+      bio: this.perfil?.bio || '',
+      handle: this.perfil?.handle || this.backend.perfilSalvoAtual?.handle || '',
     };
+    this.erroHandle = '';
     this.erroNome = false;
     this.erroMesa = false;
     this.editando = true;
@@ -160,20 +188,60 @@ export class PerfilComponent implements OnInit {
       return;
     }
 
+    // @ (só quem tem conta): formato e se está livre
+    let handle = this.perfil?.handle;
+    if (this.emailConta) {
+      const h = paraHandle(this.rascunho.handle);
+      if (h && h !== this.meuHandle) {
+        if (h.length < 3) { this.erroHandle = 'Use pelo menos 3 letras ou números.'; return; }
+        if (!await this.backend.handleDisponivel(h)) { this.erroHandle = `O @${h} já está em uso.`; return; }
+      }
+      handle = h || undefined;
+    }
+
     this.perfilService.salvar(this.idEvento, {
       ...(this.perfil || { aceitouPrivacidade: true }),
       nome: this.rascunho.nome.trim(),
       mesa: this.tipo === 'show' ? Number(this.rascunho.mesa) : null,
       foto: this.rascunho.foto,
       emoji: this.rascunho.emoji,
+      redes: this.rascunho.redes,
+      bio: this.rascunho.bio.trim(),
+      handle,
+      semaforo: this.temSemaforo ? (this.rascunho.semaforo || undefined) : this.perfil?.semaforo,
     });
     this.carregar();
     this.fecharEditar();
 
-    const toast = await this.toastController.create({
-      message: 'Perfil atualizado', duration: 1800, position: 'top',
+    this.envio.enviado('Perfil atualizado', { icone: 'person-circle' });
+  }
+
+  // ------------------------------------------------------------ conta
+  /** E-mail da conta logada (vazio = entrou sem conta). */
+  get emailConta(): string {
+    return this.supabase.emailConta;
+  }
+
+  /** @ da conta (do perfil do evento ou do perfil salvo). */
+  get meuHandle(): string {
+    return this.perfil?.handle || this.backend.perfilSalvoAtual?.handle || '';
+  }
+
+  abrirConta(modo: 'criar' | 'entrar'): void {
+    this.backend.abrirConta(modo);
+  }
+
+  async sairDaConta(): Promise<void> {
+    const ok = await this.dialogo.confirmar({
+      titulo: 'Sair da sua conta?',
+      texto: 'Você continua vendo o evento, mas para interagir vai precisar entrar de novo.',
+      botao: 'Sair', perigo: true,
     });
-    toast.present();
+    if (!ok) return;
+    await this.supabase.sairConta();
+    (await this.toastController.create({ message: 'Você saiu da sua conta.', duration: 2000 })).present();
+    // sem conta, a pessoa é outra no evento: volta pra entrada (já com o número)
+    this.router.navigate(['evento/inicio'], { queryParams: { codigo: this.idEvento }, replaceUrl: true });
   }
 
   // ------------------------------------------------------------ opções

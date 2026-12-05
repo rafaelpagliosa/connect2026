@@ -4,7 +4,7 @@ import { Subscription } from 'rxjs';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { BackendService } from '../../../core/backend.service';
-import { TipoEvento } from '../../../core/modelos';
+import { RECURSO_DA_ROTA, TipoEvento, recursoLigado } from '../../../core/modelos';
 import { Perfil, PerfilService } from '../../services/perfil.service';
 
 /** Abas da barra de baixo para cada tipo de evento (o Perfil é fixo no fim). */
@@ -69,7 +69,9 @@ export class FooterComponent implements OnInit, OnDestroy {
     this.route.paramMap.subscribe(params => {
       this.idEvento = params.get('id');
       this.perfil = this.perfilService.obter(this.idEvento);
-      this.itens = ABAS[this.backend.evento(this.idEvento)?.tipo || 'show'];
+      const ev = this.backend.evento(this.idEvento);
+      // aba de recurso que o dono desligou não aparece
+      this.itens = ABAS[ev?.tipo || 'show'].filter(i => !RECURSO_DA_ROTA[i.rota] || recursoLigado(ev, RECURSO_DA_ROTA[i.rota]!));
     });
 
     // trocou foto/emoji/nome no perfil: atualiza o avatar da barra

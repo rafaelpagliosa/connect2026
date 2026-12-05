@@ -5,6 +5,7 @@
     <section class="cf-profile">
       <div class="cf-profile-top">
         <button type="button" class="cf-avatar eu-avatar" (click)="abrirEditar()" aria-label="Trocar foto do perfil">
+          <app-semaforo class="no-avatar" [valor]="temSemaforo ? (perfil?.semaforo || null) : null"></app-semaforo>
           <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="Sua foto">
           <span *ngIf="!perfil?.foto" class="cf-avatar-ini" [class.emoji]="perfil?.emoji">
             {{ perfil?.emoji || inicial(perfil?.nome) }}
@@ -22,10 +23,35 @@
         <span class="cf-profile-handle">Evento #{{ idEvento }}<ng-container *ngIf="tipo === 'show'"> · {{ perfil?.mesa ? 'Mesa ' + perfil?.mesa : 'Sem mesa' }}</ng-container></span>
       </div>
 
+      <p *ngIf="perfil?.bio" class="cf-profile-bio">{{ perfil?.bio }}</p>
+
+      <div *ngIf="minhasRedes.length" class="minhas-redes">
+        <a *ngFor="let r of minhasRedes" [href]="r.link" target="_blank" rel="noopener" [attr.aria-label]="r.nome">
+          <ion-icon [name]="r.icone"></ion-icon>
+        </a>
+      </div>
+
       <div class="cf-profile-actions">
         <button type="button" class="cf-btn cf-btn--ghost" (click)="abrirEditar()">Editar perfil</button>
         <button type="button" class="cf-btn cf-btn--ghost" (click)="roteamento('compartilhar')">Compartilhar evento</button>
       </div>
+    </section>
+
+    <!-- sua conta (logado: e-mail + sair · sem conta: criar/entrar) -->
+    <section class="conta-card">
+      <ng-container *ngIf="emailConta; else semConta">
+        <span class="conta-ic"><ion-icon name="person-circle-outline"></ion-icon></span>
+        <span class="conta-txt"><small><span class="ponto-on"></span> Conectado</small><b>{{ meuHandle ? '@' + meuHandle : emailConta }}</b></span>
+        <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="sairDaConta()">Sair</button>
+      </ng-container>
+      <ng-template #semConta>
+        <span class="conta-ic"><ion-icon name="sparkles-outline"></ion-icon></span>
+        <span class="conta-txt"><small>Sem conta</small><b>Crie sua conta para interagir</b></span>
+        <span class="conta-acoes">
+          <button type="button" class="cf-btn cf-btn--sm" (click)="abrirConta('criar')">Criar conta</button>
+          <button type="button" class="conta-link" (click)="abrirConta('entrar')">Entrar</button>
+        </span>
+      </ng-template>
     </section>
 
     <section class="opcoes">
@@ -37,9 +63,9 @@
         <ion-icon name="star-outline"></ion-icon><span>Quem se apresenta</span>
         <ion-icon class="seta" name="chevron-forward"></ion-icon>
       </button>
-      <button type="button" class="opcao" (click)="toggleTheme()" [attr.aria-pressed]="isDarkTheme">
-        <ion-icon [name]="isDarkTheme ? 'moon-outline' : 'sunny-outline'"></ion-icon><span>Modo escuro</span>
-        <span class="switch" [class.on]="isDarkTheme"><span></span></span>
+      <button type="button" class="opcao" (click)="roteamento('configuracoes')">
+        <ion-icon name="settings-outline"></ion-icon><span>Configurações e privacidade</span>
+        <ion-icon class="seta" name="chevron-forward"></ion-icon>
       </button>
       <button type="button" class="opcao" (click)="roteamento('sobre')">
         <ion-icon name="information-circle-outline"></ion-icon><span>Sobre</span>
@@ -106,6 +132,37 @@
       <input type="text" id="p-mesa" name="mesa" class="cf-field" [class.is-error]="erroMesa"
         [(ngModel)]="rascunho.mesa" (ngModelChange)="digitouMesa()" inputmode="numeric" maxlength="4"
         (focus)="erroMesa = false">
+    </div>
+
+    <div class="campo" *ngIf="emailConta">
+      <label class="cf-label" for="p-handle">Seu &#64;</label>
+      <span class="campo-arroba">
+        <span aria-hidden="true">&#64;</span>
+        <input id="p-handle" name="handle" class="cf-field" [(ngModel)]="rascunho.handle" maxlength="30"
+          autocapitalize="off" spellcheck="false" placeholder="seunome">
+      </span>
+      <small *ngIf="erroHandle" class="erro-handle">{{ erroHandle }}</small>
+    </div>
+
+    <div class="campo">
+      <label class="cf-label" for="p-bio">Bio <small class="opcional">(opcional · {{ rascunho.bio.length }}/160)</small></label>
+      <textarea id="p-bio" name="bio" class="cf-field bio-campo" rows="3" maxlength="160" [(ngModel)]="rascunho.bio"
+        placeholder="Conta um pouco de você: o que curte, de onde é…"></textarea>
+    </div>
+
+    <div class="campo" *ngIf="temSemaforo">
+      <span class="cf-label">Semáforo <small class="opcional">(aparece ao lado do seu nome)</small></span>
+      <app-semaforo-escolha [(valor)]="rascunho.semaforo"></app-semaforo-escolha>
+    </div>
+
+    <div class="campo">
+      <span class="cf-label">Suas redes <small class="opcional">(opcional · a galera do evento vê)</small></span>
+      <label *ngFor="let r of redesDisponiveis" class="rede-campo">
+        <ion-icon [name]="r.icone"></ion-icon>
+        <input type="text" class="cf-field" [name]="'rede-' + r.id" [(ngModel)]="rascunho.redes[r.id]"
+          [placeholder]="r.nome + ' (' + r.dica + ')'" maxlength="150" autocapitalize="off" spellcheck="false"
+          [attr.aria-label]="r.nome">
+      </label>
     </div>
   </form>
 </div>

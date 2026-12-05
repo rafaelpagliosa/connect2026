@@ -4,50 +4,86 @@
   padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 18px;
+  gap: 14px;
+  width: 100%;
 }
 
 .comentario {
   display: flex;
-  align-items: flex-start;
-  gap: 12px;
+  align-items: flex-end;
+  gap: 8px;
+  max-width: min(86%, 560px);
+  animation: cfRise .25s var(--cf-ease) both;
+
+  // os seus: do lado direito, bolha colorida
+  &.meu {
+    align-self: flex-end;
+    flex-direction: row-reverse;
+
+    .c-corpo { align-items: flex-end; }
+
+    .c-bolha {
+      border-color: transparent;
+      border-radius: 20px 20px 6px 20px;
+      background: var(--cf-grad);
+      color: var(--cf-on-grad);
+    }
+  }
 }
 
 .cf-avatar.mini {
-  width: 36px;
-  height: 36px;
+  width: 32px;
+  height: 32px;
   flex-shrink: 0;
+  margin-bottom: 22px;
 
   .cf-avatar-ini {
-    font-size: 13px;
+    font-size: 12px;
   }
 }
 
 .c-corpo {
-  flex: 1;
   min-width: 0;
   display: flex;
   flex-direction: column;
+  align-items: flex-start;
   gap: 4px;
+}
+
+.c-bolha {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 9px 14px 10px;
+  border: 1px solid var(--cf-border);
+  border-radius: 20px 20px 20px 6px;
+  background: var(--cf-surface);
+}
+
+.c-nome {
+  display: inline-flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  font-size: 12.5px;
+
+  b { font-weight: 700; color: var(--cf-accent-text); cursor: pointer; }
 }
 
 .c-texto {
   margin: 0;
-  font-size: 14px;
+  font-size: 14.5px;
   line-height: 1.45;
   overflow-wrap: anywhere;
-
-  b {
-    font-weight: 700;
-  }
 }
 
 .c-meta {
   display: flex;
   align-items: center;
   flex-wrap: wrap;
-  gap: 12px;
-  font-size: 12px;
+  gap: 10px;
+  padding: 0 6px;
+  font-size: 11.5px;
   color: var(--cf-muted);
 }
 
@@ -63,6 +99,8 @@
 
 .c-like {
   appearance: none;
+  align-self: center;
+  margin-bottom: 18px;
   width: 32px;
   height: 32px;
   flex-shrink: 0;
@@ -136,7 +174,7 @@
   border: 0;
   background: none;
   color: var(--cf-accent-text);
-  font: 800 14px var(--cf-font-body);
+  font: 700 14px var(--cf-font-body);
   cursor: pointer;
 
   &:disabled {
@@ -145,15 +183,30 @@
 }
 
 @media (min-width: 1024px) {
-  // recados em colunas (como um mural)
-  .comentarios {
-    display: block;
-    columns: 3 320px;
-    column-gap: 32px;
-  }
-
-  .comentario {
-    break-inside: avoid;
-    margin-bottom: 18px;
-  }
+  // no PC continua um embaixo do outro, centralizado e com largura de leitura
+  .comentario { max-width: min(70%, 620px); }
 }
+
+// recado fixado pelo artista: fica no topo com borda em degradê
+.comentario.fixado:not(.meu) .c-bolha {
+  border: 1px solid transparent;
+  background:
+    linear-gradient(var(--cf-surface), var(--cf-surface)) padding-box,
+    var(--cf-grad) border-box;
+}
+
+.c-fixado {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cf-accent-text);
+
+  .meu & { color: inherit; opacity: .8; }
+}
+
+// mais novo embaixo: ao rolar até ele, não fica atrás do campo de escrever
+.comentario { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom)); }

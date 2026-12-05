@@ -1,0 +1,22 @@
+<div class="qr" appFechaNoVoltar (voltar)="fechar.emit()" role="dialog" aria-modal="true" aria-label="Ler QR code do evento">
+  <video #video class="qr-video" [class.on]="pronto" muted playsinline></video>
+
+  <header class="qr-topo">
+    <button type="button" class="qr-fechar" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    <b>Escanear QR code</b>
+    <span></span>
+  </header>
+
+  <div *ngIf="!erro" class="qr-mira" aria-hidden="true">
+    <i class="c c1"></i><i class="c c2"></i><i class="c c3"></i><i class="c c4"></i>
+    <span class="qr-linha"></span>
+  </div>
+
+  <p *ngIf="!erro" class="qr-dica">Aponte para o QR code do evento — no telão, no cartaz ou no celular de um amigo.</p>
+
+  <div *ngIf="erro" class="qr-erro">
+    <ion-icon name="camera-outline"></ion-icon>
+    <p>{{ erro }}</p>
+    <button type="button" class="cf-btn cf-btn--block" (click)="fechar.emit()">Digitar o número</button>
+  </div>
+</div>

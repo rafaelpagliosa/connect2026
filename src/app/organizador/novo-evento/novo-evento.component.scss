@@ -2,7 +2,7 @@
   width: auto !important;
   padding: 0 6px !important;
   color: var(--cf-accent-text) !important;
-  font: 800 15px var(--cf-font-body) !important;
+  font: 700 15px var(--cf-font-body) !important;
 }
 
 .capa {
@@ -49,7 +49,7 @@
 
 .capa-tipo {
   font-size: 11px !important;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
 }
@@ -206,4 +206,31 @@ input[type=time] {
     grid-column: 2;
     grid-row: 1 / span 2;
   }
+}
+
+// chave do semáforo
+.semaforo-linha {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 14px 16px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  font-family: var(--cf-font-body);
+  text-align: left;
+  cursor: pointer;
+}
+
+.semaforo-txt {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b { font-size: 15px; font-weight: 600; }
+  small { font-size: 12.5px; color: var(--cf-muted); line-height: 1.4; }
 }

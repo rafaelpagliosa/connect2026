@@ -10,31 +10,80 @@
     <!-- Criar post -->
     <section class="cf-post novo cf-rise" style="--d: .05s">
       <div class="novo-arte">
-        <span class="arte-icone" aria-hidden="true"><ion-icon name="camera"></ion-icon></span>
+        <!-- visor de câmera animado: cantos do enquadramento, câmera "respirando", flash e REC -->
+        <span class="arte-icone" aria-hidden="true">
+          <i class="canto c1"></i><i class="canto c2"></i><i class="canto c3"></i><i class="canto c4"></i>
+          <span class="flash"></span>
+          <ion-icon name="camera-outline"></ion-icon>
+          <span class="rec"><i></i>REC</span>
+        </span>
       </div>
       <div class="novo-texto">
         <h2 class="cf-h2">Mostra que tá curtindo!</h2>
         <p class="cf-lead">Tira aquela foto com a galera e registra esse momento no feed do evento.</p>
-        <label class="cf-btn cf-btn--block capturar">
-          <input type="file" accept="image/*" capture="environment" (change)="enviar($event)" hidden>
-          <ion-icon name="camera"></ion-icon> {{ enviando ? 'Enviando…' : 'Tirar foto' }}
-        </label>
+        <div class="botoes-foto">
+          <label class="cf-btn capturar">
+            <input type="file" accept="image/*" capture="environment" (change)="escolher($event)" hidden>
+            <ion-icon name="camera"></ion-icon> {{ enviando ? 'Enviando…' : 'Tirar foto' }}
+          </label>
+          <label class="cf-btn cf-btn--ghost capturar">
+            <input type="file" accept="image/*" (change)="escolher($event)" hidden>
+            <ion-icon name="images-outline"></ion-icon> Da galeria
+          </label>
+        </div>
+        <p class="dica-editor"><ion-icon name="color-wand-outline"></ion-icon> Depois dá pra colocar filtro, texto, adesivo e moldura.</p>
       </div>
     </section>
 
-    <!-- Galeria -->
-    <section class="cf-rise" style="--d: .1s">
-      <div class="cf-tabs">
-        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Da galera</span>
+    <!-- Álbum do evento: cada foto como uma publicação -->
+    <section class="album cf-rise" style="--d: .1s">
+      <div class="album-topo">
+        <span class="album-ic"><ion-icon name="images-outline"></ion-icon></span>
+        <span class="album-txt">
+          <b>Álbum do evento</b>
+          <small>{{ fotos.length }} {{ fotos.length === 1 ? 'foto' : 'fotos' }} · {{ tituloEvento ? tituloEvento + ' · ' : '' }}#{{ idEvento }}</small>
+        </span>
       </div>
-      <div class="cf-grid grade">
-        <button type="button" *ngFor="let f of fotos; let i = index" class="cf-grid-item" (click)="storyAberto = i"
-          [attr.aria-label]="'Abrir foto de ' + f.title">
-          <img [src]="f.img" alt="" loading="lazy">
-          <span class="cf-grid-likes"><ion-icon name="eye"></ion-icon> {{ f.likes }}</span>
+
+      <!-- publicando: cartão com a miniatura e a barra (no lugar do aviso) -->
+      <div *ngIf="postando as pp" class="postando" [class.pronto]="pp.pronto" role="status" aria-live="polite">
+        <img [src]="pp.img" alt="">
+        <span class="postando-txt">
+          <b>{{ pp.pronto ? 'Publicada!' : 'Publicando sua foto…' }}</b>
+          <small>{{ pp.pronto ? 'Já está no álbum e nos stories da festa' : 'Pode continuar usando o app' }}</small>
+        </span>
+        <ion-icon *ngIf="pp.pronto" name="checkmark-circle" class="postando-ok"></ion-icon>
+        <span class="postando-barra"><i></i></span>
+      </div>
+
+      <article *ngFor="let f of fotos; let i = index; trackBy: trackFoto" class="cf-post foto-post">
+        <header class="cf-post-head">
+          <span class="cf-avatar">
+            <img *ngIf="f.avatar" [src]="f.avatar" alt="">
+            <span *ngIf="!f.avatar" class="cf-avatar-ini">{{ f.emoji || inicial(f.title) }}</span>
+          </span>
+          <div class="cf-post-author">
+            <span class="cf-post-name">{{ f.title }} <span *ngIf="f.meu" class="voce">você</span></span>
+            <span class="cf-post-meta"><ion-icon name="images-outline"></ion-icon> Álbum do evento · {{ f.criadoEm | tempo }}</span>
+          </div>
+        </header>
+
+        <button type="button" class="foto-media" (click)="storyAberto = i" [attr.aria-label]="'Abrir foto de ' + f.title">
+          <img appProporcao [src]="f.img" alt="" loading="lazy">
+          <span class="foto-selo"><ion-icon name="images"></ion-icon> Álbum #{{ idEvento }}</span>
         </button>
-      </div>
-      <app-skeleton *ngIf="!pronto" tipo="grade" [itens]="9"></app-skeleton>
+
+        <div class="cf-post-actions">
+          <app-reagir alvo="foto" [alvoId]="f.id"></app-reagir>
+          <span class="foto-vistos"><ion-icon name="eye-outline"></ion-icon>
+            {{ f.likes ? 'Visto por ' + f.likes + (f.likes === 1 ? ' pessoa' : ' pessoas') : 'Ainda ninguém viu' }}</span>
+        </div>
+        <p class="foto-legenda">
+          <b>{{ f.title }}</b> adicionou ao álbum do evento<ng-container *ngIf="tituloEvento"> <b>{{ tituloEvento }}</b></ng-container>.
+        </p>
+      </article>
+
+      <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="3"></app-skeleton>
       <p *ngIf="pronto && fotos.length === 0" class="sem-fotos">Ninguém mandou foto ainda. Seja o primeiro!</p>
     </section>
   </main>
@@ -42,5 +91,9 @@
   <app-footer></app-footer>
 </div>
 
+<!-- editor: personaliza antes de mandar pro álbum -->
+<app-editor-foto *ngIf="arquivoEditando" [arquivo]="arquivoEditando" [evento]="dadosEvento" [autor]="nomeAutor" botao="Publicar"
+  appFechaNoVoltar (voltar)="arquivoEditando = undefined" (cancelar)="arquivoEditando = undefined" (pronto)="publicar($event)"></app-editor-foto>
+
 <app-modal-stories *ngIf="storyAberto !== null" appFechaNoVoltar (voltar)="storyAberto = null" [stories]="fotos" [startIndex]="storyAberto"
-  [idEvento]="idEvento" modo="show" (fechar)="storyAberto = null"></app-modal-stories>
+  [idEvento]="idEvento" modo="show" alvo="foto" (fechar)="storyAberto = null"></app-modal-stories>

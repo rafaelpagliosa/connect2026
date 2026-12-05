@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
 import { Tema } from '../../../core/modelos';
+import { EnvioService } from '../../../core/envio.service';
 import { PerfilService } from '../../services/perfil.service';
 
 /** Humor: a plateia sugere temas pro comediante improvisar e vota nos melhores. */
@@ -21,6 +22,7 @@ export class TemasComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private envio: EnvioService,
     private route: ActivatedRoute,
     private router: Router,
     private backend: BackendService,
@@ -45,6 +47,7 @@ export class TemasComponent implements OnInit, OnDestroy {
   }
 
   async sugerir(): Promise<void> {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta" (o texto digitado fica)
     const texto = this.texto.trim();
     if (!texto) return;
     const p = this.perfilService.participante(this.codigo);
@@ -54,7 +57,7 @@ export class TemasComponent implements OnInit, OnDestroy {
     }
     this.backend.sugerirTema(this.codigo, p, texto);
     this.texto = '';
-    (await this.toast.create({ message: 'Tema enviado! Agora é torcer.', duration: 1800, position: 'top' })).present();
+    this.envio.enviado('Tema enviado!', { sub: 'Agora é torcer pra ele ser escolhido', icone: 'bulb' });
   }
 
   votei(t: Tema): boolean {

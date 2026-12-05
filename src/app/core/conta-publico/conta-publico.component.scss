@@ -1,0 +1,241 @@
+.cp {
+  position: fixed;
+  inset: 0;
+  z-index: 1500;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.cp-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .55);
+  animation: cpFundo .18s ease both;
+}
+
+.cp-painel {
+  position: relative;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  max-height: 92vh;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 8px 20px calc(20px + env(safe-area-inset-bottom));
+  border-radius: var(--cf-radius-lg) var(--cf-radius-lg) 0 0;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  box-shadow: var(--cf-shadow-lg);
+  animation: cpSobe .26s var(--cf-ease) both;
+
+  > * { flex-shrink: 0; }
+}
+
+@keyframes cpFundo { from { opacity: 0; } }
+@keyframes cpSobe { from { transform: translateY(36px); opacity: 0; } }
+
+.cp-grip {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  border-radius: 4px;
+  background: var(--cf-border-strong);
+}
+
+.cp-topo {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+
+  h2 {
+    margin: 6px 0 0;
+    font-size: 20px;
+    font-weight: 700;
+    letter-spacing: -.02em;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cf-muted);
+  }
+}
+
+.cp-icone {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: var(--cf-radius);
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  color: var(--cf-primary);
+  font-size: 22px;
+}
+
+.cp-alternar {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 3px;
+  border-radius: var(--cf-radius-ctl);
+  background: var(--cf-surface-2);
+
+  button {
+    appearance: none;
+    height: 36px;
+    border: 0;
+    border-radius: 8px;
+    background: none;
+    color: var(--cf-muted);
+    font: 600 13.5px var(--cf-font-body);
+    cursor: pointer;
+
+    &.on {
+      background: var(--cf-surface);
+      color: var(--cf-text);
+      box-shadow: var(--cf-shadow);
+    }
+  }
+}
+
+.cp-form {
+  display: flex;
+  flex-direction: column;
+
+  .cf-field { margin-bottom: 14px; }
+  .cf-btn { margin-top: 4px; }
+}
+
+.cp-senha {
+  position: relative;
+  display: block;
+
+  .cf-field { padding-right: 46px; }
+
+  button {
+    position: absolute;
+    top: 4px;
+    right: 4px;
+    appearance: none;
+    width: 40px;
+    height: 40px;
+    border: 0;
+    background: none;
+    color: var(--cf-muted);
+    font-size: 19px;
+    cursor: pointer;
+  }
+}
+
+.cp-erro {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  margin: -4px 0 12px;
+  font-size: 13.5px;
+  font-weight: 500;
+  color: var(--cf-hot);
+
+  ion-icon { flex-shrink: 0; font-size: 17px; margin-top: 1px; }
+}
+
+.cp-depois {
+  appearance: none;
+  margin-top: 10px;
+  padding: 8px;
+  border: 0;
+  background: none;
+  color: var(--cf-muted);
+  font: 500 13.5px var(--cf-font-body);
+  cursor: pointer;
+}
+
+.cp-legal {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.5;
+  color: var(--cf-muted);
+  text-align: center;
+
+  a { color: var(--cf-accent-text); text-decoration: none; font-weight: 600; }
+}
+
+@media (min-width: 1024px) {
+  .cp { align-items: center; }
+  .cp-painel { max-width: 440px; border-radius: var(--cf-radius-lg); }
+  .cp-grip { display: none; }
+}
+
+.cp-arroba {
+  position: relative;
+  display: block;
+
+  > span {
+    position: absolute;
+    left: 14px;
+    top: 11px;
+    font-size: 16px;
+    color: var(--cf-muted);
+    pointer-events: none;
+  }
+
+  .cf-field { padding-left: 32px; }
+}
+
+// aceite dos Termos e da Política
+.cp-aceite {
+  position: relative;
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  margin: 2px 0 14px;
+  font-size: 13.5px;
+  line-height: 1.45;
+  color: var(--cf-muted);
+  cursor: pointer;
+
+  input {
+    position: absolute;
+    opacity: 0;
+    width: 1px;
+    height: 1px;
+  }
+
+  a {
+    color: var(--cf-accent-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  &.erro .cp-caixa {
+    border-color: var(--cf-hot);
+  }
+}
+
+.cp-caixa {
+  display: grid;
+  place-items: center;
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  margin-top: 1px;
+  border-radius: 6px;
+  border: 1.5px solid var(--cf-border-strong);
+  color: transparent;
+  font-size: 14px;
+  transition: background-color .15s, border-color .15s;
+
+  .cp-aceite input:checked + & {
+    background: var(--cf-primary);
+    border-color: var(--cf-primary);
+    color: var(--cf-on-primary);
+  }
+
+  .cp-aceite input:focus-visible + & {
+    box-shadow: var(--cf-ring);
+  }
+}

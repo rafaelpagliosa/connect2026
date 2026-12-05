@@ -5,21 +5,24 @@
     <section class="cf-head cf-rise">
       <span class="cf-eyebrow"><ion-icon name="musical-notes"></ion-icon> Pedidos de música</span>
       <h1 class="cf-h1">Pedir música</h1>
-      <p class="cf-lead">Procura, monta sua lista e manda pro {{ artista }}. Dá hype nos pedidos da galera.</p>
+      <p class="cf-lead">Busque a música e toque em Pedir: vai direto pro {{ artista }}. Dê hype nos pedidos da galera.</p>
     </section>
 
     <form class="busca cf-rise" style="--d: .06s" (ngSubmit)="buscar()" role="search">
       <ion-icon class="busca-icon" name="search"></ion-icon>
       <input *ngIf="tipoBusca === 'musica'" type="search" name="consulta" class="cf-field busca-field"
-        [(ngModel)]="consulta" placeholder="Música ou artista" enterkeyhint="search">
+        [(ngModel)]="consulta" (ngModelChange)="digitouBusca()" placeholder="Busque a música ou o artista"
+        enterkeyhint="search" autocomplete="off">
       <button *ngIf="consulta" type="button" class="busca-limpar" (click)="limparBusca()" aria-label="Limpar busca">
         <ion-icon name="close-circle"></ion-icon>
       </button>
     </form>
 
-    <button type="button" class="link-digitar" (click)="abrirDigitar()">
-      <ion-icon name="create-outline"></ion-icon> Não tá na busca? Pedir digitando o nome
-    </button>
+    <p class="como-pedir">
+      <ion-icon name="create-outline"></ion-icon>
+      <span>Não achou na busca?</span>
+      <button type="button" class="link-digitar" (click)="abrirDigitar()">Pedir digitando o nome</button>
+    </p>
 
     <!-- Carregando -->
     <div *ngIf="buscando" class="estado">
@@ -31,20 +34,40 @@
     <section *ngIf="!buscando && faixas.length > 0 && tipoBusca === 'musica'" class="resultados">
       <h2 class="cf-h2 resultados-titulo">Resultados <span>{{ faixas.length }}</span></h2>
 
-      <button type="button" *ngFor="let faixa of faixas" class="faixa" [class.on]="isSelecionada(faixa)"
-        (click)="toggleFaixa(faixa)" [attr.aria-pressed]="isSelecionada(faixa)">
-        <span class="faixa-cover"><ion-icon name="musical-note"></ion-icon></span>
+      <!-- no topo: se a música certa não aparecer, já dá pra pedir com o nome digitado -->
+      <button type="button" class="pedir-digitado no-topo" (click)="pedirDigitado()">
+        <ion-icon name="create-outline"></ion-icon>
+        <span>Não achou? Pedir “<b>{{ ultimaConsulta }}</b>” assim mesmo</span>
+        <ion-icon name="add" class="mais"></ion-icon>
+      </button>
+
+      <div *ngFor="let faixa of faixas; let primeiro = first" class="faixa" [class.top]="primeiro && faixa.capa"
+        [class.on]="jaPedi(faixa)" [class.tocando]="tocandoId === faixa.id">
+        <img *ngIf="primeiro && faixa.capa" class="faixa-bg" [src]="faixa.capa" alt="" aria-hidden="true">
+        <button *ngIf="faixa.previa; else semPrevia" type="button" class="faixa-cover com-capa" [class.tocando]="tocandoId === faixa.id"
+          (click)="alternarPrevia(faixa)" [attr.aria-label]="(tocandoId === faixa.id ? 'Parar prévia de ' : 'Ouvir prévia de ') + faixa.title">
+          <img *ngIf="faixa.capa" [src]="faixa.capa" alt="" loading="lazy">
+          <span *ngIf="tocandoId === faixa.id" class="cf-eq capa-eq" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+          <ion-icon [name]="tocandoId === faixa.id ? 'pause' : 'play'"></ion-icon>
+        </button>
+        <ng-template #semPrevia>
+          <span class="faixa-cover" [class.com-capa]="faixa.capa"><img *ngIf="faixa.capa" [src]="faixa.capa" alt="" loading="lazy">
+            <ion-icon *ngIf="!faixa.capa" name="musical-note"></ion-icon></span>
+        </ng-template>
         <span class="faixa-info">
+          <small *ngIf="primeiro && faixa.capa" class="faixa-selo">Melhor resultado</small>
           <span class="faixa-title">{{ faixa.title }}</span>
-          <span class="faixa-artist">{{ nomeArtistaDe(faixa) }}</span>
+          <span class="faixa-artist">{{ nomeArtistaDe(faixa) }}<ng-container *ngIf="faixa.album"> · {{ faixa.album }}</ng-container></span>
+          <span class="faixa-extra" *ngIf="faixa.duracao || faixa.previa">
+            <ng-container *ngIf="faixa.duracao"><ion-icon name="time-outline"></ion-icon>{{ minutos(faixa.duracao) }}</ng-container>
+            <ng-container *ngIf="faixa.previa"><ion-icon name="headset-outline"></ion-icon>{{ tocandoId === faixa.id ? 'tocando…' : 'prévia' }}</ng-container>
+          </span>
         </span>
-        <span class="faixa-add">
-          <ion-icon [name]="isSelecionada(faixa) ? 'checkmark' : 'add'"></ion-icon>
-        </span>
-      </button>
-      <button type="button" class="pedir-digitado" (click)="pedirDigitado()">
-        Não achou? Pedir “{{ ultimaConsulta }}” assim mesmo <ion-icon name="add"></ion-icon>
-      </button>
+        <button type="button" class="btn-pedir" [class.feito]="jaPedi(faixa)" [disabled]="jaPedi(faixa)"
+          (click)="pedirAgora(faixa)" [attr.aria-label]="(jaPedi(faixa) ? 'Já pedida: ' : 'Pedir ') + faixa.title">
+          <ion-icon [name]="jaPedi(faixa) ? 'checkmark' : 'add'"></ion-icon>{{ jaPedi(faixa) ? 'Pedida' : 'Pedir' }}
+        </button>
+      </div>
     </section>
 
     <!-- Vazio -->
@@ -64,12 +87,14 @@
 
       <article *ngFor="let p of pedidosGalera; trackBy: trackPedido" class="cf-post pedido">
         <header class="cf-post-head">
-          <span class="cf-avatar">
+          <button type="button" class="cf-avatar pessoa-btn" (click)="pessoaAberta = { id: p.autorId, nome: p.nome }"
+            [attr.aria-label]="'Ver perfil de ' + p.nome">
             <img *ngIf="p.foto" [src]="p.foto" alt="">
             <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || p.nome.charAt(0) }}</span>
-          </span>
+            <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.autorId"></app-semaforo>
+          </button>
           <div class="cf-post-author">
-            <span class="ped-linha"><b>{{ p.meu ? 'Você' : p.nome }}</b> pediu <b>{{ p.musica }}</b></span>
+            <span class="ped-linha"><b class="pessoa-nome" (click)="pessoaAberta = { id: p.autorId, nome: p.nome }">{{ p.meu ? 'Você' : p.nome }}</b> pediu <b>{{ p.musica }}</b></span>
             <span class="cf-post-meta">
               {{ p.artista }} · {{ p.tempo }}
               <ng-container *ngIf="p.status === 'tocada'"> · ✓ já tocou</ng-container>
@@ -164,7 +189,10 @@
     </div>
 
     <button type="submit" class="cf-btn cf-btn--block">
-      Adicionar à lista <ion-icon name="add"></ion-icon>
+      Pedir música <ion-icon name="paper-plane"></ion-icon>
     </button>
   </form>
 </div>
+
+<app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="codigo" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
+  (fechar)="pessoaAberta = null"></app-perfil-pessoa>

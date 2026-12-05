@@ -65,3 +65,7 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+// faixa do reflexo: segue a cor de destaque (Configurações → Aparência)
+.r1 { stop-color: var(--cf-reflexo-1, #22C3EE); }
+.r2 { stop-color: var(--cf-reflexo-2, #7CFF5B); }

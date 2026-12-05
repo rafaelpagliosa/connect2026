@@ -21,6 +21,28 @@
       <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="trocarMesa()">Trocar</button>
     </section>
 
+    <!-- Garçom (aparece quando o parceiro do evento liga o atendimento) -->
+    <section *ngIf="garcomAtivo" class="garcom cf-rise" style="--d: .06s">
+      <ng-container *ngIf="meuChamado as c; else chamar">
+        <span class="garcom-ic" [class.vindo]="c.status === 'a_caminho'"><ion-icon name="restaurant-outline"></ion-icon></span>
+        <span class="garcom-txt">
+          <b>{{ c.status === 'a_caminho' ? 'O garçom está a caminho!' : 'Garçom chamado' }}</b>
+          <small>Mesa {{ c.mesa }}{{ c.pedido ? ' · ' + c.pedido : '' }} · {{ c.criadoEm | tempo }}</small>
+        </span>
+        <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="cancelarGarcom(c)">Cancelar</button>
+      </ng-container>
+      <ng-template #chamar>
+        <span class="garcom-ic"><ion-icon name="restaurant-outline"></ion-icon></span>
+        <span class="garcom-txt">
+          <b>Precisa de algo?</b>
+          <small>{{ perfil?.mesa ? 'O garçom vai até a Mesa ' + perfil?.mesa : 'Escolha sua mesa para chamar o garçom' }}</small>
+        </span>
+        <button type="button" class="cf-btn cf-btn--sm" (click)="abrirGarcom()">
+          <ion-icon name="hand-left-outline"></ion-icon> {{ perfil?.mesa ? 'Chamar garçom' : 'Escolher mesa' }}
+        </button>
+      </ng-template>
+    </section>
+
     <!-- Mapa ilustrativo -->
     <app-skeleton *ngIf="!pronto" tipo="grade" [itens]="6"></app-skeleton>
     <section *ngIf="pronto" class="mapa cf-rise" style="--d: .08s" aria-label="Mesas com gente">
@@ -77,10 +99,12 @@
     </div>
 
     <ul class="gente">
-      <li *ngFor="let p of m.pessoas" class="gente-item">
+      <li *ngFor="let p of m.pessoas" class="gente-item pessoa-linha" (click)="pessoaAberta = { id: p.id, nome: p.nome }"
+        role="button" tabindex="0" [attr.aria-label]="'Ver perfil de ' + p.nome">
         <span class="cf-avatar">
           <img *ngIf="p.foto" [src]="p.foto" alt="">
           <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
+          <app-semaforo class="no-avatar" [codigo]="idEvento" [pessoa]="p.id"></app-semaforo>
         </span>
         <span class="cf-post-name">{{ p.nome }}</span>
         <span *ngIf="p.voce" class="cf-chip cf-chip--grad">você</span>
@@ -92,3 +116,38 @@
     </button>
   </div>
 </div>
+
+<!-- Chamar o garçom -->
+<div class="sheet" *ngIf="chamandoGarcom" appFechaNoVoltar (voltar)="chamandoGarcom = false">
+  <div class="sheet-overlay" (click)="chamandoGarcom = false"></div>
+
+  <form class="sheet-panel" role="dialog" aria-modal="true" aria-labelledby="garcom-titulo" (ngSubmit)="chamarGarcom()">
+    <span class="sheet-grip"></span>
+
+    <div class="sheet-head">
+      <div>
+        <h2 class="cf-h2" id="garcom-titulo">Chamar o garçom</h2>
+        <span class="cf-post-meta">Ele vai até a Mesa {{ perfil?.mesa }}</span>
+      </div>
+      <button type="button" class="cf-icon-btn" (click)="chamandoGarcom = false" aria-label="Fechar">
+        <ion-icon name="close"></ion-icon>
+      </button>
+    </div>
+
+    <div class="garcom-motivos">
+      <button *ngFor="let m of motivosGarcom" type="button" class="cf-chip" [class.cf-chip--grad]="pedidoGarcom === m"
+        (click)="pedidoGarcom = pedidoGarcom === m ? '' : m">{{ m }}</button>
+    </div>
+
+    <label class="cf-label" for="garcom-obs">Quer adiantar algo? <small class="opcional">(opcional)</small></label>
+    <input id="garcom-obs" name="pedido" class="cf-field" maxlength="140" [(ngModel)]="pedidoGarcom"
+      placeholder="Ex.: 2 águas sem gás">
+
+    <button type="submit" class="cf-btn cf-btn--block garcom-enviar" [disabled]="enviandoGarcom">
+      <ion-icon name="hand-left-outline"></ion-icon> {{ enviandoGarcom ? 'Chamando…' : 'Chamar na Mesa ' + perfil?.mesa }}
+    </button>
+  </form>
+</div>
+
+<app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="idEvento" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
+  (fechar)="pessoaAberta = null"></app-perfil-pessoa>

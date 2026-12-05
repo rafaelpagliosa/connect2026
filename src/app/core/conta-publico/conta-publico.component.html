@@ -1,0 +1,62 @@
+<div *ngIf="aberto" class="cp" appFechaNoVoltar (voltar)="fechar()">
+  <div class="cp-fundo" (click)="fechar()"></div>
+
+  <section class="cp-painel" role="dialog" aria-modal="true" aria-labelledby="cp-titulo">
+    <span class="cp-grip" aria-hidden="true"></span>
+
+    <div class="cp-topo">
+      <span class="cp-icone" aria-hidden="true"><ion-icon name="sparkles-outline"></ion-icon></span>
+      <h2 id="cp-titulo">{{ modo === 'criar' ? 'Crie sua conta para participar' : 'Entrar na sua conta' }}</h2>
+      <p>{{ modo === 'criar'
+        ? 'Pra pedir música, mandar recado, curtir e conversar, precisa de uma conta. Leva 10 segundos e você fica conectado em todos os eventos.'
+        : 'Use o e-mail e a senha da sua conta do CONNECT.' }}</p>
+    </div>
+
+    <div class="cp-alternar" role="tablist">
+      <button type="button" role="tab" [class.on]="modo === 'criar'" (click)="trocar('criar')">Criar conta</button>
+      <button type="button" role="tab" [class.on]="modo === 'entrar'" (click)="trocar('entrar')">Já tenho conta</button>
+    </div>
+
+    <form class="cp-form" (ngSubmit)="enviar()" novalidate autocomplete="on">
+      <ng-container *ngIf="modo === 'criar'">
+        <label class="cf-label" for="cp-handle">Seu &#64;</label>
+        <span class="cp-arroba">
+          <span aria-hidden="true">&#64;</span>
+          <input id="cp-handle" name="handle" class="cf-field" [(ngModel)]="handle" (ngModelChange)="erro = ''"
+            maxlength="30" autocapitalize="off" autocomplete="username" spellcheck="false" placeholder="seunome">
+        </span>
+      </ng-container>
+
+      <label class="cf-label" for="cp-email">E-mail</label>
+      <input id="cp-email" name="email" type="email" class="cf-field" [(ngModel)]="email" (ngModelChange)="erro = ''"
+        autocomplete="email" inputmode="email" placeholder="voce@email.com">
+
+      <label class="cf-label" for="cp-senha">Senha</label>
+      <span class="cp-senha">
+        <input id="cp-senha" name="senha" class="cf-field" [type]="verSenha ? 'text' : 'password'" [(ngModel)]="senha"
+          (ngModelChange)="erro = ''" [autocomplete]="modo === 'criar' ? 'new-password' : 'current-password'"
+          [placeholder]="modo === 'criar' ? 'Mínimo de 8 caracteres' : 'Sua senha'">
+        <button type="button" (click)="verSenha = !verSenha" [attr.aria-label]="verSenha ? 'Ocultar senha' : 'Mostrar senha'">
+          <ion-icon [name]="verSenha ? 'eye-off-outline' : 'eye-outline'"></ion-icon>
+        </button>
+      </span>
+
+      <label *ngIf="modo === 'criar'" class="cp-aceite" [class.erro]="erro && !aceite">
+        <input type="checkbox" name="aceite" [(ngModel)]="aceite" (ngModelChange)="erro = ''">
+        <span class="cp-caixa"><ion-icon name="checkmark"></ion-icon></span>
+        <span>Li e aceito os <a href="/termos" target="_blank" rel="noopener" (click)="$event.stopPropagation()">Termos de uso</a>
+          e a <a href="/privacidade" target="_blank" rel="noopener" (click)="$event.stopPropagation()">Política de privacidade</a>.</span>
+      </label>
+
+      <p *ngIf="erro" class="cp-erro" role="alert"><ion-icon name="alert-circle-outline"></ion-icon> {{ erro }}</p>
+
+      <button type="submit" class="cf-btn cf-btn--block" [disabled]="enviando">
+        {{ enviando ? 'Aguarde…' : (modo === 'criar' ? 'Criar conta e participar' : 'Entrar') }}
+      </button>
+      <button type="button" class="cp-depois" (click)="fechar()">Agora não, só quero ver</button>
+    </form>
+
+    <p *ngIf="modo === 'entrar'" class="cp-legal">Ao entrar você continua de acordo com os <a href="/termos" target="_blank" rel="noopener">Termos de uso</a> e a
+      <a href="/privacidade" target="_blank" rel="noopener">Política de privacidade</a>.</p>
+  </section>
+</div>

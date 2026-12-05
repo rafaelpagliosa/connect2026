@@ -8,15 +8,42 @@
       <p class="sub">
         {{ editando
           ? 'Mantenha seus dados atualizados. Eles não aparecem no seu perfil público.'
-          : 'Oi' + (nomeConta ? ', ' + nomeConta : '') + '! Antes de criar eventos, precisamos de alguns dados. Eles não aparecem no seu perfil público.' }}
+          : 'Oi' + (nomeConta ? ', ' + nomeConta : '') + (ehEmpresa
+              ? '! Antes de começar, precisamos dos dados da sua empresa. Eles não aparecem no seu perfil público.'
+              : '! Antes de criar eventos, precisamos de alguns dados. Eles não aparecem no seu perfil público.') }}
       </p>
     </section>
 
     <app-skeleton *ngIf="carregando" tipo="lista" [itens]="6"></app-skeleton>
 
     <form *ngIf="!carregando" class="cartao" (ngSubmit)="salvar()" autocomplete="on" novalidate>
-      <span class="grupo">Seus dados</span>
+      <span class="grupo">{{ ehEmpresa ? 'Dados da empresa' : 'Seus dados' }}</span>
 
+      <!-- parceiro: empresa (CNPJ) -->
+      <ng-container *ngIf="ehEmpresa">
+        <div class="campo" [class.com-erro]="erros.nomeCompleto">
+          <label for="cc-razao">Razão social</label>
+          <input id="cc-razao" name="nomeCompleto" [(ngModel)]="f.nomeCompleto" (ngModelChange)="erros.nomeCompleto = ''"
+            autocomplete="organization" maxlength="120" placeholder="Como está no cartão CNPJ">
+          <small *ngIf="erros.nomeCompleto" class="msg-erro">{{ erros.nomeCompleto }}</small>
+        </div>
+
+        <div class="campo" [class.com-erro]="erros.nomeFantasia">
+          <label for="cc-fantasia">Nome fantasia <small class="opcional">(opcional)</small></label>
+          <input id="cc-fantasia" name="nomeFantasia" [(ngModel)]="f.nomeFantasia" (ngModelChange)="erros.nomeFantasia = ''"
+            maxlength="120" placeholder="Como o público conhece (ex.: Bar do Zé)">
+          <small *ngIf="erros.nomeFantasia" class="msg-erro">{{ erros.nomeFantasia }}</small>
+        </div>
+
+        <div class="campo" [class.com-erro]="erros.cnpj">
+          <label for="cc-cnpj">CNPJ</label>
+          <input id="cc-cnpj" name="cnpj" [ngModel]="f.cnpj" (ngModelChange)="digitou('cnpj', $event)" inputmode="numeric"
+            maxlength="18" placeholder="00.000.000/0000-00">
+          <small *ngIf="erros.cnpj" class="msg-erro">{{ erros.cnpj }}</small>
+        </div>
+      </ng-container>
+
+      <ng-container *ngIf="!ehEmpresa">
       <div class="campo" [class.com-erro]="erros.nomeCompleto">
         <label for="cc-nome">Nome completo</label>
         <input id="cc-nome" name="nomeCompleto" [(ngModel)]="f.nomeCompleto" (ngModelChange)="erros.nomeCompleto = ''"
@@ -38,9 +65,10 @@
           <small *ngIf="erros.nascimento" class="msg-erro">{{ erros.nascimento }}</small>
         </div>
       </div>
+      </ng-container>
 
       <div class="campo" [class.com-erro]="erros.telefone">
-        <label for="cc-tel">Celular (WhatsApp)</label>
+        <label for="cc-tel">{{ ehEmpresa ? 'Telefone / WhatsApp da empresa' : 'Celular (WhatsApp)' }}</label>
         <input id="cc-tel" name="telefone" [ngModel]="f.telefone" (ngModelChange)="digitou('telefone', $event)" inputmode="tel"
           autocomplete="tel-national" maxlength="15" placeholder="(00) 00000-0000">
         <small *ngIf="erros.telefone" class="msg-erro">{{ erros.telefone }}</small>

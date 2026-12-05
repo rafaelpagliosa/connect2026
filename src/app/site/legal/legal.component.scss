@@ -36,7 +36,7 @@
 
 .topo-titulo {
   text-align: center;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -55,7 +55,7 @@
 
   h1 {
     margin: 0;
-    font: 800 28px/1.15 var(--cf-font-body);
+    font: 700 28px/1.15 var(--cf-font-body);
     letter-spacing: -.02em;
   }
 }
@@ -119,14 +119,14 @@
   h2 {
     margin: 28px 0 8px;
     font-size: 18px;
-    font-weight: 800;
+    font-weight: 700;
     scroll-margin-top: calc(var(--cf-header-h) + 12px);
   }
 
   h3 {
     margin: 16px 0 6px;
     font-size: 15px;
-    font-weight: 800;
+    font-weight: 700;
     color: var(--cf-accent-text);
   }
 

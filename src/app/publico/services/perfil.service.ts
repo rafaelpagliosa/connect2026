@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
 import { BackendService } from '../../core/backend.service';
-import { Participante } from '../../core/modelos';
+import { Participante, Redes, Semaforo } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
 
 export interface Perfil {
@@ -13,9 +13,14 @@ export interface Perfil {
   aceitouPrivacidade?: boolean;
   aceitouEm?: string; // data/hora do aceite (ISO)
   nascimento?: string; // 'AAAA-MM-DD' (privado: só você e o dono do evento)
+  redes?: Redes;       // redes sociais (a galera do evento vê)
+  semaforo?: Semaforo; // solteiro / comprometido (só com o recurso ligado)
+  bio?: string;        // frase curta do perfil
+  handle?: string;     // @ da conta
 }
 
 export interface Pessoa {
+  id: string;
   nome: string;
   foto?: string;
   emoji?: string;
@@ -63,7 +68,7 @@ export class PerfilService {
     if (!p) return null;
     return {
       nome: p.nome, mesa: p.mesa, foto: p.foto, emoji: p.emoji,
-      aceitouPrivacidade: p.aceitouPrivacidade, aceitouEm: p.aceitouEm, nascimento: p.nascimento,
+      aceitouPrivacidade: p.aceitouPrivacidade, aceitouEm: p.aceitouEm, nascimento: p.nascimento, redes: p.redes, semaforo: p.semaforo, bio: p.bio, handle: p.handle,
     };
   }
 
@@ -75,6 +80,12 @@ export class PerfilService {
       criadoEm: atual?.criadoEm || Date.now(),
       nascimento: atual?.nascimento,
       ...perfil,
+    });
+    // com conta: guarda também no perfil da conta (próximos eventos já vêm preenchidos)
+    this.backend.salvarPerfilSalvo({
+      nome: perfil.nome, foto: perfil.foto, emoji: perfil.emoji, redes: perfil.redes, bio: perfil.bio,
+      nascimento: perfil.nascimento ?? atual?.nascimento,
+      ...(perfil.semaforo !== undefined ? { semaforo: perfil.semaforo } : {}),
     });
     this.mudou.next();
   }
@@ -114,7 +125,7 @@ export class PerfilService {
     for (const p of this.backend.participantes(String(idEvento))) {
       if (!p.mesa) continue;
       const lista = porMesa.get(p.mesa) || [];
-      const pessoa: Pessoa = { nome: p.nome, foto: p.foto, emoji: p.emoji, voce: p.id === eu };
+      const pessoa: Pessoa = { id: p.id, nome: p.nome, foto: p.foto, emoji: p.emoji, voce: p.id === eu };
       // você sempre primeiro na sua mesa
       pessoa.voce ? lista.unshift(pessoa) : lista.push(pessoa);
       porMesa.set(p.mesa, lista);

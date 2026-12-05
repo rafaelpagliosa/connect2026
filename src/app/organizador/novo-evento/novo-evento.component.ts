@@ -98,6 +98,9 @@ export class NovoEventoComponent implements OnInit {
 
   criando = false;
 
+  /** Semáforo (solteiro/comprometido) ligado no evento. Vem desligado. */
+  semaforo = false;
+
   async criar(): Promise<void> {
     this.erro = '';
     if (!this.conta) return;
@@ -112,6 +115,7 @@ export class NovoEventoComponent implements OnInit {
       ev = await this.backend.criarEventoAsync(this.conta.id, {
         tipo: this.tipo, titulo: this.titulo, local: this.local.trim() || 'A definir',
         capa: this.capa, data: this.data, hora: this.hora, descricao: this.descricao, lat: this.lat, lng: this.lng,
+        recursos: this.semaforo ? { semaforo: true } : undefined,
       });
     } catch (e: any) {
       this.erro = e.message;

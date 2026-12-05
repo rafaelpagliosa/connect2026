@@ -10,12 +10,15 @@ import { PerfilService } from '../../services/perfil.service';
 /** Formato que a tela usa pra mostrar um recado do mural. */
 interface RecadoVisao {
   id: string;
+  autorId: string;
   nome: string;
   mesa: string;
   tempo: string;
   texto: string;
   likes: number;
   curtido: boolean;
+  meu: boolean;
+  fixado: boolean;
 }
 
 /** Show: recados pro artista / pra galera (mural ao vivo). */
@@ -40,6 +43,9 @@ export class ComentariosComponent implements OnInit, OnDestroy {
   ) { }
 
   idEvento: any;
+
+  /** Perfil rápido aberto (tocou no nome/foto de alguém). */
+  pessoaAberta: { id: string; nome: string } | null = null;
   nome: any;
   comentario: any;
   mesa: any;
@@ -76,10 +82,16 @@ export class ComentariosComponent implements OnInit, OnDestroy {
       const eu = this.perfilService.pessoaId;
       this.sub?.unsubscribe();
       this.sub = this.backend.aoVivo(() => this.backend.recados(String(this.idEvento))).subscribe(lista => {
-        this.recados = lista.map(r => ({
-          id: r.id, nome: r.nome, mesa: r.mesa, tempo: tempoRelativo(r.criadoEm), texto: r.texto,
-          likes: r.curtidas.length, curtido: r.curtidas.includes(eu),
+        // como uma conversa: o fixado em cima e o resto do mais antigo pro mais novo (o novo fica embaixo)
+        const ordem = [...lista].sort((a, b) => (+!!b.fixadoEm - +!!a.fixadoEm) || (a.criadoEm - b.criadoEm));
+        const ultimoAntes = this.recados[this.recados.length - 1]?.id;
+        this.recados = ordem.map(r => ({
+          id: r.id, autorId: r.participanteId, nome: r.nome, mesa: r.mesa, tempo: tempoRelativo(r.criadoEm), texto: r.texto,
+          likes: r.curtidas.length, curtido: r.curtidas.includes(eu), meu: r.participanteId === eu, fixado: !!r.fixadoEm,
         }));
+        // chegou recado novo (ou abriu a tela): desce até o último
+        const ultimo = this.recados[this.recados.length - 1];
+        if (ultimo && ultimo.id !== ultimoAntes) this.descerProFim(!ultimoAntes);
       });
     });
 
@@ -90,6 +102,14 @@ export class ComentariosComponent implements OnInit, OnDestroy {
         this.comentario = `@${para} `;
       }
     });
+  }
+
+  /** Rola até o último recado (logo acima do campo de escrever). */
+  private descerProFim(primeiraVez: boolean): void {
+    setTimeout(() => {
+      const itens = document.querySelectorAll('app-comentarios .comentario');
+      itens[itens.length - 1]?.scrollIntoView({ behavior: primeiraVez ? 'auto' : 'smooth', block: 'end' });
+    }, primeiraVez ? 150 : 60);
   }
 
   ngOnDestroy(): void {
@@ -111,6 +131,7 @@ export class ComentariosComponent implements OnInit, OnDestroy {
   }
 
   async enviarComentario() {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta" (o texto digitado fica)
     // sem perfil neste evento? manda pra entrada (nome/mesa vêm do perfil)
     if (!this.perfilService.participante(String(this.idEvento))) {
       this.router.navigate(['evento/inicio'], { queryParams: { codigo: this.idEvento }, replaceUrl: true });
@@ -145,12 +166,6 @@ export class ComentariosComponent implements OnInit, OnDestroy {
     this.backend.recadar(codigo, { ...p, nome: String(this.nome).trim() }, this.comentario, String(this.mesa || ''));
     this.comentario = '';
 
-    const toast = await this.toastController.create({
-      message: 'Recado publicado no mural',
-      duration: 1800,
-      position: 'top',
-    });
-    toast.present();
   }
 
   // mantém os cards ao atualizar ao vivo (sem piscar a animação de entrada)

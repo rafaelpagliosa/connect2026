@@ -5,10 +5,14 @@ import { ToastController } from '@ionic/angular';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
-import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento, aniversarioHoje, situacaoEvento } from '../../../core/modelos';
+import { Conta, Enquete, Evento, FotoEvento, Mensagem, NOMES_PAPEL, Pedido, Publicacao, Sorteio, Story, Tema, dataEvento, aniversarioHoje, situacaoEvento, Recurso, recursoLigado } from '../../../core/modelos';
 import { reduzirImagem } from '../../../core/imagem';
+import { Capacitor } from '@capacitor/core';
+import { Share } from '@capacitor/share';
+import { gerarStoryInstagram, salvarOuCompartilhar } from '../../../compartilhado/story-instagram';
 import { StoryItem } from '../../estruturais/modal-stories/modal-stories.component';
 import { Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
+import { EnvioService } from '../../../core/envio.service';
 import { PresenteEnviado, PresenteService, PresenteTipo } from '../../services/presente.service';
 
 /**
@@ -35,6 +39,7 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   constructor(
+    private envio: EnvioService,
     private router: Router,
     private route: ActivatedRoute,
     private toastController: ToastController,
@@ -50,9 +55,24 @@ export class HomeComponent implements OnInit, OnDestroy {
   dono?: Conta;
   perfil: Perfil | null = null;
   colegasDeMesa: Pessoa[] = [];
+  totalMesas = 0;
+  assentosMesa: { eu: boolean; pessoa: Pessoa | null }[] = [];
+
+  /** Algum parceiro ligou o garçom neste evento? */
+  get garcomAtivo(): boolean {
+    return this.backend.garcomAtivo(String(this.idEvento));
+  }
 
   // feed
   publicacoes: Publicacao[] = [];
+
+  // ---------------------------------------------------- ocultar publicação
+  /** Publicações que a pessoa escondeu do próprio feed (só neste aparelho). */
+  ocultas = new Set<string>(lerOcultas());
+  qtdOcultas = 0;
+  verOcultas = false;
+  /** Publicação com o menu "⋯" aberto. */
+  menuPub: Publicacao | null = null;
   totalParticipantes = 0;
   totalInteracoes = 0;
   coracao: string | null = null; // publicação com o coração grande (duplo toque)
@@ -83,8 +103,6 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   // fotos da festa (stories do público) — agrupadas por pessoa
   galera: { participanteId: string; nome: string; avatar: string; voce: boolean; fotos: FotoEvento[]; tudoVisto: boolean }[] = [];
-  fotosAbertas: StoryItem[] | null = null;
-  inicioFotos = 0;
   enviandoFoto = false;
 
   // capa do evento em carrossel: capa + fotos mais novas da galera
@@ -116,7 +134,24 @@ export class HomeComponent implements OnInit, OnDestroy {
     const doPerfil = [ev.donoId, ...ev.parceiros]
       .flatMap(id => this.backend.publicacoesDoPerfil(id))
       .filter(p => p.visivel !== false && !jaNoEvento.has(chave(p)));
-    return [...doEvento, ...doPerfil].sort((a, b) => b.criadoEm - a.criadoEm);
+    return this.embaralhar([...doEvento, ...doPerfil]);
+  }
+
+  /**
+   * Feed embaralhado: cada publicação ganha uma posição sorteada uma vez só
+   * (o feed não fica pulando a cada atualização; ao abrir de novo, outra ordem).
+   * Evita o mesmo autor duas vezes seguidas quando dá.
+   */
+  private ordemFeed = new Map<string, number>();
+  private embaralhar(lista: Publicacao[]): Publicacao[] {
+    for (const p of lista) if (!this.ordemFeed.has(p.id)) this.ordemFeed.set(p.id, Math.random());
+    const ordem = [...lista].sort((a, b) => this.ordemFeed.get(a.id)! - this.ordemFeed.get(b.id)!);
+    for (let i = 1; i < ordem.length; i++) {
+      if (ordem[i].autorId !== ordem[i - 1].autorId) continue;
+      const j = ordem.findIndex((x, k) => k > i && x.autorId !== ordem[i - 1].autorId);
+      if (j > 0) [ordem[i], ordem[j]] = [ordem[j], ordem[i]];
+    }
+    return ordem;
   }
 
   /** O evento está acontecendo agora? (no dia dele, não finalizado e ao vivo) */
@@ -156,6 +191,83 @@ export class HomeComponent implements OnInit, OnDestroy {
     clearInterval(this.timerSlides);
   }
 
+  // ------------------------------------------------------- compartilhar o evento
+  compartilharAberto = false;
+  gerandoStory = false;
+
+  private get linkEvento(): string {
+    return `${window.location.origin}/evento/${this.idEvento}/home`;
+  }
+
+  /** Convite pronto: "Bora? Dezembro Eletrônico com Dj Rafael · Sex, 04 de dez · 16:00 · Bar do Belo". */
+  private get convite(): string {
+    const ev = this.evento;
+    const partes = [
+      ev?.titulo ? `Bora? ${ev.titulo}${this.dono?.nome ? ' com ' + this.dono.nome : ''}` : 'Bora pro evento?',
+      [this.quando, ev?.local].filter(Boolean).join(' · '),
+      `Entra no CONNECT com o número #${this.idEvento}`,
+    ];
+    return partes.filter(Boolean).join('\n');
+  }
+
+  compartilharWhatsapp(): void {
+    const texto = `${this.convite}\n${this.linkEvento}`;
+    window.open(`https://wa.me/?text=${encodeURIComponent(texto)}`, '_blank');
+    this.compartilharAberto = false;
+  }
+
+  async compartilharStory(): Promise<void> {
+    if (this.gerandoStory || !this.evento) return;
+    this.gerandoStory = true;
+    try {
+      const blob = await gerarStoryInstagram({
+        imagem: this.evento.capa || 'assets/brand/icon.svg', modo: this.evento.tipo,
+        eventoTitulo: this.evento.titulo, eventoCodigo: this.evento.codigo,
+        artista: this.dono?.nome, local: this.evento.local,
+      });
+      const r = await salvarOuCompartilhar(blob, `connect-evento-${this.evento.codigo}.jpg`);
+      if (r === 'baixado') this.avisar('Imagem salva! Agora é só postar no seu story.');
+      this.compartilharAberto = false;
+    } catch (e: any) {
+      this.avisar(e?.message || 'Não deu pra gerar a imagem.');
+    } finally {
+      this.gerandoStory = false;
+    }
+  }
+
+  async copiarLinkEvento(): Promise<void> {
+    const texto = `${this.convite}\n${this.linkEvento}`;
+    try {
+      await navigator.clipboard.writeText(texto);
+    } catch {
+      const t = document.createElement('textarea');
+      t.value = texto;
+      document.body.appendChild(t);
+      t.select();
+      document.execCommand('copy');
+      t.remove();
+    }
+    this.compartilharAberto = false;
+    this.avisar('Convite copiado! É só colar onde quiser.');
+  }
+
+  /** Compartilhar do sistema (Telegram, e-mail, SMS…). */
+  async compartilharMais(): Promise<void> {
+    const dados = { title: this.evento?.titulo || 'CONNECT', text: this.convite, url: this.linkEvento };
+    try {
+      if (Capacitor.isNativePlatform()) await Share.share({ ...dados, dialogTitle: 'Compartilhar o evento' });
+      else if ((navigator as any).share) await (navigator as any).share(dados);
+      else return this.copiarLinkEvento();
+      this.compartilharAberto = false;
+    } catch {
+      // fechou o compartilhar
+    }
+  }
+
+  private async avisar(message: string): Promise<void> {
+    (await this.toastController.create({ message, duration: 2600 })).present();
+  }
+
   get quando(): string {
     return this.evento ? dataEvento(this.evento) : '';
   }
@@ -183,7 +295,9 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.dono = this.backend.conta(this.evento.donoId);
     this.perfil = this.perfilService.obter(c);
 
-    this.publicacoes = this.montarFeed(c);
+    const feed = this.montarFeed(c);
+    this.qtdOcultas = feed.filter(p => this.ocultas.has(p.id)).length;
+    this.publicacoes = this.verOcultas ? feed : feed.filter(p => !this.ocultas.has(p.id));
     this.carregarFotos(c);
     this.contasStories = [this.evento.donoId, ...this.evento.parceiros]
       .map(id => this.backend.conta(id))
@@ -192,9 +306,8 @@ export class HomeComponent implements OnInit, OnDestroy {
         const stories = this.backend.stories(conta.id);
         return { conta, stories, tudoVisto: stories.every(s => s.vistos.includes(this.eu)) };
       })
-      .filter(x => x.stories.length > 0)
-      // não vistos primeiro (como no Instagram)
-      .sort((a, b) => Number(a.tudoVisto) - Number(b.tudoVisto));
+      .filter(x => x.stories.length > 0);
+    this.montarFileira();
     this.totalParticipantes = this.backend.participantes(c).length;
     this.totalInteracoes =
       this.backend.pedidos(c).length + this.backend.recados(c).length + this.backend.presentes(c).length +
@@ -204,6 +317,12 @@ export class HomeComponent implements OnInit, OnDestroy {
 
     const minha = this.perfilService.mesas(c).find(m => m.numero === this.perfil?.mesa);
     this.colegasDeMesa = minha ? minha.pessoas.filter(p => !p.voce) : [];
+    this.totalMesas = this.perfilService.mesas(c).length;
+    // mesinha do card: você + até 5 da galera (mínimo 4 lugares, os vazios ficam tracejados)
+    const galera = this.colegasDeMesa.slice(0, 5).map(p => ({ eu: false, pessoa: p as Pessoa | null }));
+    const lugares = [{ eu: true, pessoa: null as Pessoa | null }, ...galera];
+    while (lugares.length < 4) lugares.push({ eu: false, pessoa: null });
+    this.assentosMesa = lugares;
 
     if (this.tipo === 'show') {
       this.topPedidos = this.backend.topPedidos(c, 3);
@@ -213,14 +332,38 @@ export class HomeComponent implements OnInit, OnDestroy {
       this.enqueteAberta = this.backend.enquetes(c).find(e => e.aberta);
       this.ultimasMsgs = this.backend.mensagens(c).slice(-3);
     }
-    if (this.tipo !== 'show') {
-      this.sorteio = this.backend.sorteios(c)[0];
-      this.verificarSeGanhei();
-    }
+    // sorteio vale pra todos os tipos (show também), se o dono deixou ligado
+    this.sorteio = this.tem('sorteio') ? this.backend.sorteios(c)[0] : undefined;
+    this.verificarSeGanhei();
     if (this.tipo === 'humor') {
       this.nivelRisadas = Math.min(100, Math.round(this.backend.reacoesRecentes(c, 30).length * 100 / 40));
       this.topTemas = this.backend.temas(c).filter(t => !t.usado).slice(0, 3);
     }
+  }
+
+  // ------------------------------------------------------------ ocultar
+  abrirMenu(pub: Publicacao): void {
+    this.menuPub = pub;
+  }
+
+  async ocultar(pub: Publicacao): Promise<void> {
+    this.menuPub = null;
+    this.ocultas.add(pub.id);
+    gravarOcultas(this.ocultas);
+    this.carregar();
+    (await this.toastController.create({ message: 'Publicação ocultada. Ela não aparece mais no seu feed.', duration: 2600 })).present();
+  }
+
+  mostrar(pub: Publicacao): void {
+    this.menuPub = null;
+    this.ocultas.delete(pub.id);
+    gravarOcultas(this.ocultas);
+    this.carregar();
+  }
+
+  alternarOcultas(): void {
+    this.verOcultas = !this.verOcultas;
+    this.carregar();
   }
 
   // ------------------------------------------------------------ autores
@@ -282,6 +425,11 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   fecharPresente(): void {
     this.presenteAberto = false;
+  }
+
+  /** O dono deixou esse recurso ligado no evento? */
+  tem(r: Recurso): boolean {
+    return recursoLigado(this.evento, r);
   }
 
   // ------------------------------------------------------------ sorteio
@@ -352,6 +500,19 @@ export class HomeComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Capa: toque na borda esquerda volta, na direita passa, no meio mostra a descrição. */
+  tocarCapa(ev: MouseEvent): void {
+    const el = ev.currentTarget as HTMLElement;
+    const x = (ev.clientX - el.getBoundingClientRect().left) / el.clientWidth;
+    if (this.slides.length > 1 && (x < .3 || x > .7)) {
+      const n = this.slides.length;
+      this.slideAtual = (this.slideAtual + (x < .3 ? n - 1 : 1)) % n;
+      this.reiniciarCarrossel();   // recomeça a contagem pra não pular logo em seguida
+      return;
+    }
+    this.infoAberta = !this.infoAberta;
+  }
+
   private reiniciarCarrossel(): void {
     clearInterval(this.timerSlides);
     if (this.slides.length < 2) return;
@@ -362,33 +523,106 @@ export class HomeComponent implements OnInit, OnDestroy {
     return s.img;
   }
 
+  /**
+   * Fileira dos stories: o seu primeiro (o botão "Seu story" + as suas fotos),
+   * depois artista, bar e a galera pela hora da última postagem (mais nova antes).
+   */
+  fileiraStories: { id: string; quando: number; tag?: string; conta?: { conta: Conta; stories: Story[]; tudoVisto: boolean }; galera?: HomeComponent['galera'][number] }[] = [];
+
+  minhaGalera?: HomeComponent['galera'][number];
+  /** Joguinho aberto (tela cheia). */
+  jogoAberto?: 'ritmo' | 'memoria' | 'holofote';
+
+  private montarFileira(): void {
+    const ultimo = (xs: { criadoEm: number }[]) => Math.max(0, ...xs.map(x => x.criadoEm));
+    const contas = this.contasStories.map(cs => ({
+      id: 'c' + cs.conta.id, quando: ultimo(cs.stories), conta: cs,
+      tag: cs.conta.id === this.evento?.donoId ? 'artista' : 'parceiro',
+    }));
+    const galera = this.galera.map(g => ({ id: 'g' + g.participanteId, quando: ultimo(g.fotos), galera: g }));
+    // as suas fotos ficam na bolinha "Seu story" (não repete)
+    this.minhaGalera = this.galera.find(g => g.voce);
+    this.fileiraStories = [...contas, ...galera.filter(g => !g.galera.voce)].sort((a, b) => b.quando - a.quando);
+  }
+
+  trackFileira(_: number, it: { id: string }) {
+    return it.id;
+  }
+
   trackGalera(_: number, g: { participanteId: string }) {
     return g.participanteId;
   }
 
-  abrirFotosDe(g: { nome: string; voce: boolean; fotos: FotoEvento[] }): void {
+  abrirFotosDe(g: { participanteId: string; nome: string; voce: boolean; fotos: FotoEvento[] }, noFim = false): void {
     if (this.arrastou) return;
-    this.fotosAbertas = g.fotos.map(f => ({ id: f.id, title: g.voce ? 'Você' : g.nome, img: f.imagem, criadoEm: f.criadoEm, meu: f.participanteId === this.eu }));
+    this.storiesAbertos = g.fotos.map(f => ({ id: f.id, title: g.voce ? 'Você' : g.nome, img: f.imagem, criadoEm: f.criadoEm, meu: f.participanteId === this.eu }));
     const i = g.fotos.findIndex(f => !f.vistos.includes(this.eu));
-    this.inicioFotos = i >= 0 ? i : 0;
+    this.inicioStories = noFim ? g.fotos.length - 1 : i >= 0 ? i : 0;
+    this.alvoAberto = 'foto';
+    this.abertoId = g.voce ? 'meu' : 'g' + g.participanteId;
+  }
+
+  // ------------------------------------- stories em sequência (igual Instagram)
+  /** Bolinha aberta agora ('meu', 'c<conta>' ou 'g<pessoa>'). */
+  abertoId?: string;
+  alvoAberto: 'story' | 'foto' = 'story';
+
+  /** Ordem da fileira: o seu primeiro, depois artista/parceiros/galera pela hora. */
+  private get sequenciaStories(): { id: string; conta?: { conta: Conta; stories: Story[] }; galera?: HomeComponent['galera'][number] }[] {
+    const meu = this.minhaGalera ? [{ id: 'meu', galera: this.minhaGalera }] : [];
+    return [...meu, ...this.fileiraStories];
+  }
+
+  /** Acabou (ou voltou antes do começo): abre a pessoa seguinte/anterior; no fim da fileira, fecha. */
+  pularPessoa(passo: 1 | -1): void {
+    const seq = this.sequenciaStories;
+    const i = seq.findIndex(x => x.id === this.abertoId);
+    const prox = i >= 0 ? seq[i + passo] : undefined;
+    if (!prox) {
+      if (passo === 1) this.fecharStories();
+      return; // voltar no primeiro de todos: fica onde está
+    }
+    if (prox.conta) this.abrirStoriesDe(prox.conta, passo === -1);
+    else if (prox.galera) this.abrirFotosDe(prox.galera, passo === -1);
+  }
+
+  fecharStories(): void {
+    this.storiesAbertos = null;
+    this.abertoId = undefined;
+  }
+
+  vistoAberto(s: StoryItem): void {
+    if (this.alvoAberto === 'foto') this.marcarFotoVista(s); else this.marcarVisto(s);
   }
 
   marcarFotoVista(s: StoryItem): void {
     this.backend.verFoto(String(s.id), this.eu);
   }
 
-  /** "Seu story": tira/escolhe a foto e manda pros stories da festa (e pra capa). */
-  async enviarFotoStory(ev: Event): Promise<void> {
+  /** "Seu story": escolhe a foto → abre o editor (filtro, texto, adesivo, moldura). */
+  arquivoStory?: File;
+
+  get dadosEditor() {
+    return { titulo: this.evento?.titulo || '', codigo: String(this.idEvento || ''), local: this.evento?.local || '' };
+  }
+
+  escolherFotoStory(ev: Event): void {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta"
     const input = ev.target as HTMLInputElement;
     const arq = input.files?.[0];
     input.value = '';
+    if (arq && this.perfilService.participante(this.idEvento)) this.arquivoStory = arq;
+  }
+
+  /** Saiu do editor: manda pros stories da festa (e pra capa). */
+  async publicarFotoStory(imagem: string): Promise<void> {
+    this.arquivoStory = undefined;
     const p = this.perfilService.participante(this.idEvento);
-    if (!arq || !p) return;
+    if (!p) return;
     this.enviandoFoto = true;
     try {
-      const imagem = await reduzirImagem(arq, 900);
       this.backend.enviarFoto(String(this.idEvento), p, imagem);
-      (await this.toastController.create({ message: 'Sua foto tá nos stories da festa (e passando na capa)!', duration: 2500, position: 'top' })).present();
+      this.envio.enviado('Foto enviada!', { sub: 'Já está nos stories da festa', img: imagem });
     } catch {
       (await this.toastController.create({ message: 'Não deu pra usar essa foto. Tenta outra?', duration: 2500, position: 'top' })).present();
     }
@@ -396,15 +630,17 @@ export class HomeComponent implements OnInit, OnDestroy {
   }
 
   /** Abre os stories de uma conta (começa no primeiro não visto). */
-  abrirStoriesDe(item: { conta: Conta; stories: Story[] }): void {
+  abrirStoriesDe(item: { conta: Conta; stories: Story[] }, noFim = false): void {
     if (this.arrastou) return;
+    this.alvoAberto = 'story';
+    this.abertoId = 'c' + item.conta.id;
     this.storiesAbertos = item.stories.map(s => ({
-      id: s.id, title: item.conta.nome, img: s.imagem, texto: s.texto,
+      id: s.id, title: item.conta.nome, img: s.imagem, texto: s.texto, estilo: s.estilo,
       avatar: item.conta.foto, emoji: item.conta.emoji, criadoEm: s.criadoEm,
       meu: item.conta.id === this.eu, // o artista vendo o próprio story
     }));
     const primeiroNaoVisto = item.stories.findIndex(s => !s.vistos.includes(this.eu));
-    this.inicioStories = primeiroNaoVisto >= 0 ? primeiroNaoVisto : 0;
+    this.inicioStories = noFim ? item.stories.length - 1 : primeiroNaoVisto >= 0 ? primeiroNaoVisto : 0;
   }
 
   inicioStories = 0;
@@ -433,4 +669,15 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.isDragging = false;
     setTimeout(() => this.arrastou = false);
   }
+}
+
+/** Ocultas ficam guardadas no aparelho (é uma preferência de quem vê, não muda nada pra mais ninguém). */
+const CHAVE_OCULTAS = 'cf-pubs-ocultas';
+
+function lerOcultas(): string[] {
+  try { return JSON.parse(localStorage.getItem(CHAVE_OCULTAS) || '[]'); } catch { return []; }
+}
+
+function gravarOcultas(ids: Set<string>): void {
+  try { localStorage.setItem(CHAVE_OCULTAS, JSON.stringify([...ids].slice(-500))); } catch { }
 }

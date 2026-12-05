@@ -1,0 +1,160 @@
+<div class="cf-page">
+  <!-- topo próprio (estilo Direct): voltar · com quem · ação -->
+  <header class="dm-topo">
+    <button type="button" class="dm-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+
+    <ng-container *ngIf="naConversaDoArtista">
+      <div class="dm-quem">
+        <span class="cf-avatar dm-av dm-av-artista">
+          <img *ngIf="artista?.foto" [src]="artista?.foto" alt="">
+          <span *ngIf="!artista?.foto" class="cf-avatar-ini">{{ artista?.emoji || inicial(outraNome) }}</span>
+        </span>
+        <span class="dm-quem-texto">
+          <b>{{ outraNome }} <span class="dm-selo-artista"><ion-icon name="mic"></ion-icon> Artista</span></b>
+          <small>Evento #{{ codigo }}</small>
+        </span>
+      </div>
+      <span class="dm-btn" aria-hidden="true"></span>
+    </ng-container>
+    <ng-container *ngIf="pessoaId && !naConversaDoArtista; else tituloLista">
+      <div class="dm-quem">
+        <span class="cf-avatar dm-av">
+          <img *ngIf="outra?.foto" [src]="outra?.foto" alt="">
+          <span *ngIf="!outra?.foto" class="cf-avatar-ini">{{ outra?.emoji || inicial(outraNome) }}</span>
+          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo>
+        </span>
+        <span class="dm-quem-texto">
+          <b>{{ outraNome }}</b>
+          <small>{{ outra?.mesa ? 'Mesa ' + outra?.mesa + ' · ' : '' }}Evento #{{ codigo }}</small>
+        </span>
+      </div>
+      <button type="button" class="dm-btn" (click)="menuAberto = true" aria-label="Opções da conversa"><ion-icon name="ellipsis-horizontal"></ion-icon></button>
+    </ng-container>
+    <ng-template #tituloLista>
+      <ng-container *ngIf="!pessoaId">
+      <b class="dm-titulo">Mensagens</b>
+      <button type="button" class="dm-btn" (click)="novaAberta = true" aria-label="Nova conversa"><ion-icon name="create-outline"></ion-icon></button>
+      </ng-container>
+    </ng-template>
+  </header>
+
+  <!-- =============================================== LISTA DE CONVERSAS -->
+  <main *ngIf="!pessoaId" class="cf-wrap dm-lista">
+    <p class="dm-aviso"><ion-icon name="lock-closed-outline"></ion-icon> Só você e a outra pessoa veem a conversa.</p>
+
+    <button *ngIf="ultimaDoArtista as u" type="button" class="conversa conversa-artista" [class.nova]="artistaNaoLidas" (click)="abrir('artista')">
+      <span class="cf-avatar">
+        <img *ngIf="artista?.foto" [src]="artista?.foto" alt="">
+        <span *ngIf="!artista?.foto" class="cf-avatar-ini">{{ artista?.emoji || inicial(artista?.nome) }}</span>
+      </span>
+      <span class="conversa-texto">
+        <b>{{ artista?.nome || 'Artista' }} <span class="dm-selo-artista"><ion-icon name="mic"></ion-icon> Artista</span></b>
+        <small>{{ u.texto }} · {{ u.criadoEm | tempo }}</small>
+      </span>
+      <span *ngIf="artistaNaoLidas" class="conversa-badge">{{ artistaNaoLidas }}</span>
+    </button>
+
+    <button type="button" *ngFor="let c of conversas" class="conversa" [class.nova]="c.naoLidas" (click)="abrir(c.pessoaId)">
+      <span class="cf-avatar">
+        <img *ngIf="c.foto" [src]="c.foto" alt="">
+        <span *ngIf="!c.foto" class="cf-avatar-ini">{{ c.emoji || inicial(c.nome) }}</span>
+        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="c.pessoaId"></app-semaforo>
+      </span>
+      <span class="conversa-texto">
+        <b>{{ c.nome }}</b>
+        <small>{{ c.ultima.de === eu ? 'Você: ' : '' }}{{ c.ultima.texto }} · {{ c.ultima.criadoEm | tempo }}</small>
+      </span>
+      <span *ngIf="c.naoLidas" class="conversa-badge">{{ c.naoLidas }}</span>
+    </button>
+
+    <div *ngIf="!conversas.length && !doArtista.length" class="dm-vazio">
+      <span class="dm-vazio-icone"><ion-icon name="paper-plane-outline"></ion-icon></span>
+      <b>Nenhuma conversa ainda</b>
+      <span>Chama alguém do evento no privado. Também dá pra tocar no nome da pessoa nos recados, músicas e mesas.</span>
+      <button type="button" class="cf-btn cf-btn--sm" (click)="novaAberta = true"><ion-icon name="create-outline"></ion-icon> Nova conversa</button>
+    </div>
+  </main>
+
+  <!-- ===================================================== CONVERSA -->
+  <main *ngIf="naConversaDoArtista" class="cf-wrap dm-conversa">
+    <ng-container *ngFor="let m of doArtista; let i = index">
+      <span *ngIf="i === 0 || m.criadoEm - doArtista[i - 1].criadoEm > 300000" class="dm-hora">{{ m.criadoEm | tempo }}</span>
+      <div class="bolha">{{ m.texto }}</div>
+    </ng-container>
+    <p *ngIf="!doArtista.length" class="dm-aviso">Nenhuma mensagem do artista ainda.</p>
+    <span #fimConversa></span>
+  </main>
+
+  <p *ngIf="naConversaDoArtista" class="dm-so-artista">
+    <ion-icon name="lock-closed-outline"></ion-icon> Só o artista manda mensagens aqui. Pra falar com ele, use os recados ou os pedidos.
+  </p>
+
+  <main *ngIf="pessoaId && !naConversaDoArtista" class="cf-wrap dm-conversa">
+    <div *ngIf="!mensagens.length" class="dm-comeco">
+      <span class="cf-avatar dm-av-grande">
+        <img *ngIf="outra?.foto" [src]="outra?.foto" alt="">
+        <span *ngIf="!outra?.foto" class="cf-avatar-ini">{{ outra?.emoji || inicial(outraNome) }}</span>
+      </span>
+      <b>{{ outraNome }}</b>
+      <span>Manda um oi! Só vocês dois veem essa conversa.</span>
+    </div>
+
+    <ng-container *ngFor="let m of mensagens; let i = index">
+      <span *ngIf="mostraHora(i)" class="dm-hora">{{ m.criadoEm | tempo }}</span>
+      <div class="bolha" [class.minha]="m.de === eu" [class.enviando]="m.id.startsWith('tmp-')">{{ m.texto }}</div>
+    </ng-container>
+    <span #fimConversa></span>
+  </main>
+
+  <div *ngIf="pessoaId && !naConversaDoArtista && bloqueada" class="dm-bloqueada">
+    <span><ion-icon name="ban-outline"></ion-icon> Você bloqueou {{ outraNome }}. Vocês não conseguem conversar.</span>
+    <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="desbloquear()">Desbloquear</button>
+  </div>
+
+  <form *ngIf="pessoaId && !naConversaDoArtista && !bloqueada" class="dm-escrever" (ngSubmit)="enviar()" autocomplete="off">
+    <input name="texto" class="cf-field" [(ngModel)]="texto" placeholder="Mensagem…" maxlength="500" enterkeyhint="send">
+    <button type="submit" class="dm-enviar" [disabled]="!texto.trim()" aria-label="Enviar"><ion-icon name="paper-plane"></ion-icon></button>
+  </form>
+</div>
+
+<!-- opções da conversa: bloquear / desbloquear -->
+<div *ngIf="menuAberto" class="sheet" appFechaNoVoltar (voltar)="menuAberto = false">
+  <div class="sheet-overlay" (click)="menuAberto = false"></div>
+  <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Opções da conversa">
+    <span class="sheet-grip"></span>
+    <b class="sheet-titulo">{{ outraNome }}</b>
+    <button *ngIf="!bloqueada" type="button" class="opcao-dm perigo" (click)="bloquear()">
+      <ion-icon name="ban-outline"></ion-icon>
+      <span><b>Bloquear</b><small>Não recebe mais mensagens dessa pessoa</small></span>
+    </button>
+    <button *ngIf="bloqueada" type="button" class="opcao-dm" (click)="desbloquear()">
+      <ion-icon name="lock-open-outline"></ion-icon>
+      <span><b>Desbloquear</b><small>Vocês voltam a poder conversar</small></span>
+    </button>
+    <button type="button" class="opcao-dm" (click)="menuAberto = false">
+      <ion-icon name="close-outline"></ion-icon><span><b>Cancelar</b></span>
+    </button>
+  </section>
+</div>
+
+<!-- nova conversa: escolher alguém do evento -->
+<div *ngIf="novaAberta" class="sheet" appFechaNoVoltar (voltar)="novaAberta = false">
+  <div class="sheet-overlay" (click)="novaAberta = false"></div>
+  <section class="sheet-panel" role="dialog" aria-modal="true" aria-label="Nova conversa">
+    <span class="sheet-grip"></span>
+    <b class="sheet-titulo">Nova conversa</b>
+    <input class="cf-field" [(ngModel)]="buscaPessoa" placeholder="Buscar pelo nome" aria-label="Buscar pessoa">
+    <div class="pessoas">
+      <button type="button" *ngFor="let p of pessoasFiltradas" class="pessoa" (click)="abrir(p.id)">
+        <span class="cf-avatar">
+          <img *ngIf="p.foto" [src]="p.foto" alt="">
+          <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
+          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.id"></app-semaforo>
+        </span>
+        <span class="conversa-texto"><b>{{ p.nome }}</b><small *ngIf="p.mesa">Mesa {{ p.mesa }}</small></span>
+        <ion-icon name="chevron-forward"></ion-icon>
+      </button>
+      <p *ngIf="!pessoasFiltradas.length" class="dm-aviso">Ninguém encontrado.</p>
+    </div>
+  </section>
+</div>

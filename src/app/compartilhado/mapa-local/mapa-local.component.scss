@@ -83,7 +83,7 @@
 
 .ml-mapa {
   height: 240px;
-  border-radius: 14px;
+  border-radius: var(--cf-radius);
   overflow: hidden;
   border: 1px solid var(--cf-border);
   background: var(--cf-surface-2);

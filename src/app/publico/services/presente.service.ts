@@ -55,10 +55,13 @@ export class PresenteService {
     }));
   }
 
-  enviar(idEvento: any, de: string, tipo: PresenteTipo): void {
+  /** Manda o presente. Sem conta não manda (abre "Crie sua conta") e devolve false. */
+  enviar(idEvento: any, de: string, tipo: PresenteTipo): boolean {
+    if (!this.backend.exigirConta()) return false; // sem conta: abre "Crie sua conta"
     const codigo = String(idEvento);
     const p = this.backend.participante(this.sessao.pessoaId, codigo)
       || { id: this.sessao.pessoaId, codigo, nome: de, mesa: null, criadoEm: Date.now() };
     this.backend.presentear(codigo, p, tipo.emoji, tipo.nome);
+    return true;
   }
 }

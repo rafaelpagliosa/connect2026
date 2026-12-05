@@ -49,6 +49,34 @@
       </p>
     </section>
 
+    <!-- Vídeo do telão (um por artista, vale pra todos os eventos) -->
+    <section *ngIf="conta.papel !== 'parceiro'" class="video-telao">
+      <h2 class="org-secao-titulo">Vídeo do telão <small>· fundo do telão nos seus eventos</small></h2>
+      <div class="vt-card">
+        <div class="vt-previa">
+          <video *ngIf="conta.videoTelao" [src]="conta.videoTelao" autoplay muted loop playsinline preload="metadata"></video>
+          <span *ngIf="!conta.videoTelao" class="vt-vazio"><ion-icon name="videocam-outline"></ion-icon></span>
+          <span *ngIf="enviandoVideo" class="vt-enviando">
+            <b>{{ progressoVideo }}%</b>
+            <span class="vt-barra"><i [style.width.%]="progressoVideo"></i></span>
+          </span>
+        </div>
+        <div class="vt-info">
+          <b>{{ conta.videoTelao ? 'Seu vídeo está no telão' : 'Coloque um vídeo seu no telão' }}</b>
+          <small>Um loop curto do seu show (até 60 s, sem som). MP4, WebM ou MOV com até 30 MB. Só aparece no telão — não gasta a internet da galera.</small>
+          <div class="vt-acoes">
+            <label class="cf-btn cf-btn--sm" [class.desligado]="enviandoVideo">
+              <ion-icon name="cloud-upload-outline"></ion-icon> {{ conta.videoTelao ? 'Trocar vídeo' : 'Subir vídeo' }}
+              <input type="file" accept="video/mp4,video/webm,video/quicktime" (change)="escolherVideo($event)" [disabled]="enviandoVideo" hidden>
+            </label>
+            <button *ngIf="conta.videoTelao && !enviandoVideo" type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="removerVideo()">
+              <ion-icon name="trash-outline"></ion-icon> Remover
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
     <!-- Stories no ar (24h) -->
     <section *ngIf="stories.length" class="meus-stories">
       <h2 class="org-secao-titulo">Seus stories <small>· somem em 24h</small></h2>
@@ -91,7 +119,7 @@
   <app-org-footer></app-org-footer>
 </div>
 
-<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories" modo=""
+<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories" modo="" alvo="story" [souAutor]="true"
   (fechar)="storiesAbertos = null"></app-modal-stories>
 
 <!-- Publicação pronta aberta -->

@@ -1,0 +1,24 @@
+<div class="arte" [ngClass]="classes" (pointermove)="moveu($event)" (pointerup)="soltou()" (pointercancel)="soltou()"
+  (pointerdown)="editavel && selecionadoChange.emit(undefined)">
+  <div *ngIf="fundoCss" class="arte-fundo" [style.background]="fundoCss"></div>
+  <img *ngIf="imagem && !camadas" class="arte-img" [src]="imagem" alt="" [style.filter]="filtroCss" draggable="false">
+
+  <!-- adesivos do evento (em fila ou cada um onde foi arrastado) -->
+  <div class="arte-adesivos" *ngIf="estilo?.adesivos?.length">
+    <span *ngIf="tem('aovivo') && evento?.aoVivo !== false" class="adesivo aovivo" data-a="aovivo" [ngStyle]="posAdesivo('aovivo')"
+      [class.sel]="selecionado === 'a:aovivo'" (pointerdown)="apertou($event, 'a:aovivo')"><i></i> AO VIVO</span>
+    <span *ngIf="tem('evento')" class="adesivo par" data-a="evento" [ngStyle]="posAdesivo('evento')"
+      [class.sel]="selecionado === 'a:evento'" (pointerdown)="apertou($event, 'a:evento')">#{{ evento?.codigo || '0000' }}{{ evento?.titulo ? ' · ' + evento?.titulo : '' }}</span>
+    <span *ngIf="tem('hora') && (quando || !evento)" class="adesivo" data-a="hora" [ngStyle]="posAdesivo('hora')"
+      [class.sel]="selecionado === 'a:hora'" (pointerdown)="apertou($event, 'a:hora')"><ion-icon name="time-outline"></ion-icon> {{ quando || 'Sex, 20:00' }}</span>
+    <span *ngIf="tem('local') && (evento?.local || !evento)" class="adesivo par" data-a="local" [ngStyle]="posAdesivo('local')"
+      [class.sel]="selecionado === 'a:local'" (pointerdown)="apertou($event, 'a:local')"><ion-icon name="location-outline"></ion-icon> {{ evento?.local || 'Local do evento' }}</span>
+  </div>
+
+  <!-- emojis soltos -->
+  <span *ngFor="let m of estilo?.em || []; let i = index" class="arte-emoji" [ngStyle]="pos(m)" [class.sel]="selecionado === 'e:' + i"
+    (pointerdown)="apertou($event, 'e:' + i)">{{ m.e }}</span>
+
+  <p *ngIf="texto" class="arte-texto" [class.escuro]="corTexto === '#0B0B0F'" [style.--cor]="corTexto" [ngStyle]="pos(estilo?.tx)"
+    [class.sel]="selecionado === 'texto'" (pointerdown)="apertou($event, 'texto')"><span>{{ texto }}</span></p>
+</div>

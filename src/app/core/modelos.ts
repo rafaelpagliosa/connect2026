@@ -31,6 +31,8 @@ export interface Conta {
   foto?: string;
   emoji?: string;
   redes?: Redes;
+  /** Vídeo curto (loop, sem som) que vira o fundo do telão nos eventos do artista. */
+  videoTelao?: string;
   criadoEm: number;
 }
 
@@ -51,6 +53,126 @@ export interface Evento {
   aoVivo: boolean;
   encerradoEm?: number; // quando o dono finalizou (evento encerrado)
   criadoEm: number;
+  /** Recursos que o dono desligou ({ recados: false }). O que não está aqui = ligado. */
+  recursos?: Partial<Record<Recurso, boolean>>;
+}
+
+/** Recursos do evento que o dono pode ligar/desligar. */
+export type Recurso = 'pedidos' | 'recados' | 'presentes' | 'fotos' | 'mesas' | 'chat' | 'enquetes' | 'rapida'
+  | 'reacoes' | 'temas' | 'sorteio' | 'privado' | 'semaforo';
+
+export interface InfoRecurso { id: Recurso; nome: string; icone: string; desc: string; }
+
+const R: Record<Recurso, InfoRecurso> = {
+  pedidos: { id: 'pedidos', nome: 'Pedidos de música', icone: 'musical-notes-outline', desc: 'A galera pede e dá hype nas músicas' },
+  recados: { id: 'recados', nome: 'Recados', icone: 'chatbubble-ellipses-outline', desc: 'Mural de salves pro artista e pras mesas' },
+  presentes: { id: 'presentes', nome: 'Presentes', icone: 'gift-outline', desc: 'Emojis de presente que aparecem no telão' },
+  fotos: { id: 'fotos', nome: 'Fotos da galera', icone: 'camera-outline', desc: 'O público manda fotos pros stories e pro telão' },
+  mesas: { id: 'mesas', nome: 'Mesas', icone: 'restaurant-outline', desc: 'Pede o número da mesa e mostra quem está em cada uma' },
+  chat: { id: 'chat', nome: 'Chat ao vivo', icone: 'chatbubbles-outline', desc: 'Perguntas e conversa com o palestrante' },
+  enquetes: { id: 'enquetes', nome: 'Enquetes', icone: 'stats-chart-outline', desc: 'Votações em tempo real' },
+  rapida: { id: 'rapida', nome: 'Resposta rápida', icone: 'flash-outline', desc: 'Pergunta de Sim/Não na tela de todo mundo' },
+  reacoes: { id: 'reacoes', nome: 'Reações', icone: 'happy-outline', desc: 'Risadas e aplausos ao vivo' },
+  temas: { id: 'temas', nome: 'Temas', icone: 'bulb-outline', desc: 'A plateia sugere o assunto da piada' },
+  sorteio: { id: 'sorteio', nome: 'Sorteio de brindes', icone: 'ticket-outline', desc: 'Sorteios ao vivo entre quem está no evento' },
+  privado: { id: 'privado', nome: 'Mensagens privadas', icone: 'paper-plane-outline', desc: 'A galera conversa no privado entre si' },
+  semaforo: { id: 'semaforo', nome: 'Semáforo', icone: 'heart-half-outline', desc: 'Cada um mostra se está solteiro(a) ou comprometido(a)' },
+};
+
+/** Recursos de cada tipo de evento (na ordem em que aparecem pro dono). */
+export const RECURSOS_POR_TIPO: Record<TipoEvento, InfoRecurso[]> = {
+  show: [R.pedidos, R.recados, R.presentes, R.fotos, R.mesas, R.sorteio, R.privado, R.semaforo],
+  palestra: [R.chat, R.enquetes, R.rapida, R.sorteio, R.privado, R.semaforo],
+  humor: [R.reacoes, R.temas, R.rapida, R.sorteio, R.privado, R.semaforo],
+};
+
+/** Tela do público que depende de um recurso (pra esconder a aba e barrar o acesso). */
+export const RECURSO_DA_ROTA: Record<string, Recurso> = {
+  musicas: 'pedidos', comentarios: 'recados', fotos: 'fotos', mesas: 'mesas', chat: 'chat',
+  enquetes: 'enquetes', reacoes: 'reacoes', temas: 'temas', mensagens: 'privado',
+};
+
+/** O recurso está ligado nesse evento? (padrão: ligado) */
+export function recursoLigado(ev: Evento | undefined | null, r: Recurso): boolean {
+  // o semáforo é o único que vem DESLIGADO: só aparece se o artista ligar
+  if (r === 'semaforo') return ev?.recursos?.semaforo === true;
+  return ev?.recursos?.[r] !== false;
+}
+
+/** Perfil salvo na conta do público (preenche a entrada de cada evento). Só o dono lê. */
+export interface PerfilSalvo {
+  nome?: string;
+  foto?: string;
+  emoji?: string;
+  redes?: Redes;
+  nascimento?: string;   // 'AAAA-MM-DD'
+  semaforo?: Semaforo;
+  bio?: string;
+  handle?: string;       // @ (único no CONNECT)
+  aceite?: 'S';          // aceitou Termos + Política ao criar a conta (a hora o banco grava)
+}
+
+// ---------------------------------------------------------------- selos
+/** Selo por interações no evento (pedidos, recados, chat, curtidas, votos, presentes…). */
+export interface NivelSelo { id: 'bronze' | 'prata' | 'ouro' | 'platina' | 'diamante'; nome: string; min: number; }
+
+export const NIVEIS_SELO: NivelSelo[] = [
+  { id: 'bronze', nome: 'Bronze', min: 10 },
+  { id: 'prata', nome: 'Prata', min: 20 },
+  { id: 'ouro', nome: 'Ouro', min: 30 },
+  { id: 'platina', nome: 'Platina', min: 40 },
+  { id: 'diamante', nome: 'Diamante', min: 50 },
+];
+
+/** Selo atual pra uma quantidade de interações (abaixo de 10: nenhum). */
+export function seloPara(interacoes: number): NivelSelo | undefined {
+  return [...NIVEIS_SELO].reverse().find(n => interacoes >= n.min);
+}
+
+/** Próximo selo e quanto falta (no Diamante: undefined). */
+export function proximoSelo(interacoes: number): { nivel: NivelSelo; faltam: number } | undefined {
+  const n = NIVEIS_SELO.find(x => interacoes < x.min);
+  return n ? { nivel: n, faltam: n.min - interacoes } : undefined;
+}
+
+/** Transforma um texto num @ válido (minúsculas, sem acento, só letras, números, . e _). */
+export function paraHandle(txt: string): string {
+  return (txt || '').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/[^a-z0-9._]/g, '').slice(0, 30);
+}
+
+/** Semáforo: como a pessoa está (aparece ao lado do nome e do avatar). */
+export type Semaforo = 'solteiro' | 'comprometido';
+export const SEMAFORO: Record<Semaforo, { rotulo: string; cor: string }> = {
+  solteiro: { rotulo: 'Solteiro(a)', cor: '#22C55E' },
+  comprometido: { rotulo: 'Comprometido(a)', cor: '#F43F5E' },
+};
+
+/** Mensagem privada entre duas pessoas do mesmo evento. */
+// ---------------------------------------------------------------- garçom
+export type StatusChamado = 'aberto' | 'a_caminho' | 'atendido' | 'cancelado';
+
+/** Chamado de garçom feito da mesa (o parceiro do evento atende). */
+export interface ChamadoGarcom {
+  id: string;
+  codigo: string;
+  participanteId: string;
+  nome: string;
+  mesa: number;
+  pedido?: string;      // "2 águas", "a conta, por favor"…
+  status: StatusChamado;
+  criadoEm: number;
+}
+
+export interface MensagemPrivada {
+  id: string;
+  codigo: string;
+  de: string;
+  para: string;
+  deNome: string;
+  texto: string;
+  criadoEm: number;
+  lida: boolean;
 }
 
 /** Pessoa do público dentro de um evento. */
@@ -66,14 +188,24 @@ export interface Participante {
   criadoEm: number;
   nascimento?: string;              // 'AAAA-MM-DD' (privado: só a pessoa e o dono do evento)
   status?: 'ativo' | 'bloqueado';   // bloqueado = restringido pelo dono (não interage)
+  redes?: Redes;                    // redes sociais (a galera do evento vê)
+  semaforo?: Semaforo;              // solteiro / comprometido (só com o recurso ligado)
+  bio?: string;                     // frase curta do perfil (até 160)
+  handle?: string;                  // @ da conta do público
   sincronizado?: boolean;           // já confirmado no banco (cache local)
 }
 
-/** Dados privados do artista/organizador (CPF, endereço…). Só a própria conta vê. */
+/**
+ * Dados privados da conta (só ela vê).
+ * Artista/palestrante/comediante: pessoa física (CPF + nascimento).
+ * Parceiro: empresa (razão social em nomeCompleto + nome fantasia + CNPJ).
+ */
 export interface CadastroCompleto {
-  nomeCompleto: string;
-  cpf: string;          // só números
-  nascimento: string;   // 'AAAA-MM-DD'
+  nomeCompleto: string; // nome completo (pessoa) ou razão social (empresa)
+  cpf?: string;         // só números (pessoa física)
+  nascimento?: string;  // 'AAAA-MM-DD' (pessoa física)
+  cnpj?: string;        // só números (parceiro)
+  nomeFantasia?: string; // parceiro
   telefone: string;     // só números (DDD + número)
   cep: string;          // só números
   logradouro: string;
@@ -85,6 +217,15 @@ export interface CadastroCompleto {
 }
 
 /** Idade (anos completos) a partir de 'AAAA-MM-DD'. */
+/** Idade mínima pra entrar num evento. */
+export const IDADE_MINIMA = 18;
+
+/** Maior data de nascimento aceita hoje (quem nasceu até esse dia já tem a idade mínima). */
+export function nascimentoMaximo(hoje = new Date()): string {
+  const d = new Date(hoje.getFullYear() - IDADE_MINIMA, hoje.getMonth(), hoje.getDate());
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+}
+
 export function idade(nascimento?: string): number | undefined {
   if (!nascimento) return undefined;
   const [a, m, d] = nascimento.split('-').map(Number);
@@ -139,6 +280,29 @@ export interface Recado {
   texto: string;
   curtidas: string[];
   criadoEm: number;
+  /** Fixado no topo pelo dono do evento (quando). */
+  fixadoEm?: number;
+}
+
+/** Chat da equipe do evento (dono + parceiros). */
+export interface MensagemEquipe {
+  id: string;
+  codigo: string;
+  de: string;
+  deNome: string;
+  texto: string;
+  criadoEm: number;
+}
+
+/** Mensagem do artista (dono do evento) pra uma pessoa — só de ida. */
+export interface MensagemArtista {
+  id: string;
+  codigo: string;
+  de: string;
+  para: string;
+  texto: string;
+  criadoEm: number;
+  lida: boolean;
 }
 
 export interface Presente {
@@ -203,11 +367,74 @@ export interface FotoEvento {
 
 // ---------------------------------------------------------------- stories
 /** Story de uma conta (artista/palestrante/comediante/parceiro). Some em 24h. */
+// ------------------------------------------------- reações (publicação/story/foto)
+export type AlvoReacao = 'publicacao' | 'story' | 'foto';
+export const EMOJIS_REACAO = ['❤️', '🔥', '😂', '😮', '👏', '🙌'] as const;
+
+// ------------------------------------------------- estilo do story (organizador)
+export type FonteStory = 'moderna' | 'forte' | 'classica' | 'neon' | 'maquina';
+export type FiltroStory = 'normal' | 'pb' | 'quente' | 'frio' | 'vivo' | 'noite';
+export type AdesivoStory = 'evento' | 'hora' | 'local' | 'aovivo';
+
+export interface EstiloStory {
+  fundo?: string;                    // story só de texto: id do fundo (FUNDOS_STORY)
+  fonte?: FonteStory;
+  cor?: string;                      // cor do texto
+  destaque?: 'nada' | 'caixa' | 'sombra';
+  posicao?: 'topo' | 'meio' | 'base';
+  tamanho?: 'p' | 'm' | 'g';
+  filtro?: FiltroStory;
+  adesivos?: AdesivoStory[];
+  /** Posição livre do texto (arrastado no editor). x/y = centro em % do story; r = graus; s = escala. */
+  tx?: PosStory;
+  /** Posição livre de cada adesivo do evento. */
+  ap?: Partial<Record<AdesivoStory, PosStory>>;
+  /** Emojis soltos no story. */
+  em?: (PosStory & { e: string })[];
+}
+
+export interface PosStory {
+  x: number;
+  y: number;
+  r?: number;
+  s?: number;
+}
+
+export const EMOJIS_STORY = ['🔥', '🎉', '🎶', '❤️', '😎', '🍻', '🥂', '🍾', '✨', '🙌', '💃', '🕺', '🎧', '🤘', '😍', '🤩',
+  '👑', '💥', '⚡', '🌙', '🎤', '📸', '💯', '🥳', '🪩', '🎸', '⭐', '🫶'];
+
+/** Fundos prontos pro story só de texto. */
+export const FUNDOS_STORY: Record<string, { nome: string; css: string }> = {
+  noite: { nome: 'Noite', css: 'linear-gradient(160deg, #0f172a 0%, #1e1b4b 55%, #312e81 100%)' },
+  neon: { nome: 'Neon', css: 'linear-gradient(150deg, #00c6ff 0%, #0072ff 50%, #7c3aed 100%)' },
+  por_do_sol: { nome: 'Pôr do sol', css: 'linear-gradient(160deg, #f97316 0%, #ec4899 55%, #7c3aed 100%)' },
+  festa: { nome: 'Festa', css: 'linear-gradient(150deg, #22c55e 0%, #06b6d4 50%, #6366f1 100%)' },
+  fogo: { nome: 'Fogo', css: 'linear-gradient(160deg, #7f1d1d 0%, #dc2626 50%, #f59e0b 100%)' },
+  preto: { nome: 'Preto', css: '#0b0b0f' },
+  branco: { nome: 'Branco', css: '#f5f5f4' },
+};
+
+export const FONTES_STORY: Record<FonteStory, string> = {
+  moderna: 'Moderna', forte: 'Forte', classica: 'Clássica', neon: 'Neon', maquina: 'Máquina',
+};
+
+export const FILTROS_STORY: Record<FiltroStory, { nome: string; css: string }> = {
+  normal: { nome: 'Normal', css: 'none' },
+  pb: { nome: 'P&B', css: 'grayscale(1) contrast(1.1)' },
+  quente: { nome: 'Quente', css: 'sepia(.35) saturate(1.3) hue-rotate(-10deg)' },
+  frio: { nome: 'Frio', css: 'saturate(1.1) hue-rotate(15deg) brightness(1.03)' },
+  vivo: { nome: 'Vivo', css: 'saturate(1.6) contrast(1.1)' },
+  noite: { nome: 'Noite', css: 'brightness(.8) contrast(1.2) saturate(1.2)' },
+};
+
+export const CORES_TEXTO_STORY = ['#FFFFFF', '#0B0B0F', '#22C3EE', '#7CFF5B', '#FACC15', '#F472B6', '#FB923C'];
+
 export interface Story {
   id: string;
   autorId: string;
-  imagem: string;
+  imagem: string;       // '' = story só de texto (com estilo.fundo)
   texto?: string;       // texto por cima da imagem (opcional)
+  estilo?: EstiloStory;
   vistos: string[];     // ids de quem já viu
   criadoEm: number;
 }

@@ -1,6 +1,9 @@
-import { Component, HostListener } from '@angular/core';
+import { Component, OnDestroy, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 
+import { ToastController } from '@ionic/angular';
+import { BackendService } from '../../core/backend.service';
+import { SupabaseService } from '../../core/supabase.service';
 import { SessaoService } from '../../core/sessao.service';
 
 interface Destaque {
@@ -25,9 +28,51 @@ interface Destaque {
   templateUrl: './home-site.component.html',
   styleUrls: ['./home-site.component.scss'],
 })
-export class HomeSiteComponent {
+export class HomeSiteComponent implements OnDestroy {
 
-  constructor(private router: Router, private sessao: SessaoService) { }
+  constructor(
+    private router: Router,
+    private sessao: SessaoService,
+    private supabase: SupabaseService,
+    private backend: BackendService,
+    private toast: ToastController
+  ) { }
+
+  /** Conta do PÚBLICO logada (e-mail e senha), sem ser organizador. */
+  get contaPublico(): string {
+    return this.supabase.temConta && !this.sessao.conta ? this.supabase.emailConta : '';
+  }
+
+  entrarPublico(): void {
+    this.backend.abrirConta('entrar');
+  }
+
+  criarPublico(): void {
+    this.backend.abrirConta('criar');
+  }
+
+  /** Perfil salvo da conta (foto, @) pra mostrar na tela inicial. */
+  get meuPerfil() {
+    return this.backend.perfilSalvoAtual;
+  }
+
+  get iniciais(): string {
+    return ((this.meuPerfil?.nome || this.contaPublico || '?').trim().charAt(0) || '?').toUpperCase();
+  }
+
+  /** Carrega o perfil salvo assim que a conta aparece (entrou agora ou já estava logado). */
+  private carregarPerfil = setInterval(() => {
+    if (this.supabase.temConta && !this.meuPerfil) this.backend.meuPerfilSalvo();
+  }, 1500);
+
+  ngOnDestroy(): void {
+    clearInterval(this.carregarPerfil);
+  }
+
+  async sairPublico(): Promise<void> {
+    await this.supabase.sairConta();
+    (await this.toast.create({ message: 'Você saiu da sua conta.', duration: 2000 })).present();
+  }
 
   aberto?: Destaque;
   readonly ano = new Date().getFullYear();

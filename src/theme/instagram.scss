@@ -16,7 +16,7 @@
 .cf-h1,
 .org-titulo {
   font-family: var(--cf-font-body);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 22px;
   line-height: 1.2;
   letter-spacing: -.01em;
@@ -32,7 +32,7 @@
 .cf-h2,
 .org-secao-titulo {
   font-family: var(--cf-font-body);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -75,7 +75,7 @@
 .cf-card,
 .org-card {
   border: 0;
-  border-radius: 16px;
+  border-radius: var(--cf-radius);
   box-shadow: none;
 }
 

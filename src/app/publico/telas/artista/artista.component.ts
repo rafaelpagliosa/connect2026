@@ -43,7 +43,7 @@ export class ArtistaComponent implements OnInit, OnDestroy {
     if (!this.dono || !this.storiesDono.length) return;
     const eu = this.sessao.pessoaId;
     this.storiesAbertos = this.storiesDono.map(s => ({
-      id: s.id, title: this.dono!.nome, img: s.imagem, texto: s.texto,
+      id: s.id, title: this.dono!.nome, img: s.imagem, texto: s.texto, estilo: s.estilo,
       avatar: this.dono!.foto, emoji: this.dono!.emoji, criadoEm: s.criadoEm,
       meu: this.dono!.id === this.sessao.pessoaId,
     }));
@@ -62,8 +62,10 @@ export class ArtistaComponent implements OnInit, OnDestroy {
   numeroDestaque = 0; // pedidos / mensagens / risadas, conforme o tipo
   curtidasTotais = 0;
   presenteAberto = false;
-  storyAberto: number | null = null;
-  fotosComoStories: { id: number; title: string; img: string }[] = [];
+  /** Lista de publicações aberta (estilo feed do Instagram). */
+  postsAbertos = false;
+  /** Publicação com o coração grande (duplo toque). */
+  coracao: string | null = null;
 
   private sub?: Subscription;
 
@@ -96,10 +98,6 @@ export class ArtistaComponent implements OnInit, OnDestroy {
       this.evento.tipo === 'show' ? this.backend.pedidos(c).length :
       this.evento.tipo === 'palestra' ? this.backend.mensagens(c).length :
       Object.values(this.backend.totalReacoes(c)).reduce((a, b) => a + b, 0);
-
-    this.fotosComoStories = this.publicacoes
-      .filter(p => p.imagem)
-      .map((p, i) => ({ id: i, title: this.dono?.nome || '', img: p.imagem! }));
   }
 
   get redes() {
@@ -122,9 +120,26 @@ export class ArtistaComponent implements OnInit, OnDestroy {
     return (nome || '').trim().charAt(0) || '?';
   }
 
+  /** Toque na grade: abre a lista de posts já no post tocado. */
   abrirPost(pub: Publicacao): void {
-    if (!pub.imagem) return;
-    this.storyAberto = this.fotosComoStories.findIndex(f => f.img === pub.imagem);
+    this.postsAbertos = true;
+    setTimeout(() => document.getElementById('post-' + pub.id)?.scrollIntoView({ block: 'start' }));
+  }
+
+  curti(pub: Publicacao): boolean {
+    return pub.curtidas.includes(this.sessao.pessoaId);
+  }
+
+  curtir(pub: Publicacao): void {
+    this.backend.curtirPublicacao(pub.id, this.sessao.pessoaId);
+  }
+
+  /** Duplo toque na foto: só curte (nunca descurte) e mostra o coração. */
+  curtirDuplo(pub: Publicacao): void {
+    if (!this.curti(pub)) this.curtir(pub);
+    this.coracao = null;
+    setTimeout(() => this.coracao = pub.id);
+    setTimeout(() => this.coracao = null, 850);
   }
 
   fecharPresente(): void {

@@ -49,7 +49,11 @@ export class PresentesComponent implements OnInit, OnDestroy {
 
   enviar(): void {
     const perfil = this.perfilService.obter(this.idEvento);
-    this.presenteService.enviar(this.idEvento, perfil?.nome || 'Você', this.tipo);
+    // sem conta não manda: fecha aqui e fica só o "Crie sua conta" (nada de chuva de mentira)
+    if (!this.presenteService.enviar(this.idEvento, perfil?.nome || 'Você', this.tipo)) {
+      this.fechar.emit();
+      return;
+    }
 
     this.chuva = Array.from({ length: 18 }, () => ({
       x: 4 + Math.random() * 88,

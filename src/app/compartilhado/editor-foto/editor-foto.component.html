@@ -1,0 +1,112 @@
+<div class="ef" role="dialog" aria-modal="true" aria-label="Editar foto">
+  <!-- topo -->
+  <header class="ef-topo">
+    <button type="button" class="ef-x" (click)="cancelar.emit()" aria-label="Cancelar"><ion-icon name="close"></ion-icon></button>
+    <b class="ef-titulo">Editar foto</b>
+    <button type="button" class="ef-ok" (click)="concluir()" [disabled]="carregando || salvando">
+      {{ salvando ? 'Salvando…' : botao }} <ion-icon name="arrow-forward"></ion-icon>
+    </button>
+  </header>
+
+  <div class="ef-corpo">
+    <!-- foto -->
+    <div class="ef-area" #area>
+      <canvas #tela class="ef-tela" [class.escondida]="carregando" (pointerdown)="apertou($event)" (pointermove)="moveu($event)"
+        (pointerup)="soltou()" (pointercancel)="soltou()"></canvas>
+      <span *ngIf="carregando" class="ef-abrindo"><ion-icon name="image-outline"></ion-icon> Abrindo a foto…</span>
+      <span *ngIf="!carregando && itens.length" class="ef-dica"><ion-icon name="hand-left-outline"></ion-icon> Toque e arraste textos e adesivos</span>
+    </div>
+
+    <!-- ferramentas -->
+    <div class="ef-painel">
+      <nav class="ef-abas" role="tablist">
+        <button type="button" role="tab" *ngFor="let a of abas" [class.on]="aba === a.id" (click)="aba = a.id" [attr.aria-selected]="aba === a.id">
+          <ion-icon [name]="a.icone"></ion-icon><span>{{ a.nome }}</span>
+        </button>
+      </nav>
+
+      <div class="ef-op">
+        <!-- FILTROS -->
+        <div *ngIf="aba === 'filtros'" class="ef-filtros">
+          <button type="button" *ngFor="let f of filtros" class="ef-filtro" [class.on]="filtro === f.id" (click)="escolherFiltro(f.id)">
+            <img *ngIf="miniatura" [src]="miniatura" [style.filter]="cssFiltro(f)" alt="">
+            <span>{{ f.nome }}</span>
+          </button>
+        </div>
+
+        <!-- AJUSTES -->
+        <div *ngIf="aba === 'ajustes'" class="ef-ajustes">
+          <label><span><ion-icon name="sunny-outline"></ion-icon> Brilho</span>
+            <input type="range" min="0.5" max="1.5" step="0.02" [(ngModel)]="ajustes.brilho" (input)="mudouAjuste()"></label>
+          <label><span><ion-icon name="contrast-outline"></ion-icon> Contraste</span>
+            <input type="range" min="0.5" max="1.6" step="0.02" [(ngModel)]="ajustes.contraste" (input)="mudouAjuste()"></label>
+          <label><span><ion-icon name="water-outline"></ion-icon> Saturação</span>
+            <input type="range" min="0" max="2" step="0.02" [(ngModel)]="ajustes.saturacao" (input)="mudouAjuste()"></label>
+          <label><span><ion-icon name="thermometer-outline"></ion-icon> Temperatura</span>
+            <input type="range" min="-1" max="1" step="0.05" [(ngModel)]="ajustes.temperatura" (input)="mudouAjuste()"></label>
+          <label><span><ion-icon name="radio-button-on-outline"></ion-icon> Vinheta</span>
+            <input type="range" min="0" max="0.85" step="0.05" [(ngModel)]="ajustes.vinheta" (input)="redesenhar()"></label>
+          <button type="button" class="ef-chip" (click)="zerarAjustes()"><ion-icon name="refresh"></ion-icon> Zerar</button>
+        </div>
+
+        <!-- TEXTO -->
+        <div *ngIf="aba === 'texto'" class="ef-texto">
+          <button *ngIf="!itemTexto" type="button" class="ef-add" (click)="adicionarTexto()">
+            <ion-icon name="add"></ion-icon> Adicionar texto
+          </button>
+          <ng-container *ngIf="itemTexto as t">
+            <div class="ef-linha">
+              <textarea rows="2" maxlength="120" [ngModel]="t.texto" (ngModelChange)="mudarItem({ texto: $event })" placeholder="Escreve aqui…"
+                [ngStyle]="fonteCss(t.fonte)" aria-label="Texto"></textarea>
+              <button type="button" class="ef-ic" (click)="adicionarTexto()" aria-label="Outro texto" title="Outro texto"><ion-icon name="add"></ion-icon></button>
+              <button type="button" class="ef-ic perigo" (click)="apagarItem()" aria-label="Apagar texto" title="Apagar"><ion-icon name="trash-outline"></ion-icon></button>
+            </div>
+            <div class="ef-rolo">
+              <button type="button" *ngFor="let f of fontes" class="ef-chip fonte" [class.on]="t.fonte === f.id" [ngStyle]="fonteCss(f.id)"
+                (click)="mudarItem({ fonte: f.id })">{{ f.nome }}</button>
+            </div>
+            <div class="ef-rolo">
+              <button type="button" *ngFor="let e of estilos" class="ef-chip" [class.on]="t.estilo === e.id" (click)="mudarItem({ estilo: e.id })">{{ e.nome }}</button>
+            </div>
+            <div class="ef-rolo cores">
+              <button type="button" *ngFor="let c of cores" class="ef-cor" [class.on]="t.cor === c" [style.background]="c" (click)="mudarItem({ cor: c })"
+                [attr.aria-label]="'Cor ' + c"></button>
+            </div>
+            <div class="ef-sliders">
+              <label><span>Tamanho</span><input type="range" min="0.03" max="0.22" step="0.005" [ngModel]="t.tam" (ngModelChange)="mudarItem({ tam: +$event })"></label>
+              <label><span>Girar</span><input type="range" min="-45" max="45" step="1" [ngModel]="t.rot" (ngModelChange)="mudarItem({ rot: +$event })"></label>
+            </div>
+          </ng-container>
+        </div>
+
+        <!-- ADESIVOS -->
+        <div *ngIf="aba === 'adesivos'" class="ef-adesivos">
+          <div class="ef-rolo">
+            <button type="button" *ngFor="let s of stickersInfo" class="ef-sticker" (click)="adicionarInfo(s.texto)">{{ s.texto }}</button>
+          </div>
+          <div class="ef-emojis">
+            <button type="button" *ngFor="let e of emojis" (click)="adicionarEmoji(e)" [attr.aria-label]="'Adesivo ' + e">{{ e }}</button>
+          </div>
+          <div *ngIf="selecionado && selecionado.tipo === 'emoji'" class="ef-sliders">
+            <label><span>Tamanho</span><input type="range" min="0.06" max="0.45" step="0.01" [ngModel]="selecionado.tam" (ngModelChange)="mudarItem({ tam: +$event })"></label>
+            <label><span>Girar</span><input type="range" min="-60" max="60" step="1" [ngModel]="selecionado.rot" (ngModelChange)="mudarItem({ rot: +$event })"></label>
+            <button type="button" class="ef-chip perigo" (click)="apagarItem()"><ion-icon name="trash-outline"></ion-icon> Tirar</button>
+          </div>
+        </div>
+
+        <!-- MOLDURA -->
+        <div *ngIf="aba === 'moldura'" class="ef-grade">
+          <button type="button" *ngFor="let m of molduras" class="ef-bloco" [class.on]="moldura === m.id" (click)="escolherMoldura(m.id)">
+            <ion-icon [name]="m.icone"></ion-icon><span>{{ m.nome }}</span>
+          </button>
+        </div>
+      </div>
+
+      <p *ngIf="selecionado && aba !== 'texto' && aba !== 'adesivos'" class="ef-sel">
+        Item selecionado · arraste pra mover
+        <button type="button" (click)="trazerPraFrente()">Pra frente</button>
+        <button type="button" class="perigo" (click)="apagarItem()">Apagar</button>
+      </p>
+    </div>
+  </div>
+</div>

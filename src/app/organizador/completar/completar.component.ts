@@ -4,9 +4,10 @@ import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../core/backend.service';
 import { CadastroCompleto } from '../../core/modelos';
+import { EnvioService } from '../../core/envio.service';
 import { SessaoService } from '../../core/sessao.service';
 
-type Campo = 'nomeCompleto' | 'cpf' | 'nascimento' | 'telefone' | 'cep' | 'logradouro' | 'numero' | 'bairro' | 'cidade' | 'uf';
+type Campo = 'nomeCompleto' | 'nomeFantasia' | 'cpf' | 'cnpj' | 'nascimento' | 'telefone' | 'cep' | 'logradouro' | 'numero' | 'bairro' | 'cidade' | 'uf';
 
 const UFS = ['AC', 'AL', 'AP', 'AM', 'BA', 'CE', 'DF', 'ES', 'GO', 'MA', 'MT', 'MS', 'MG', 'PA', 'PB', 'PR', 'PE', 'PI', 'RJ', 'RN', 'RS', 'RO', 'RR', 'SC', 'SP', 'SE', 'TO'];
 
@@ -23,6 +24,19 @@ export function cpfValido(cpf: string): boolean {
   return digito(9) === Number(d[9]) && digito(10) === Number(d[10]);
 }
 
+/** CNPJ válido (dígitos verificadores) — o banco confere de novo. */
+export function cnpjValido(cnpj: string): boolean {
+  const d = cnpj.replace(/\D/g, '');
+  if (d.length !== 14 || /^(\d)\1{13}$/.test(d)) return false;
+  const digito = (n: number) => {
+    const pesos = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2];
+    const s = pesos.reduce((t, p, i) => t + Number(d[i]) * p, 0);
+    const r = s % 11;
+    return r < 2 ? 0 : 11 - r;
+  };
+  return digito(12) === Number(d[12]) && digito(13) === Number(d[13]);
+}
+
 /**
  * "Complete seu cadastro": dados privados do artista/organizador no
  * primeiro acesso (e editáveis depois em Perfil → ☰ → Dados da conta).
@@ -36,6 +50,7 @@ export function cpfValido(cpf: string): boolean {
 export class CompletarComponent {
 
   constructor(
+    private envio: EnvioService,
     private backend: BackendService,
     private sessao: SessaoService,
     private router: Router,
@@ -58,9 +73,14 @@ export class CompletarComponent {
   erros: Partial<Record<Campo, string>> = {};
 
   f = {
-    nomeCompleto: '', cpf: '', nascimento: '', telefone: '', cep: '',
+    nomeCompleto: '', nomeFantasia: '', cpf: '', cnpj: '', nascimento: '', telefone: '', cep: '',
     logradouro: '', numero: '', complemento: '', bairro: '', cidade: '', uf: '',
   };
+
+  /** Parceiro se cadastra como empresa (CNPJ); os outros papéis, como pessoa (CPF). */
+  get ehEmpresa(): boolean {
+    return this.sessao.conta?.papel === 'parceiro';
+  }
 
   get nomeConta(): string {
     return this.sessao.conta?.nome || '';
@@ -75,7 +95,8 @@ export class CompletarComponent {
     const atual = await this.backend.meuCadastro(true);
     if (atual) {
       this.f = {
-        nomeCompleto: atual.nomeCompleto, cpf: this.mascaraCpf(atual.cpf), nascimento: atual.nascimento,
+        nomeCompleto: atual.nomeCompleto, nomeFantasia: atual.nomeFantasia || '', cpf: this.mascaraCpf(atual.cpf || ''),
+        cnpj: this.mascaraCnpj(atual.cnpj || ''), nascimento: atual.nascimento || '',
         telefone: this.mascaraTelefone(atual.telefone), cep: this.mascaraCep(atual.cep), logradouro: atual.logradouro,
         numero: atual.numero, complemento: atual.complemento || '', bairro: atual.bairro, cidade: atual.cidade, uf: atual.uf,
       };
@@ -95,6 +116,12 @@ export class CompletarComponent {
     return d.replace(/^(\d{3})(\d)/, '$1.$2').replace(/^(\d{3})\.(\d{3})(\d)/, '$1.$2.$3').replace(/\.(\d{3})(\d{1,2})$/, '.$1-$2');
   }
 
+  mascaraCnpj(v: string): string {
+    const d = this.so(v, 14);
+    return d.replace(/^(\d{2})(\d)/, '$1.$2').replace(/^(\d{2})\.(\d{3})(\d)/, '$1.$2.$3')
+      .replace(/\.(\d{3})(\d)/, '.$1/$2').replace(/(\d{4})(\d{1,2})$/, '$1-$2');
+  }
+
   mascaraTelefone(v: string): string {
     const d = this.so(v, 11);
     if (d.length <= 2) return d.length ? `(${d}` : '';
@@ -108,8 +135,9 @@ export class CompletarComponent {
     return d.length > 5 ? `${d.slice(0, 5)}-${d.slice(5)}` : d;
   }
 
-  digitou(campo: 'cpf' | 'telefone' | 'cep', valor: string): void {
-    this.f[campo] = campo === 'cpf' ? this.mascaraCpf(valor) : campo === 'telefone' ? this.mascaraTelefone(valor) : this.mascaraCep(valor);
+  digitou(campo: 'cpf' | 'cnpj' | 'telefone' | 'cep', valor: string): void {
+    this.f[campo] = campo === 'cpf' ? this.mascaraCpf(valor) : campo === 'cnpj' ? this.mascaraCnpj(valor)
+      : campo === 'telefone' ? this.mascaraTelefone(valor) : this.mascaraCep(valor);
     delete this.erros[campo];
     if (campo === 'cep' && this.so(valor, 8).length === 8) this.buscarCep();
   }
@@ -142,10 +170,16 @@ export class CompletarComponent {
   private validar(): boolean {
     const e: Partial<Record<Campo, string>> = {};
     const f = this.f;
-    if (f.nomeCompleto.trim().split(/\s+/).length < 2) e.nomeCompleto = 'Digite nome e sobrenome.';
-    if (!cpfValido(f.cpf)) e.cpf = 'CPF inválido. Confere os números?';
-    if (!f.nascimento) e.nascimento = 'Informe sua data de nascimento.';
-    else if (f.nascimento > this.maxNascimento || f.nascimento < '1900-01-01') e.nascimento = 'É preciso ter pelo menos 16 anos.';
+    if (this.ehEmpresa) {
+      if (f.nomeCompleto.trim().length < 3) e.nomeCompleto = 'Informe a razão social (como está no CNPJ).';
+      if (f.nomeFantasia.trim() && f.nomeFantasia.trim().length < 2) e.nomeFantasia = 'Nome fantasia muito curto.';
+      if (!cnpjValido(f.cnpj)) e.cnpj = 'CNPJ inválido. Confere os números?';
+    } else {
+      if (f.nomeCompleto.trim().split(/\s+/).length < 2) e.nomeCompleto = 'Digite nome e sobrenome.';
+      if (!cpfValido(f.cpf)) e.cpf = 'CPF inválido. Confere os números?';
+      if (!f.nascimento) e.nascimento = 'Informe sua data de nascimento.';
+      else if (f.nascimento > this.maxNascimento || f.nascimento < '1900-01-01') e.nascimento = 'É preciso ter pelo menos 16 anos.';
+    }
     if (!/^\d{10,11}$/.test(this.so(f.telefone, 11))) e.telefone = 'Telefone com DDD, ex.: (46) 99999-9999.';
     if (this.so(f.cep, 8).length !== 8) e.cep = 'CEP com 8 números.';
     if (f.logradouro.trim().length < 2) e.logradouro = 'Informe a rua.';
@@ -167,13 +201,16 @@ export class CompletarComponent {
     this.salvando = true;
     const f = this.f;
     const dados: CadastroCompleto = {
-      nomeCompleto: f.nomeCompleto.trim(), cpf: this.so(f.cpf, 11), nascimento: f.nascimento,
+      nomeCompleto: f.nomeCompleto.trim(),
+      ...(this.ehEmpresa
+        ? { cnpj: this.so(f.cnpj, 14), nomeFantasia: f.nomeFantasia.trim() || undefined }
+        : { cpf: this.so(f.cpf, 11), nascimento: f.nascimento }),
       telefone: this.so(f.telefone, 11), cep: this.so(f.cep, 8), logradouro: f.logradouro.trim(), numero: f.numero.trim(),
       complemento: f.complemento.trim() || undefined, bairro: f.bairro.trim(), cidade: f.cidade.trim(), uf: f.uf,
     };
     try {
       await this.backend.salvarCadastro(dados);
-      (await this.toast.create({ message: this.editando ? 'Dados atualizados.' : 'Cadastro completo! Bem-vindo ao CONNECT.', duration: 2200, position: 'top' })).present();
+      this.envio.enviado(this.editando ? 'Dados atualizados' : 'Cadastro completo!', { sub: this.editando ? undefined : 'Bem-vindo ao CONNECT', icone: 'checkmark-done' });
       this.router.navigateByUrl(this.editando ? '/conta/perfil' : '/conta', { replaceUrl: true });
     } catch (e: any) {
       this.erro = e.message;

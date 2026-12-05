@@ -1,0 +1,157 @@
+:host { display: inline-flex; vertical-align: middle; }
+:host(.selo-bloco) { display: block; }
+
+// cores dos metais
+.bronze { --m1: #F0B27A; --m2: #A0522D; --mt: #2B1406; }
+.prata { --m1: #F4F4F5; --m2: #9CA3AF; --mt: #18181B; }
+.ouro { --m1: #FDE68A; --m2: #D97706; --mt: #2A1702; }
+.platina { --m1: #E0F2FE; --m2: #7DD3FC; --mt: #082F49; }
+.diamante { --m1: #A5F3FC; --m2: #C084FC; --mt: #1E0B3A; }
+.nenhum { --m1: var(--cf-surface-2); --m2: var(--cf-border-strong); --mt: var(--cf-muted); }
+
+// ------------------------------------------------------------ selinho
+.selo {
+  appearance: none;
+  border: 0;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, var(--m1), var(--m2));
+  color: var(--mt);
+  font: 800 10px var(--cf-font-body);
+  letter-spacing: .02em;
+  line-height: 1;
+  white-space: nowrap;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .45), 0 1px 3px rgba(0, 0, 0, .25);
+
+  ion-icon { font-size: 11px; }
+
+  &.diamante { animation: brilho 3s ease-in-out infinite; }
+}
+
+@keyframes brilho {
+  50% { filter: brightness(1.15) saturate(1.2); }
+}
+
+// ------------------------------------------------------------ cartão
+.cartao {
+  position: relative;
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  padding: 16px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background:
+    radial-gradient(120% 90% at 0% 0%, color-mix(in srgb, var(--m2) 18%, transparent), transparent 60%),
+    var(--cf-surface);
+}
+
+.topo {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+
+.medalha {
+  flex-shrink: 0;
+  width: 54px;
+  height: 54px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: linear-gradient(135deg, var(--m1), var(--m2));
+  color: var(--mt);
+  font-size: 28px;
+  box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 6px 18px color-mix(in srgb, var(--m2) 45%, transparent);
+}
+
+.txt {
+  display: flex;
+  flex-direction: column;
+
+  small { font-size: 11px; font-weight: 700; letter-spacing: .06em; text-transform: uppercase; color: var(--cf-muted); }
+  b { font-size: 20px; letter-spacing: -.01em; }
+  .conta { font-size: 13px; color: var(--cf-muted); }
+}
+
+.barra {
+  height: 8px;
+  overflow: hidden;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+
+  i {
+    display: block;
+    height: 100%;
+    border-radius: 999px;
+    background: linear-gradient(90deg, var(--m1), var(--m2));
+    transition: width .6s var(--cf-ease);
+  }
+}
+
+.falta {
+  margin: -4px 0 0;
+  font-size: 13px;
+  color: var(--cf-muted);
+
+  b { color: var(--cf-text); }
+}
+
+.trilha {
+  display: flex;
+  justify-content: space-between;
+}
+
+.degrau {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  opacity: .35;
+  filter: grayscale(1);
+
+  i {
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--m1), var(--m2));
+    color: var(--mt);
+    font-size: 17px;
+  }
+
+  small { font-size: 11px; font-weight: 700; color: var(--cf-muted); }
+
+  &.on { opacity: 1; filter: none; }
+}
+
+.como {
+  margin: 0;
+  font-size: 12px;
+  line-height: 1.45;
+  color: var(--cf-muted);
+}
+
+.info-btn {
+  appearance: none;
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cf-muted);
+  font-size: 20px;
+  cursor: pointer;
+}

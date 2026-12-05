@@ -55,8 +55,8 @@ export class CompartilharComponent implements OnInit {
   async compartilhar() {
     try {
       await (navigator as any).share({
-        title: 'CONNECTfest',
-        text: `Bora? Entra no evento #${this.idEvento} no CONNECTfest!`,
+        title: 'CONNECT',
+        text: `Bora? Entra no evento #${this.idEvento} no CONNECT!`,
         url: this.urlCompartilhar,
       });
     } catch {

@@ -6,7 +6,7 @@ import * as QRCode from 'qrcode';
 
 import { BackendService } from '../../core/backend.service';
 import {
-  Conta, Enquete, Evento, FotoEvento, Mensagem, PerguntaRapida, Pedido, Presente, Sorteio, Tema, NOMES_TIPO,
+  Conta, Enquete, Evento, FotoEvento, Mensagem, PerguntaRapida, Pedido, Presente, Recado, Sorteio, Tema, NOMES_TIPO,
 } from '../../core/modelos';
 
 interface ItemFeed {
@@ -15,6 +15,13 @@ interface ItemFeed {
   nome: string;
   texto: string;
   criadoEm: number;
+}
+
+interface Fogo {
+  id: number;
+  x: number;
+  y: number;
+  cor: string;
 }
 
 interface Gota {
@@ -82,8 +89,103 @@ export class TelaoComponent implements OnInit, OnDestroy {
   // momentos especiais
   presenteDaVez?: Presente;
   gotas: Gota[] = [];
+  /** Fogos de artifício do presente. */
+  fogos: Fogo[] = [];
+  readonly raios = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11];
+  private readonly CORES_FOGO = ['#FFC400', '#FF3D7F', '#00C6FF', '#7CFF5B', '#FF9A3D', '#ffffff'];
   vencedor?: { premio: string; nome: string; rolando: boolean; nomeRolando: string };
   fotoNova?: FotoEvento;
+
+  // ------------------------------------------------ telão novo
+  /** Vídeo do artista no fundo (do perfil dele). */
+  video = '';
+  private videoComErro = '';
+  /** O que está no ar: o artista (padrão) ou o álbum de fotos em tela cheia. */
+  momento: 'artista' | 'fotos' = 'artista';
+  albumFotos: FotoEvento[] = [];
+  private idxAlbum = 0;
+  private segundosNoMomento = 0;
+  private inicioAlbum = 0;
+  /** Coluna da direita: recados (show) ou o que está rolando. */
+  lateral: ItemFeed[] = [];
+  /** Recado novo em destaque por alguns segundos. */
+  recadoDaVez?: Recado;
+  private filaRecados: Recado[] = [];
+  private mostrandoRecado = false;
+
+  /** Segundos com o artista em destaque antes de passar o álbum. */
+  private readonly TEMPO_ARTISTA = 45;
+  /** Com vídeo: aos X segundos do artista, o vídeo ocupa a tela sozinho por Y segundos. */
+  private readonly INICIO_CINEMA = 15;
+  private readonly TEMPO_CINEMA = 15;
+  /** Segundos de cada foto no álbum. */
+  private readonly TEMPO_FOTO = 5;
+  /** Fotos por passada do álbum. */
+  private readonly FOTOS_POR_VEZ = 6;
+
+  get fotoDaVez(): FotoEvento | undefined {
+    return this.albumFotos[this.idxAlbum];
+  }
+
+  /** Momento vídeo: some tudo e fica só o vídeo do artista na tela. */
+  get cinema(): boolean {
+    return !!this.video && this.momento === 'artista' && !this.vencedor
+      && this.segundosNoMomento >= this.INICIO_CINEMA && this.segundosNoMomento < this.INICIO_CINEMA + this.TEMPO_CINEMA;
+  }
+
+  videoFalhou(): void {
+    this.videoComErro = this.video;
+    this.video = '';
+  }
+
+  /** Alguns navegadores só dão play sozinho com o vídeo mudo — garante. */
+  garantirPlay(ev: Event): void {
+    const v = ev.target as HTMLVideoElement;
+    v.muted = true;
+    v.play?.().catch(() => { });
+  }
+
+  private passarMomento(): void {
+    this.segundosNoMomento++;
+    const fotos = this.backend.fotos(this.codigo);
+    if (this.momento === 'artista') {
+      // sem fotos, o ciclo recomeça (o vídeo volta a ter o momento dele)
+      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && !fotos.length) this.segundosNoMomento = 0;
+      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && fotos.length && !this.vencedor) {
+        // cada passada mostra um pedaço diferente do álbum
+        if (this.inicioAlbum >= fotos.length) this.inicioAlbum = 0;
+        this.albumFotos = fotos.slice(this.inicioAlbum, this.inicioAlbum + this.FOTOS_POR_VEZ);
+        if (this.albumFotos.length < Math.min(this.FOTOS_POR_VEZ, fotos.length)) {
+          this.albumFotos = [...this.albumFotos, ...fotos.slice(0, this.FOTOS_POR_VEZ - this.albumFotos.length)];
+        }
+        this.inicioAlbum += this.FOTOS_POR_VEZ;
+        this.idxAlbum = 0;
+        this.momento = 'fotos';
+        this.segundosNoMomento = 0;
+      }
+      return;
+    }
+    if (this.segundosNoMomento >= this.TEMPO_FOTO) {
+      this.segundosNoMomento = 0;
+      this.idxAlbum++;
+      if (this.idxAlbum >= this.albumFotos.length) {
+        this.momento = 'artista';
+        this.idxAlbum = 0;
+      }
+    }
+  }
+
+  private mostrarProximoRecado(): void {
+    if (this.mostrandoRecado) return;
+    const r = this.filaRecados.shift();
+    if (!r) return;
+    this.mostrandoRecado = true;
+    this.recadoDaVez = r;
+    setTimeout(() => {
+      this.recadoDaVez = undefined;
+      setTimeout(() => { this.mostrandoRecado = false; this.mostrarProximoRecado(); }, 600);
+    }, 8000);
+  }
 
   private inicio = Date.now();
   private vistos = new Set<string>();
@@ -109,6 +211,7 @@ export class TelaoComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    clearTimeout(this.timerMouse);
     this.subs.forEach(s => s.unsubscribe());
   }
 
@@ -123,6 +226,17 @@ export class TelaoComponent implements OnInit, OnDestroy {
     if (this.pin.length >= 4) return;
     this.pin += t;
     if (this.pin.length === 4) this.conferirPin();
+  }
+
+  /** Mouse escondido depois de 3 s parado; mexeu, volta. */
+  mouseParado = false;
+  private timerMouse: any;
+
+  @HostListener('document:mousemove')
+  mexeuMouse(): void {
+    this.mouseParado = false;
+    clearTimeout(this.timerMouse);
+    this.timerMouse = setTimeout(() => this.mouseParado = true, 3000);
   }
 
   @HostListener('document:keydown', ['$event'])
@@ -162,6 +276,7 @@ export class TelaoComponent implements OnInit, OnDestroy {
       this.backend.aoVivo(() => 0).subscribe(() => this.carregar()),
       interval(1000).subscribe(() => {
         this.agora = new Date();
+        this.passarMomento();
         if (this.evento?.tipo === 'humor') this.nivel = this.calcularNivel();
       }),
       interval(6000).subscribe(() => {
@@ -192,6 +307,7 @@ export class TelaoComponent implements OnInit, OnDestroy {
     const c = this.codigo;
     this.backend.presentes(c).forEach(p => this.vistos.add('g' + p.id));
     this.backend.fotos(c).forEach(f => this.vistos.add('f' + f.id));
+    this.backend.recados(c).forEach(r => this.vistos.add('rc' + r.id));
     this.backend.reacoesRecentes(c, 3600).forEach(r => this.vistos.add('r' + r.id));
     this.backend.sorteios(c).forEach(s => this.sorteiosVistos.set(s.id, s.sorteadoEm));
   }
@@ -201,6 +317,8 @@ export class TelaoComponent implements OnInit, OnDestroy {
     this.evento = this.backend.evento(c);
     if (!this.evento) return;
     this.dono = this.backend.conta(this.evento.donoId);
+    const v = this.dono?.videoTelao || '';
+    if (v !== this.videoComErro) this.video = v;
 
     const fotos = this.backend.fotos(c);
     this.fundos = [...fotos.slice(0, 10).map(f => f.imagem), ...(this.evento.capa ? [this.evento.capa] : [])];
@@ -240,6 +358,18 @@ export class TelaoComponent implements OnInit, OnDestroy {
       ...fotos.map(f => ({ id: 'f' + f.id, icone: 'camera', nome: f.nome, texto: 'mandou uma foto', criadoEm: f.criadoEm })),
     ];
     this.feed = feed.sort((a, b) => b.criadoEm - a.criadoEm).slice(0, 7);
+    // lateral: no show, só os recados (o fixado primeiro); nos outros, o que está rolando
+    this.lateral = this.evento.tipo === 'show'
+      ? this.backend.recados(c).slice(0, 5).map(r => ({ id: 'r' + r.id, icone: r.fixadoEm ? 'pin' : 'chatbubble', nome: r.nome, texto: r.texto, criadoEm: r.criadoEm }))
+      : this.feed.slice(0, 5);
+
+    // recado novo → destaque grande por alguns segundos
+    this.backend.recados(c).slice().reverse().forEach(r => {
+      if (this.vistos.has('rc' + r.id)) return;
+      this.vistos.add('rc' + r.id);
+      if (this.ehNovo(r.criadoEm) && this.evento?.tipo !== 'show') this.filaRecados.push(r);
+    });
+    this.mostrarProximoRecado();
 
     // ---------------------------------------------------- momentos
     // presentes novos → fila de "chegando"
@@ -279,11 +409,23 @@ export class TelaoComponent implements OnInit, OnDestroy {
     this.mostrandoPresente = true;
     this.presenteDaVez = p;
     for (let i = 0; i < 16; i++) setTimeout(() => this.soltarGota(p.emoji), i * 90);
+    for (let i = 0; i < 7; i++) setTimeout(() => this.soltarFogo(), i * 420);
     setTimeout(() => {
       this.presenteDaVez = undefined;
       this.mostrandoPresente = false;
       setTimeout(() => this.mostrarProximoPresente(), 300);
     }, 3800);
+  }
+
+  private soltarFogo(): void {
+    const f: Fogo = {
+      id: ++this.seqGota,
+      x: 10 + Math.random() * 80,
+      y: 20 + Math.random() * 35,
+      cor: this.CORES_FOGO[Math.floor(Math.random() * this.CORES_FOGO.length)],
+    };
+    this.fogos.push(f);
+    setTimeout(() => this.fogos = this.fogos.filter(x => x.id !== f.id), 2000);
   }
 
   private soltarGota(emoji: string, size = 50 + Math.random() * 50): void {

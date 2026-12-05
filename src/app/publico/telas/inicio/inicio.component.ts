@@ -3,7 +3,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../../core/backend.service';
-import { Evento, NOMES_TIPO, dataEvento, diaCurto, situacaoEvento } from '../../../core/modelos';
+import { Evento, IDADE_MINIMA, PerfilSalvo, Semaforo, recursoLigado, NOMES_TIPO, dataEvento, diaCurto, nascimentoMaximo, situacaoEvento } from '../../../core/modelos';
 import { PerfilService } from '../../services/perfil.service';
 
 /**
@@ -39,7 +39,7 @@ export class InicioComponent implements OnInit {
 
   /** Mesa só existe no show (bar/casa de show). Palestra e humor não pedem. */
   get pedeMesa(): boolean {
-    return this.evento?.tipo === 'show';
+    return this.evento?.tipo === 'show' && recursoLigado(this.evento, 'mesas');
   }
 
   codigo: any;
@@ -51,12 +51,49 @@ export class InicioComponent implements OnInit {
   nascimento = '';          // 'AAAA-MM-DD'
   erroNascimento = false;
   readonly hojeIso = new Date().toISOString().slice(0, 10);
+  /** Quem nasceu depois disso ainda não tem 18 anos. */
+  readonly maxNascimento = nascimentoMaximo();
+  readonly idadeMinima = IDADE_MINIMA;
+  /** Data preenchida, mas a pessoa é menor de idade. */
+  menorDeIdade = false;
   aceitouPrivacidade = false;
   erroNome = false;
   erroMesa = false;
   erroAceite = false;
 
   politicaPrivacidadeUrl = '/privacidade';
+
+  /** Semáforo escolhido na entrada (só se o artista ligou). */
+  semaforo: Semaforo | null = null;
+
+  get temSemaforo(): boolean {
+    return recursoLigado(this.evento, 'semaforo');
+  }
+
+  /** Leitor de QR code aberto. */
+  lendoQr = false;
+
+  /**
+   * QR lido: aceita o link do convite (…/evento/inicio?codigo=10, …/evento/10/…)
+   * ou só o número. Achou o número → segue como se tivesse digitado.
+   */
+  async lerQr(texto: string): Promise<void> {
+    this.lendoQr = false;
+    const t = (texto || '').trim();
+    let codigo = '';
+    try {
+      const u = new URL(t);
+      codigo = u.searchParams.get('codigo') || (u.pathname.match(/\/evento\/(\d+)/)?.[1] ?? '');
+    } catch {
+      codigo = /^\d{1,10}$/.test(t) ? t : (t.match(/codigo=(\d+)/)?.[1] ?? '');
+    }
+    if (!codigo) {
+      (await this.toastController.create({ message: 'Esse QR code não é de um evento do CONNECT.', duration: 3000 })).present();
+      return;
+    }
+    this.codigo = codigo;
+    this.entrar();
+  }
 
   ngOnInit() {
     this.route.queryParamMap.subscribe(params => {
@@ -108,8 +145,24 @@ export class InicioComponent implements OnInit {
       this.mesaInput = salvo.mesa ? String(salvo.mesa) : '';
       this.aceitouPrivacidade = !!salvo.aceitouPrivacidade;
       this.nascimento = salvo.nascimento || '';
+    } else {
+      this.preencherDaConta();
     }
     this.etapa = 'perfil';
+  }
+
+  /** Perfil salvo na conta (foto, avatar e redes vão junto pro evento). */
+  daConta: PerfilSalvo | null = null;
+
+  /** Com conta: o formulário já vem preenchido com o perfil salvo. */
+  private async preencherDaConta(): Promise<void> {
+    const d = await this.backend.meuPerfilSalvo();
+    if (!d) return;
+    this.daConta = d;
+    this.nome = this.nome || d.nome || '';
+    this.nascimento = this.nascimento || d.nascimento || '';
+    if (d.semaforo && this.temSemaforo) this.semaforo = d.semaforo;
+    if (d.nome && d.nascimento) this.aceitouPrivacidade = true;  // aceitou ao criar a conta
   }
 
   digitouMesa(): void {
@@ -120,7 +173,16 @@ export class InicioComponent implements OnInit {
     this.erroNome = !this.nome.trim();
     this.erroMesa = this.pedeMesa && !(Number(this.mesaInput) > 0);
     this.erroNascimento = !this.nascimentoValido();
+    this.menorDeIdade = !this.erroNascimento && this.nascimento > this.maxNascimento;
     this.erroAceite = !this.aceitouPrivacidade;
+
+    if (this.menorDeIdade) {
+      this.erroNascimento = true;
+      (await this.toastController.create({
+        message: `Desculpa! Só pode entrar no evento quem tem ${IDADE_MINIMA} anos ou mais.`, duration: 4000,
+      })).present();
+      return;
+    }
 
     const faltando = [
       this.erroNome && 'seu nome',
@@ -145,6 +207,9 @@ export class InicioComponent implements OnInit {
       nascimento: this.nascimento,
       aceitouPrivacidade: true,
       aceitouEm: new Date().toISOString(),
+      ...(this.temSemaforo && this.semaforo ? { semaforo: this.semaforo } : {}),
+      // foto, avatar e redes vêm do perfil da conta
+      ...(this.daConta ? { foto: this.daConta.foto, emoji: this.daConta.emoji, redes: this.daConta.redes, bio: this.daConta.bio } : {}),
     });
     this.irParaEvento();
   }

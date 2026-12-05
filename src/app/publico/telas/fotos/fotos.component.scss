@@ -8,9 +8,6 @@
   display: grid;
   place-items: center;
   padding: 18px 18px 0;
-  background:
-    radial-gradient(60% 70% at 50% 60%, rgba(0, 198, 255, .28), transparent 70%),
-    radial-gradient(40% 50% at 80% 30%, rgba(255, 61, 127, .22), transparent 70%);
 
   img {
     width: 100%;
@@ -44,6 +41,23 @@
   cursor: pointer;
 }
 
+.botoes-foto {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+
+  .cf-btn { width: 100%; }
+}
+
+.dica-editor {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin: 10px 0 0;
+  color: var(--cf-muted);
+  font-size: 13px;
+}
+
 .sem-fotos {
   padding: 24px;
   text-align: center;
@@ -71,16 +85,290 @@
 }
 
 // ilustração da câmera (no lugar da imagem antiga)
+// ---------------------------------------------------------------------------
+// Visor de câmera animado
+// ---------------------------------------------------------------------------
 .arte-icone {
+  position: relative;
   display: grid;
   place-items: center;
   width: 100%;
   max-width: 200px;
   aspect-ratio: 1;
   margin-bottom: 18px;
-  border-radius: 50%;
-  background: var(--cf-grad);
-  color: var(--cf-on-grad);
-  font-size: 84px;
-  box-shadow: 0 16px 40px rgba(0, 0, 0, .3);
+  overflow: hidden;
+  border-radius: var(--cf-radius-lg);
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  box-shadow: var(--cf-shadow);
+
+  ion-icon {
+    position: relative;
+    z-index: 1;
+    font-size: 72px;
+    color: var(--cf-primary);
+    animation: cfCamRespira 3.2s ease-in-out infinite;
+  }
+}
+
+// cantos do enquadramento (abrem e fecham devagar, como foco)
+.canto {
+  position: absolute;
+  width: 26px;
+  height: 26px;
+  border: 2.5px solid var(--cf-text);
+  opacity: .55;
+  animation: cfCamFoco 3.2s ease-in-out infinite;
+
+  &.c1 { top: 18px; left: 18px; border-right: 0; border-bottom: 0; border-radius: 6px 0 0 0; --dx: -4px; --dy: -4px; }
+  &.c2 { top: 18px; right: 18px; border-left: 0; border-bottom: 0; border-radius: 0 6px 0 0; --dx: 4px; --dy: -4px; }
+  &.c3 { bottom: 18px; left: 18px; border-right: 0; border-top: 0; border-radius: 0 0 0 6px; --dx: -4px; --dy: 4px; }
+  &.c4 { bottom: 18px; right: 18px; border-left: 0; border-top: 0; border-radius: 0 0 6px 0; --dx: 4px; --dy: 4px; }
+}
+
+// flash do clique: rápido, a cada ciclo (bem menos de 3 por segundo)
+.flash {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  background: #fff;
+  opacity: 0;
+  pointer-events: none;
+  animation: cfCamFlash 3.2s ease-out infinite;
+}
+
+// indicador de gravação
+.rec {
+  position: absolute;
+  top: 12px;
+  left: 50%;
+  z-index: 3;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font: 600 10px var(--cf-font-body);
+  letter-spacing: .08em;
+  color: var(--cf-muted);
+
+  i {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--cf-hot);
+    animation: cfCamRec 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes cfCamRespira {
+  0%, 100% { transform: scale(1) rotate(0); }
+  45% { transform: scale(1.06) rotate(-3deg); }
+  62% { transform: scale(.96) rotate(0); }   // "clique"
+}
+
+@keyframes cfCamFoco {
+  0%, 100% { transform: translate(0, 0); opacity: .55; }
+  45% { transform: translate(var(--dx), var(--dy)); opacity: .9; }
+  62% { transform: translate(0, 0); opacity: .55; }
+}
+
+@keyframes cfCamFlash {
+  0%, 58% { opacity: 0; }
+  62% { opacity: .55; }
+  80%, 100% { opacity: 0; }
+}
+
+@keyframes cfCamRec {
+  0%, 100% { opacity: 1; }
+  50% { opacity: .25; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arte-icone ion-icon,
+  .canto,
+  .flash,
+  .rec i {
+    animation: none;
+  }
+}
+
+// ---------------------------------------------------------------- álbum do evento (feed)
+.album {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.album-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+}
+
+.album-ic {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: var(--cf-primary);
+  color: var(--cf-on-primary);
+  font-size: 20px;
+}
+
+.album-txt {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+
+  b { font-size: 15px; font-weight: 700; }
+  small { font-size: 12.5px; color: var(--cf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.foto-post {
+  .cf-post-meta {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+
+    ion-icon { font-size: 13px; color: var(--cf-accent-text); }
+  }
+
+  .voce {
+    margin-left: 4px;
+    padding: 1px 7px;
+    border-radius: 999px;
+    background: var(--cf-surface-2);
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--cf-muted);
+  }
+}
+
+.foto-media {
+  appearance: none;
+  position: relative;
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  aspect-ratio: 1 / 1; // até a foto carregar; depois segue o formato dela (appProporcao)
+  overflow: hidden;
+  background: #000;
+  cursor: zoom-in;
+
+  img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.foto-selo {
+  position: absolute;
+  left: 12px;
+  bottom: 12px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.foto-vistos {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 13px;
+  color: var(--cf-muted);
+
+  ion-icon { font-size: 17px; }
+}
+
+.foto-legenda {
+  margin: 0;
+  padding: 0 14px 14px;
+  font-size: 14px;
+  line-height: 1.45;
+  color: var(--cf-text);
+
+  b { font-weight: 600; }
+}
+
+@media (min-width: 1024px) {
+  .album { max-width: 600px; margin: 0 auto; width: 100%; }
+}
+
+// ---------------------------------------------------------------- publicando
+.postando {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 12px;
+  padding: 10px 12px 14px;
+  overflow: hidden;
+  border: 1px solid var(--cf-border);
+  border-radius: 16px;
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  animation: postandoEntra .3s ease both;
+
+  img {
+    flex-shrink: 0;
+    width: 48px;
+    height: 48px;
+    object-fit: cover;
+    border-radius: 10px;
+  }
+}
+
+.postando-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  b { font-size: 14px; }
+  small { color: var(--cf-muted); font-size: 12px; }
+}
+
+.postando-ok { font-size: 26px; color: #22C55E; animation: postandoOk .35s cubic-bezier(.2, .9, .25, 1.4) both; }
+
+.postando-barra {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: var(--cf-surface-2);
+
+  i {
+    display: block;
+    width: 35%;
+    height: 100%;
+    background: var(--cf-grad);
+    animation: postandoAnda 1.1s ease-in-out infinite;
+  }
+}
+
+.postando.pronto .postando-barra i { width: 100%; animation: none; transition: width .3s; }
+
+@keyframes postandoEntra { from { opacity: 0; transform: translateY(-8px); } }
+@keyframes postandoOk { from { transform: scale(0); } }
+@keyframes postandoAnda {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(290%); }
 }

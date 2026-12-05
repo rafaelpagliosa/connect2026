@@ -67,6 +67,14 @@
           placeholder="Conta o que vai rolar"></textarea>
       </div>
 
+      <button type="button" class="switch-linha semaforo-linha" (click)="semaforo = !semaforo" [attr.aria-pressed]="semaforo">
+        <span class="semaforo-txt">
+          <b>Semáforo</b>
+          <small>Cada pessoa mostra ao lado do nome se está 🟢 solteira ou 🔴 comprometida.</small>
+        </span>
+        <span class="cf-switch" [class.on]="semaforo"></span>
+      </button>
+
       <p *ngIf="erro" class="erro">{{ erro }}</p>
       <button type="submit" class="cf-btn cf-btn--block">Criar evento e gerar número</button>
     </form>

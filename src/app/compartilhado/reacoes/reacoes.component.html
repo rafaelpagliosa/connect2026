@@ -1,0 +1,18 @@
+<span class="rx">
+  <button type="button" class="rx-btn" [class.on]="!!minha" [class.pula]="pulou" (click)="alternar($event)"
+    [attr.aria-label]="minha ? 'Sua reação: ' + minha + '. Trocar' : 'Reagir'" [attr.aria-expanded]="aberto">
+    <span *ngIf="minha; else semReacao" class="rx-minha">{{ minha }}</span>
+    <ng-template #semReacao><ion-icon name="happy-outline"></ion-icon></ng-template>
+  </button>
+
+  <span *ngIf="total" class="rx-resumo" [attr.aria-label]="total + (total === 1 ? ' reação' : ' reações')">
+    <span class="rx-pilha"><i *ngFor="let r of resumo.slice(0, 3)">{{ r.emoji }}</i></span>
+    <b>{{ total }}</b>
+  </span>
+
+  <span *ngIf="aberto" class="rx-fileira" role="group" aria-label="Escolha uma reação">
+    <button *ngFor="let e of emojis; let i = index" type="button" class="rx-emoji" [class.on]="minha === e"
+      [style.animation-delay.ms]="i * 25" (click)="reagir(e, $event)" [attr.aria-label]="'Reagir com ' + e"
+      [attr.aria-pressed]="minha === e">{{ e }}</button>
+  </span>
+</span>

@@ -26,7 +26,7 @@
 .hero-title {
   margin: 0;
   font-family: var(--cf-font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: clamp(46px, 14vw, 64px);
   line-height: .95;
   letter-spacing: -.045em;
@@ -147,7 +147,7 @@
   }
 
   .aceite input:focus-visible + & {
-    box-shadow: 0 0 0 4px rgba(0, 198, 255, .25);
+    box-shadow: var(--cf-shadow);
   }
 
   .aceite.is-error & {
@@ -194,7 +194,7 @@
   align-items: center;
   gap: 12px;
   padding: 8px;
-  border-radius: 14px;
+  border-radius: var(--cf-radius);
   background: var(--cf-surface-2);
 
   img {
@@ -233,7 +233,7 @@
 
 .titulo {
   margin: 4px 0 0;
-  font: 800 30px/1.1 var(--cf-font-body);
+  font: 700 30px/1.1 var(--cf-font-body);
   letter-spacing: -.02em;
 }
 
@@ -249,9 +249,95 @@
   border: 1px solid var(--cf-border);
 }
 
+.campo-erro {
+  display: block;
+  margin-top: 6px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: var(--cf-hot);
+}
+
 .campo-dica {
   display: block;
   margin-top: 6px;
   font-size: 12px;
   color: var(--cf-muted);
+}
+
+// ---------------------------------------------------------------------------
+// Entrada: QR code em destaque + número
+// ---------------------------------------------------------------------------
+.topo-icone {
+  display: grid;
+  place-items: center;
+  width: 52px;
+  height: 52px;
+  margin-bottom: 8px;
+  border-radius: var(--cf-radius);
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  color: var(--cf-primary);
+  font-size: 26px;
+}
+
+.btn-qr {
+  height: 52px;
+  font-size: 15.5px;
+
+  ion-icon {
+    font-size: 20px;
+  }
+}
+
+.ou {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 18px 0 14px;
+  font-size: 12.5px;
+  color: var(--cf-muted);
+  white-space: nowrap;
+
+  i {
+    flex: 1;
+    height: 1px;
+    background: var(--cf-border);
+  }
+}
+
+.form-codigo {
+  display: flex;
+  flex-direction: column;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+}
+
+.rodape-entrada {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--cf-muted);
+}
+
+.da-conta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 12px;
+  padding: 10px 12px;
+  border-radius: var(--cf-radius-ctl);
+  background: var(--cf-surface-2);
+  font-size: 13px;
+  color: var(--cf-muted);
+
+  ion-icon { flex-shrink: 0; font-size: 18px; color: var(--cf-accent-text); }
 }

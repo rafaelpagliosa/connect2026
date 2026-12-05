@@ -198,14 +198,14 @@
   flex-direction: column;
   gap: 10px;
   padding: 10px 20px calc(20px + env(safe-area-inset-bottom));
-  border-radius: 22px 22px 0 0;
+  border-radius: var(--cf-radius-lg) 22px 0 0;
   background: var(--cf-surface);
   color: var(--cf-text);
   animation: subir .28s var(--cf-ease, ease-out);
 
   h2 {
     margin: 4px 0 0;
-    font: 800 22px/1.2 var(--cf-font-body);
+    font: 700 22px/1.2 var(--cf-font-body);
   }
 }
 
@@ -272,7 +272,7 @@
   background: var(--cf-surface-2);
   color: var(--cf-accent-text);
   font-size: 18px;
-  font-weight: 800;
+  font-weight: 700;
 
   .numerado & {
     border-radius: 50%;
@@ -346,7 +346,7 @@
     object-fit: cover;
     background: var(--cf-surface-2);
     font-size: 13px;
-    font-weight: 800;
+    font-weight: 700;
   }
 }
 
@@ -411,3 +411,95 @@
     top: 20px !important;
   }
 }
+
+// conta do público logada: foto + @ + sair, no mesmo padrão da caixa do artista
+.conta-pub {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  max-width: 350px;
+  margin: 0 auto 10px;
+  padding: 12px 18px;
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--cf-muted);
+}
+
+.pub-link {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  color: inherit;
+  text-decoration: none;
+  cursor: pointer;
+
+  &:hover b { text-decoration: underline; }
+}
+
+.pub-avatar {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 700 15px var(--cf-font-body);
+
+  img {
+    width: 100%;
+    height: 100%;
+    border-radius: 50%;
+    object-fit: cover;
+  }
+
+  .logado-ponto {
+    position: absolute;
+    right: -1px;
+    bottom: -1px;
+    border: 2px solid var(--cf-bg);
+    box-sizing: content-box;
+  }
+}
+
+.pub-quem {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  text-align: left;
+
+  b {
+    color: var(--cf-text);
+    font-weight: 600;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  small {
+    font-size: 12px;
+    color: var(--cf-muted);
+  }
+}
+
+.conta-pub-sair {
+  appearance: none;
+  padding: 6px 2px;
+  border: 0;
+  background: none;
+  color: var(--cf-accent-text);
+  font: 700 14px var(--cf-font-body);
+  cursor: pointer;
+}
+
+.caixa-pub {
+  margin-bottom: 10px;
+}
+

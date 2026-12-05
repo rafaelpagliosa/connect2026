@@ -1,86 +1,72 @@
-.sk {
+:host {
+  display: block;
+}
+
+// Carregando: as duas correntes do CONNECT se afastam e se encaixam de novo
+.spin {
   display: flex;
   flex-direction: column;
+  align-items: center;
+  justify-content: center;
   gap: 14px;
-  width: 100%;
+  padding: 40px 0;
 }
 
-// lista
-.sk-linha-item {
-  display: flex;
-  align-items: center;
-  gap: 12px;
+.spin--compacto {
+  padding: 20px 0;
 }
 
-.sk-avatar {
-  flex-shrink: 0;
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
+.spin-simbolo {
+  width: 64px;
+  height: 64px;
+  overflow: visible;
+  animation: cfBalanca 1.6s ease-in-out infinite;
 
-  &--p {
-    width: 32px;
-    height: 32px;
+  // os dois elos numa cor só; a faixa de brilho passa por cima
+  .elo {
+    stroke: var(--cf-text);
+  }
+
+  .r1 { stop-color: var(--cf-reflexo-1, #22C3EE); }
+  .r2 { stop-color: var(--cf-reflexo-2, #7CFF5B); }
+
+  // cada elo anda na própria diagonal (os elos estão a -45°)
+  .ga {
+    animation: cfEloA 1.6s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+
+  .gb {
+    animation: cfEloB 1.6s cubic-bezier(.65, 0, .35, 1) infinite;
   }
 }
 
-.sk-textos {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
+.spin-texto {
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--cf-muted);
 }
 
-.sk-txt {
-  height: 12px;
-  border-radius: 6px;
+@keyframes cfEloA {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(-34px, 34px); }
+  60% { transform: translate(-34px, 34px); }
+}
 
-  &--fino {
-    height: 9px;
+@keyframes cfEloB {
+  0%, 100% { transform: translate(0, 0); }
+  45% { transform: translate(34px, -34px); }
+  60% { transform: translate(34px, -34px); }
+}
+
+@keyframes cfBalanca {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  50% { transform: rotate(-8deg) scale(.96); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .spin-simbolo,
+  .spin-simbolo .ga,
+  .spin-simbolo .gb {
+    animation-duration: 4s;
   }
-}
-
-// grade
-.sk-grade {
-  display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 3px;
-}
-
-.sk-quadrado {
-  aspect-ratio: 1;
-  border-radius: 4px;
-}
-
-// post
-.sk-post {
-  display: flex;
-  flex-direction: column;
-  gap: 9px;
-}
-
-.sk-post-topo {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.sk-imagem {
-  aspect-ratio: 1;
-  width: 100%;
-  border-radius: 14px;
-}
-
-// chat
-.sk-balao-linha {
-  display: flex;
-
-  &.dir {
-    justify-content: flex-end;
-  }
-}
-
-.sk-balao {
-  height: 38px;
-  border-radius: 16px;
 }

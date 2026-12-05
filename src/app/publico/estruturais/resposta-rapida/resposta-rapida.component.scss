@@ -25,7 +25,7 @@
   align-items: center;
   gap: 14px;
   padding: 22px 18px 16px;
-  border-radius: 24px;
+  border-radius: var(--cf-radius-lg);
   background: var(--cf-surface);
   border: 1px solid var(--cf-border);
   text-align: center;
@@ -41,7 +41,7 @@
   background: var(--cf-hot);
   color: #fff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
 
@@ -54,7 +54,7 @@
 
 .rr-pergunta {
   margin: 0;
-  font-weight: 800;
+  font-weight: 700;
   font-size: 21px;
   line-height: 1.3;
 }
@@ -70,8 +70,8 @@
   appearance: none;
   min-height: 60px;
   border: 0;
-  border-radius: 16px;
-  font: 800 18px var(--cf-font-body);
+  border-radius: var(--cf-radius);
+  font: 700 18px var(--cf-font-body);
   cursor: pointer;
   transition: transform .12s var(--cf-ease);
 
@@ -104,7 +104,7 @@
   border-radius: 12px;
   background: var(--cf-surface-2);
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
 
   span {
     display: grid;

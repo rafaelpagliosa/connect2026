@@ -376,9 +376,16 @@
       <p class="ajuda"><ion-icon name="eye-outline"></ion-icon> Esta consulta ficou registrada no log.</p>
       <dl *ngIf="p.dados; else semDados" class="dados">
         <dt>Conta</dt><dd>{{ p.conta.nome }} · {{ p.conta.email }}</dd>
-        <dt>Nome completo</dt><dd>{{ p.dados.nome_completo }}</dd>
-        <dt>CPF</dt><dd>{{ cpf(p.dados.cpf) }} <button type="button" class="mini" (click)="copiar(p.dados.cpf)"><ion-icon name="copy-outline"></ion-icon></button></dd>
-        <dt>Nascimento</dt><dd>{{ dataBr(p.dados.nascimento) }}</dd>
+        <ng-container *ngIf="p.dados.cnpj; else pessoaFisica">
+          <dt>Razão social</dt><dd>{{ p.dados.nome_completo }}</dd>
+          <ng-container *ngIf="p.dados.nome_fantasia"><dt>Nome fantasia</dt><dd>{{ p.dados.nome_fantasia }}</dd></ng-container>
+          <dt>CNPJ</dt><dd>{{ cnpj(p.dados.cnpj) }} <button type="button" class="mini" (click)="copiar(p.dados.cnpj)"><ion-icon name="copy-outline"></ion-icon></button></dd>
+        </ng-container>
+        <ng-template #pessoaFisica>
+          <dt>Nome completo</dt><dd>{{ p.dados.nome_completo }}</dd>
+          <dt>CPF</dt><dd>{{ cpf(p.dados.cpf) }} <button type="button" class="mini" (click)="copiar(p.dados.cpf)"><ion-icon name="copy-outline"></ion-icon></button></dd>
+          <dt>Nascimento</dt><dd>{{ dataBr(p.dados.nascimento) }}</dd>
+        </ng-template>
         <dt>Celular</dt><dd>{{ tel(p.dados.telefone) }}</dd>
         <dt>Endereço</dt>
         <dd>{{ p.dados.logradouro }}, {{ p.dados.numero }}{{ p.dados.complemento ? ' — ' + p.dados.complemento : '' }}<br>

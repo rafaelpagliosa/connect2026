@@ -11,18 +11,24 @@
 
   <!-- Centro: número do evento (dentro do evento) ou logo pequeno (telas de entrada) -->
   <span *ngIf="!isInicioRoute && idEvento; else logoCentro" class="event-id" aria-label="Evento ao vivo">
-    <span class="cf-live-dot"></span>#{{ idEvento }}
+    <span class="cf-live-dot"></span><span class="ev-hash">#</span>{{ idEvento }}
   </span>
   <ng-template #logoCentro>
     <app-logo *ngIf="isInicioRoute; else vazio" class="logo-centro" [modo]="tipoEntrada"></app-logo>
   </ng-template>
   <ng-template #vazio><span></span></ng-template>
 
-  <!-- Dentro do evento: presente pro artista. Na entrada: modo escuro/claro. -->
-  <button *ngIf="!isInicioRoute && idEvento && ehShow; else temaBtn" type="button" class="header-btn"
-    (click)="presenteAberto = true" aria-label="Mandar presente pro artista">
-    <ion-icon name="gift-outline"></ion-icon>
-  </button>
+  <!-- Dentro do evento: mensagens privadas + presente pro artista. Na entrada: modo escuro/claro. -->
+  <span *ngIf="!isInicioRoute && idEvento; else temaBtn" class="header-acoes">
+    <button *ngIf="ehShow && temPresentes" type="button" class="header-btn" (click)="presenteAberto = true" aria-label="Mandar presente pro artista">
+      <ion-icon name="gift-outline"></ion-icon>
+    </button>
+    <button *ngIf="temPrivado || temDoArtista" type="button" class="header-btn" (click)="irParaMensagens()"
+      [attr.aria-label]="naoLidas ? 'Mensagens, ' + naoLidas + ' novas' : 'Mensagens'">
+      <ion-icon name="paper-plane-outline"></ion-icon>
+      <span *ngIf="naoLidas" class="header-badge">{{ naoLidas > 9 ? '9+' : naoLidas }}</span>
+    </button>
+  </span>
   <ng-template #temaBtn>
     <button type="button" class="header-btn" (click)="toggleTheme()"
       [attr.aria-label]="isDarkTheme ? 'Mudar para modo claro' : 'Mudar para modo escuro'">

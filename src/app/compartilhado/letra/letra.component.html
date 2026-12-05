@@ -1,0 +1,37 @@
+<div class="lt-fundo" (click)="fechar.emit()">
+  <section class="lt" role="dialog" aria-modal="true" [attr.aria-label]="'Letra de ' + musica" (click)="$event.stopPropagation()">
+    <header class="lt-topo">
+      <span class="lt-ic"><ion-icon name="document-text"></ion-icon></span>
+      <span class="lt-quem"><b>{{ musica }}</b><small>{{ artista }}</small></span>
+      <button type="button" class="lt-btn" (click)="tamanho = tamanho > 14 ? tamanho - 2 : tamanho" aria-label="Diminuir letra">A-</button>
+      <button type="button" class="lt-btn" (click)="tamanho = tamanho < 30 ? tamanho + 2 : tamanho" aria-label="Aumentar letra">A+</button>
+      <button type="button" class="lt-btn" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    </header>
+
+    <div class="lt-corpo" [style.font-size.px]="tamanho">
+      <p *ngIf="carregando" class="lt-msg"><ion-icon name="search"></ion-icon> Procurando a letra…</p>
+
+      <div *ngIf="!carregando && !letra" class="lt-msg">
+        <ion-icon name="sad-outline"></ion-icon>
+        <span>Não achamos a letra dessa.</span>
+        <a class="cf-btn cf-btn--sm" [href]="linkBusca" target="_blank" rel="noopener">Procurar na internet</a>
+      </div>
+
+      <!-- sincronizada: cada verso com o tempo -->
+      <ng-container *ngIf="letra?.linhas?.length; else simples">
+        <p *ngFor="let l of letra!.linhas; let i = index" class="lt-linha" [class.on]="i === atual" [class.passou]="i < atual"
+          (click)="irPara(i)">{{ l.texto || '♪' }}</p>
+      </ng-container>
+      <ng-template #simples><pre *ngIf="letra" class="lt-texto">{{ letra.texto }}</pre></ng-template>
+    </div>
+
+    <footer *ngIf="letra?.linhas?.length" class="lt-pe">
+      <button type="button" class="lt-play" (click)="alternar()"><ion-icon [name]="tocando ? 'pause' : 'play'"></ion-icon>
+        {{ tocando ? 'Pausar' : (segundos ? 'Continuar' : 'Acompanhar') }}</button>
+      <span class="lt-tempo">{{ tempo }}</span>
+      <button type="button" class="lt-btn" (click)="ajustar(-2)" aria-label="Voltar 2 segundos">-2s</button>
+      <button type="button" class="lt-btn" (click)="ajustar(2)" aria-label="Avançar 2 segundos">+2s</button>
+    </footer>
+    <small class="lt-fonte" *ngIf="letra">Letra: {{ letra.fonte }} · só você vê</small>
+  </section>
+</div>

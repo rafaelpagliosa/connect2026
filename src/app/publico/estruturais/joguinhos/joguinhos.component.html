@@ -1,0 +1,72 @@
+<div class="jg" role="dialog" aria-modal="true" aria-label="Joguinhos do show">
+  <header class="jg-topo">
+    <button type="button" class="jg-x" (click)="fase === 'menu' || !jogo ? fechar.emit() : voltarMenu()"
+      [attr.aria-label]="fase === 'menu' ? 'Fechar' : 'Voltar'">
+      <ion-icon [name]="fase === 'menu' ? 'close' : 'arrow-back'"></ion-icon>
+    </button>
+    <b class="jg-titulo">{{ infoJogo?.nome || 'Joguinhos do show' }}</b>
+    <span *ngIf="fase === 'jogando'" class="jg-placar">
+      <span class="jg-tempo" [class.acabando]="tempo <= 5"><ion-icon name="time-outline"></ion-icon> {{ tempo }}s</span>
+      <b>{{ pontos }}</b>
+    </span>
+  </header>
+
+  <!-- MENU -->
+  <div *ngIf="fase === 'menu'" class="jg-menu">
+    <p class="jg-lead">Rodadas de 30 segundos pra jogar entre uma música e outra.</p>
+    <button type="button" *ngFor="let j of jogos" class="jg-card" (click)="escolher(j.id)">
+      <span class="jg-emoji">{{ j.emoji }}</span>
+      <span class="jg-info"><b>{{ j.nome }}</b><small>{{ j.desc }}</small></span>
+      <span *ngIf="recorde(j.id)" class="jg-rec"><ion-icon name="trophy"></ion-icon> {{ recorde(j.id) }}</span>
+      <ion-icon name="play-circle" class="jg-play"></ion-icon>
+    </button>
+  </div>
+
+  <!-- PRONTO / FIM -->
+  <div *ngIf="fase === 'pronto' || fase === 'fim'" class="jg-tela">
+    <span class="jg-grande">{{ infoJogo?.emoji }}</span>
+    <ng-container *ngIf="fase === 'pronto'">
+      <h2>{{ infoJogo?.nome }}</h2>
+      <p>{{ infoJogo?.desc }}</p>
+    </ng-container>
+    <ng-container *ngIf="fase === 'fim'">
+      <span class="jg-pontos">{{ pontos }}</span>
+      <h2>{{ frase }}</h2>
+      <p *ngIf="recorde()"><ion-icon name="trophy"></ion-icon> Seu recorde: {{ recorde() }}</p>
+    </ng-container>
+    <button type="button" class="cf-btn jg-bora" (click)="comecar()">
+      <ion-icon name="play"></ion-icon> {{ fase === 'fim' ? 'Jogar de novo' : 'Bora!' }}
+    </button>
+    <button type="button" class="jg-link" (click)="voltarMenu()">Outros jogos</button>
+  </div>
+
+  <!-- RITMO -->
+  <div *ngIf="fase === 'jogando' && jogo === 'ritmo'" class="ritmo">
+    <div class="pistas">
+      <div *ngFor="let p of [0, 1, 2]" class="pista" [class.acesa]="pistaAcesa === p" (pointerdown)="tocarPista(p)">
+        <span *ngFor="let n of notas; trackBy: trackId" [hidden]="n.pista !== p" class="nota" [class.ok]="n.ok" [class.errou]="n.errou"
+          [style.top.%]="n.y">🎵</span>
+      </div>
+      <span class="linha" [style.top.%]="LINHA"></span>
+    </div>
+    <span *ngIf="combo >= 3" class="combo">combo x{{ combo }}</span>
+  </div>
+
+  <!-- MEMÓRIA -->
+  <div *ngIf="fase === 'jogando' && jogo === 'memoria'" class="memoria">
+    <button type="button" *ngFor="let c of cartas; trackBy: trackId" class="carta" [class.virada]="c.virada || c.achada" [class.achada]="c.achada"
+      (click)="virar(c)" [attr.aria-label]="c.virada || c.achada ? c.e : 'Carta virada'">
+      <span class="verso">✦</span>
+      <span class="frente">{{ c.e }}</span>
+    </button>
+  </div>
+
+  <!-- HOLOFOTE -->
+  <div *ngIf="fase === 'jogando' && jogo === 'holofote'" class="holofote">
+    <button type="button" *ngFor="let i of holofotes" class="luz" [class.acesa]="aceso === i" [class.errado]="errado === i"
+      (pointerdown)="tocarHolofote(i)" [attr.aria-label]="aceso === i ? 'Holofote aceso' : 'Holofote apagado'">
+      <span>{{ aceso === i ? '🎤' : '' }}</span>
+    </button>
+    <span *ngIf="combo >= 3" class="combo">combo x{{ combo }}</span>
+  </div>
+</div>

@@ -21,7 +21,9 @@
       <div *ngFor="let m of mensagens; let i = index" class="msg" [class.minha]="ehMinha(m)"
         [class.org]="m.organizador">
         <span *ngIf="mostraNome(i) || m.organizador" class="msg-nome">
-          {{ m.nome }}
+          <span class="pessoa-nome" (click)="!m.organizador && (pessoaAberta = { id: m.autorId, nome: m.nome })">{{ m.nome }}</span>
+          <app-semaforo *ngIf="!m.organizador" [codigo]="codigo" [pessoa]="m.autorId"></app-semaforo>
+          <app-selo *ngIf="!m.organizador" [codigo]="codigo" [pessoa]="m.autorId"></app-selo>
           <span *ngIf="m.organizador" class="org-tag"><ion-icon name="mic"></ion-icon> Palestrante</span>
         </span>
         <div class="bolha">
@@ -43,3 +45,6 @@
 
   <app-footer></app-footer>
 </div>
+
+<app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="codigo" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
+  (fechar)="pessoaAberta = null"></app-perfil-pessoa>

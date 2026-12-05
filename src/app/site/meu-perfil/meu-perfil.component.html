@@ -1,0 +1,241 @@
+<div class="cf-page meu-perfil">
+  <header class="topo">
+    <button *ngIf="tela === 'config'" type="button" class="topo-btn" (click)="tela = 'perfil'" aria-label="Voltar ao perfil"><ion-icon name="chevron-back"></ion-icon></button>
+    <span *ngIf="tela !== 'config'"></span>
+    <span class="topo-titulo">
+      <ng-container *ngIf="tela === 'config'">Configurações e privacidade</ng-container>
+      <app-logo *ngIf="tela !== 'config'" class="topo-logo"></app-logo>
+    </span>
+    <button type="button" class="topo-btn" (click)="trocarTema()" [attr.aria-label]="escuro ? 'Modo claro' : 'Modo escuro'">
+      <ion-icon [name]="escuro ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+    </button>
+  </header>
+
+  <main class="cf-wrap conteudo">
+    <app-skeleton *ngIf="carregando" tipo="lista" [itens]="4"></app-skeleton>
+
+    <!-- ============================================================ sem conta -->
+    <section *ngIf="!carregando && !logado" class="sem-conta">
+      <ion-icon name="person-circle-outline"></ion-icon>
+      <h1>Entre na sua conta</h1>
+      <p>Com uma conta, seu perfil vai com você em todos os eventos e você vê o histórico do que curtiu.</p>
+      <button type="button" class="cf-btn cf-btn--block" (click)="entrar()">Entrar</button>
+      <button type="button" class="cf-btn cf-btn--ghost cf-btn--block" (click)="criar()">Criar conta</button>
+    </section>
+
+    <!-- ============================================================ PERFIL -->
+    <ng-container *ngIf="!carregando && logado && tela === 'perfil'">
+      <section class="cf-profile">
+        <div class="cf-profile-top">
+          <button type="button" class="cf-avatar eu-avatar" (click)="abrirEditar()" aria-label="Trocar foto do perfil">
+            <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="Sua foto">
+            <span *ngIf="!perfil?.foto" class="cf-avatar-ini" [class.emoji]="perfil?.emoji">{{ perfil?.emoji || inicial }}</span>
+            <span class="eu-cam"><ion-icon name="camera"></ion-icon></span>
+          </button>
+
+          <div class="cf-profile-stats">
+            <div><b>{{ totalInteracoes }}</b><span>{{ totalInteracoes === 1 ? 'interação' : 'interações' }}</span></div>
+            <div><b>{{ historico.length }}</b><span>{{ historico.length === 1 ? 'evento' : 'eventos' }}</span></div>
+            <button type="button" class="stat-selo" (click)="seloInfo.abrirExplicacao($event)"
+              [attr.aria-label]="(selo ? 'Selo ' + selo.nome : 'Sem selo ainda') + ': como funciona'">
+              <b class="selo-med" [ngClass]="selo?.id || 'nenhum'"><ion-icon name="medal"></ion-icon></b>
+              <span>{{ selo ? selo.nome : 'sem selo' }}</span>
+            </button>
+            <app-selo #seloInfo [pessoa]="uid" [eu]="true" [soExplicacao]="true"></app-selo>
+          </div>
+        </div>
+
+        <div class="cf-profile-id">
+          <h1 class="cf-profile-name">{{ nomeExibido }}</h1>
+          <span class="cf-profile-handle">{{ perfil?.handle ? '@' + perfil?.handle : 'Sem @ ainda' }}{{ desde ? ' · no CONNECT desde ' + desde : '' }}</span>
+        </div>
+
+        <p *ngIf="perfil?.bio" class="cf-profile-bio">{{ perfil?.bio }}</p>
+
+        <div class="cf-profile-actions">
+          <button type="button" class="cf-btn cf-btn--ghost" (click)="abrirEditar()">Editar perfil</button>
+          <button type="button" class="cf-btn cf-btn--ghost" (click)="tela = 'config'">Configurações</button>
+        </div>
+      </section>
+
+      <!-- sua conta -->
+      <section class="conta-card">
+        <span class="conta-ic"><ion-icon name="person-circle-outline"></ion-icon></span>
+        <span class="conta-txt"><small><span class="ponto-on"></span> Conectado</small><b>{{ perfil?.handle ? '@' + perfil?.handle : email }}</b></span>
+        <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="sair()">Sair</button>
+      </section>
+
+      <!-- histórico -->
+      <section class="historico">
+        <h2 class="secao"><ion-icon name="time-outline"></ion-icon> Eventos que participei</h2>
+
+        <div *ngIf="!historico.length" class="vazio">
+          <ion-icon name="ticket-outline"></ion-icon>
+          <p>Você ainda não entrou em nenhum evento com essa conta.</p>
+          <button type="button" class="cf-btn cf-btn--sm" routerLink="/evento">Entrar num evento</button>
+        </div>
+
+        <button type="button" *ngFor="let h of historico; trackBy: trackEv" class="ev" (click)="abrirEvento(h.evento)">
+          <span class="ev-capa">
+            <img *ngIf="h.evento.capa" [src]="h.evento.capa" alt="">
+            <ion-icon *ngIf="!h.evento.capa" name="musical-notes"></ion-icon>
+          </span>
+          <span class="ev-txt">
+            <span class="ev-topo">
+              <b>{{ h.evento.titulo }}</b>
+              <i class="sit" [ngClass]="situacao(h.evento).classe">{{ situacao(h.evento).rotulo }}</i>
+            </span>
+            <small>{{ artista(h.evento) }}{{ artista(h.evento) && h.evento.local ? ' · ' : '' }}{{ h.evento.local }}</small>
+            <small class="ev-meta">
+              {{ quando(h.evento) || ('Entrou em ' + entrouEm(h.entrouEm)) }}<ng-container *ngIf="h.mesa"> · Mesa {{ h.mesa }}</ng-container> · #{{ h.evento.codigo }}
+            </small>
+          </span>
+          <ion-icon class="ev-seta" name="chevron-forward"></ion-icon>
+        </button>
+      </section>
+
+      <section class="opcoes">
+        <button type="button" class="opcao" (click)="tela = 'config'">
+          <ion-icon name="settings-outline"></ion-icon><span>Configurações e privacidade</span>
+          <ion-icon class="seta" name="chevron-forward"></ion-icon>
+        </button>
+        <button type="button" class="opcao" routerLink="/mapa">
+          <ion-icon name="map-outline"></ion-icon><span>Eventos no mapa</span>
+          <ion-icon class="seta" name="chevron-forward"></ion-icon>
+        </button>
+        <a class="opcao" href="/termos" target="_blank" rel="noopener">
+          <ion-icon name="document-text-outline"></ion-icon><span>Termos e privacidade</span>
+          <ion-icon class="seta" name="open-outline"></ion-icon>
+        </a>
+        <button type="button" class="opcao danger" (click)="sair()">
+          <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
+        </button>
+      </section>
+    </ng-container>
+
+    <!-- ============================================================ CONFIGURAÇÕES -->
+    <ng-container *ngIf="!carregando && logado && tela === 'config'">
+      <section class="cfg-bloco">
+        <h2 class="cfg-titulo"><ion-icon name="pulse-outline"></ion-icon> Sua atividade</h2>
+        <p class="cfg-sub">Suas músicas, curtidas e presentes ficam no perfil de cada evento (Perfil → Configurações, dentro do evento).</p>
+        <div class="cfg-financeiro">
+          <span class="cfg-ic"><ion-icon name="wallet-outline"></ion-icon></span>
+          <span class="cfg-txt"><b>Atividade financeira</b><small>Compras de presentes, pagamentos e recibos vão aparecer aqui.</small></span>
+          <span class="cfg-breve">Em breve</span>
+        </div>
+      </section>
+
+      <section class="cfg-bloco">
+        <h2 class="cfg-titulo"><ion-icon name="color-palette-outline"></ion-icon> Aparência</h2>
+
+        <span class="cf-label">Tema</span>
+        <div class="cfg-seg">
+          <button *ngFor="let t of temas" type="button" [class.on]="ap.tema === t.id" [attr.aria-pressed]="ap.tema === t.id"
+            (click)="mudar({ tema: t.id })"><ion-icon [name]="t.icone"></ion-icon>{{ t.nome }}</button>
+        </div>
+
+        <span class="cf-label">Cor de destaque</span>
+        <div class="cfg-cores">
+          <button *ngFor="let c of cores" type="button" class="cfg-cor" [class.on]="ap.cor === c.id" [style.--cor]="c.cor"
+            [attr.aria-label]="c.nome" [attr.aria-pressed]="ap.cor === c.id" (click)="mudar({ cor: c.id })">
+            <ion-icon *ngIf="ap.cor === c.id" name="checkmark"></ion-icon>
+          </button>
+        </div>
+
+        <span class="cf-label">Tamanho do texto</span>
+        <div class="cfg-seg">
+          <button *ngFor="let t of tamanhos" type="button" [class.on]="ap.texto === t.id" [attr.aria-pressed]="ap.texto === t.id"
+            (click)="mudar({ texto: t.id })"><span class="cfg-aa" [class]="'cfg-aa t-' + t.id">Aa</span>{{ t.nome }}</button>
+        </div>
+
+        <button type="button" class="cfg-linha" (click)="mudar({ animacoes: !ap.animacoes })" [attr.aria-pressed]="ap.animacoes">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <span class="cfg-txt"><b>Animações</b><small>Desligue se preferir a tela mais parada.</small></span>
+          <span class="switch" [class.on]="ap.animacoes"><span></span></span>
+        </button>
+
+        <button type="button" class="cfg-link" (click)="restaurarAparencia()">Restaurar o padrão</button>
+      </section>
+
+      <section class="cfg-bloco">
+        <h2 class="cfg-titulo"><ion-icon name="shield-checkmark-outline"></ion-icon> Privacidade</h2>
+        <a class="cfg-linha" href="/termos" target="_blank" rel="noopener">
+          <ion-icon name="document-text-outline"></ion-icon><span class="cfg-txt"><b>Termos de uso</b></span>
+          <ion-icon class="cfg-seta" name="open-outline"></ion-icon>
+        </a>
+        <a class="cfg-linha" href="/privacidade" target="_blank" rel="noopener">
+          <ion-icon name="lock-closed-outline"></ion-icon><span class="cfg-txt"><b>Política de privacidade</b></span>
+          <ion-icon class="cfg-seta" name="open-outline"></ion-icon>
+        </a>
+      </section>
+
+      <section class="cfg-bloco">
+        <h2 class="cfg-titulo"><ion-icon name="person-circle-outline"></ion-icon> Conta</h2>
+        <div class="cfg-linha estatica">
+          <ion-icon name="at-outline"></ion-icon>
+          <span class="cfg-txt"><b>{{ perfil?.handle ? '@' + perfil?.handle : 'Sua conta' }}</b><small>{{ email }}</small></span>
+        </div>
+        <button type="button" class="cfg-linha" (click)="sair()">
+          <ion-icon name="log-out-outline"></ion-icon><span class="cfg-txt"><b>Sair da conta</b></span>
+        </button>
+        <button type="button" class="cfg-linha perigo" [disabled]="excluindo" (click)="excluirConta()">
+          <ion-icon name="trash-outline"></ion-icon>
+          <span class="cfg-txt"><b>{{ excluindo ? 'Excluindo…' : 'Excluir minha conta' }}</b>
+            <small>Apaga seu perfil e tudo que você fez, de vez.</small></span>
+        </button>
+      </section>
+    </ng-container>
+  </main>
+
+  <!-- menu de baixo (fora de evento) -->
+  <nav class="tabbar" aria-label="Navegação">
+    <button type="button" class="tab" routerLink="/" aria-label="Início"><ion-icon name="home-outline"></ion-icon></button>
+    <button type="button" class="tab" routerLink="/mapa" aria-label="Eventos no mapa"><ion-icon name="map-outline"></ion-icon></button>
+    <button type="button" class="tab" routerLink="/evento" aria-label="Entrar no evento"><ion-icon name="qr-code-outline"></ion-icon></button>
+    <button type="button" class="tab active" (click)="tela = 'perfil'" aria-label="Seu perfil" aria-current="page">
+      <span class="tab-avatar">
+        <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="">
+        <span *ngIf="!perfil?.foto" [class.emoji]="perfil?.emoji">{{ perfil?.emoji || inicial }}</span>
+      </span>
+    </button>
+  </nav>
+</div>
+
+<!-- editar perfil -->
+<div *ngIf="editando" class="fundo" appFechaNoVoltar (voltar)="editando = false" (click)="editando = false"></div>
+<section *ngIf="editando" class="sheet" role="dialog" aria-modal="true" aria-label="Editar perfil">
+  <span class="pegador"></span>
+  <h2>Editar perfil</h2>
+
+  <div class="foto-editar">
+    <label class="avatar grande" aria-label="Trocar foto">
+      <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
+      <img *ngIf="rascunho.foto" [src]="rascunho.foto" alt="">
+      <span *ngIf="!rascunho.foto">{{ inicial }}</span>
+      <i><ion-icon name="camera"></ion-icon></i>
+    </label>
+    <button *ngIf="rascunho.foto" type="button" class="link" (click)="tirarFoto()">Remover foto</button>
+  </div>
+
+  <form (ngSubmit)="salvar()" autocomplete="off" class="form">
+    <label class="cf-label" for="mp-nome">Nome</label>
+    <input id="mp-nome" name="nome" class="cf-field" [(ngModel)]="rascunho.nome" maxlength="40" placeholder="Como te chamam">
+
+    <label class="cf-label" for="mp-handle">&#64; (usuário)</label>
+    <div class="handle">
+      <span>&#64;</span>
+      <input id="mp-handle" name="handle" class="cf-field" [(ngModel)]="rascunho.handle" maxlength="30" placeholder="seu.usuario"
+        autocapitalize="off" spellcheck="false" (ngModelChange)="erroHandle = ''">
+    </div>
+    <small *ngIf="erroHandle" class="erro">{{ erroHandle }}</small>
+
+    <label class="cf-label" for="mp-bio">Bio</label>
+    <textarea id="mp-bio" name="bio" class="cf-field" rows="3" [(ngModel)]="rascunho.bio" maxlength="160"
+      placeholder="Conta um pouco de você"></textarea>
+
+    <div class="sheet-acoes">
+      <button type="button" class="cf-btn cf-btn--ghost" (click)="editando = false">Cancelar</button>
+      <button type="submit" class="cf-btn" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+  </form>
+</section>

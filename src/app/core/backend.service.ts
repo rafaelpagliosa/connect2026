@@ -4,8 +4,8 @@ import { Observable, Subject, merge, of } from 'rxjs';
 import { map } from 'rxjs/operators';
 
 import {
-  CadastroCompleto, Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado,
-  DURACAO_STORY_MS, FotoEvento, PerguntaRapida, Sorteio, Story, StatusPedido, Tema, TipoEvento, novoId,
+  CadastroCompleto, Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado, DURACAO_STORY_MS, FotoEvento, PerguntaRapida, Sorteio, Story, StatusPedido, Tema, TipoEvento, novoId, MensagemPrivada, ChamadoGarcom, StatusChamado, AlvoReacao, EstiloStory, Recurso, Semaforo, recursoLigado, PerfilSalvo,
+  MensagemArtista, MensagemEquipe,
 } from './modelos';
 import { VERSAO_DB, criarSeed } from './seed';
 import { SupabaseService } from './supabase.service';
@@ -30,6 +30,39 @@ export class BackendService {
   /** Dispara a cada mudança nos dados (desta aba ou de outra). */
   readonly mudou$ = new Subject<void>();
 
+  /** Alguém do público (sem conta) tentou interagir: o app abre "Crie sua conta". */
+  readonly pedirConta$ = new Subject<'criar' | 'entrar'>();
+
+  /** Abre a gaveta de conta do público (ex.: "Já tem conta? Entrar" na home). */
+  abrirConta(modo: 'criar' | 'entrar' = 'criar'): void {
+    this.pedirConta$.next(modo);
+  }
+
+  /**
+   * Interagir exige conta (e-mail e senha). Quem entrou só com nome e idade
+   * (sessão anônima) vê tudo; ao tentar interagir, abre o pedido de conta.
+   * Devolve true quando pode seguir.
+   */
+  exigirConta(): boolean {
+    const u = this.supabase.usuario;
+    if (!this.supabase.conectado || !u || !u.is_anonymous) return true;
+    this.zone.run(() => this.pedirConta$.next('criar'));
+    return false;
+  }
+
+  /**
+   * Entrou numa conta que já existia (o id muda): leva as participações deste
+   * aparelho pra conta nova, pra pessoa não precisar entrar de novo nos eventos.
+   */
+  migrarParticipacoes(antigo: string, novo: string): void {
+    if (!antigo || !novo || antigo === novo) return;
+    const minhas = this.db.participantes.filter(x => x.id === antigo);
+    for (const p of minhas) {
+      if (this.db.participantes.some(x => x.id === novo && x.codigo === p.codigo)) continue;
+      this.salvarParticipante({ ...p, id: novo, sincronizado: false });
+    }
+  }
+
   /** O banco recusou algo por uma regra nossa (anti-spam, evento encerrado…): a tela mostra o aviso. */
   readonly recusa$ = new Subject<string>();
 
@@ -50,6 +83,93 @@ export class BackendService {
     window.addEventListener('storage', e => {
       if (e.key === this.CHAVE) this.recarregar();
     });
+    // a contagem de interações (selos) é refeita quando os dados mudam
+    this.mudou$.subscribe(() => this.cacheInteracoes.clear());
+  }
+
+  // ------------------------------------------------------------ selos
+  private cacheInteracoes = new Map<string, Map<string, number>>();
+
+  /**
+   * Quantas interações cada pessoa fez no evento (pra os selos Bronze → Diamante).
+   * Conta: pedidos, hypes, recados, curtidas (recados e publicações), presentes,
+   * mensagens no chat, votos em enquete, respostas rápidas, temas e votos em temas.
+   * Só lê os módulos do tipo do evento (não abre conexões à toa).
+   */
+  interacoesDoEvento(codigo: string): Map<string, number> {
+    const c = String(codigo || '');
+    if (c) this.codigosVistos.add(c);
+    const pronto = this.cacheInteracoes.get(c);
+    if (pronto) return pronto;
+    const n = new Map<string, number>();
+    const soma = (id: string | undefined, q = 1) => { if (id) n.set(id, (n.get(id) || 0) + q); };
+    const tipo = this.evento(c)?.tipo;
+    if (tipo === 'show') {
+      for (const p of this.pedidos(c)) { soma(p.participanteId); p.hypes.forEach(h => soma(h)); }
+      for (const r of this.recados(c)) { soma(r.participanteId); r.curtidas.forEach(x => soma(x)); }
+      for (const g of this.presentes(c)) soma(g.participanteId);
+      for (const pub of this.publicacoes(c)) pub.curtidas.forEach(x => soma(x));
+    }
+    if (tipo === 'palestra') {
+      for (const m of this.mensagens(c)) if (!m.organizador) soma(m.autorId);
+      for (const e of this.enquetes(c)) Object.keys(e.votos || {}).forEach(x => soma(x));
+    }
+    if (tipo === 'humor') {
+      for (const t of this.temas(c)) { soma(t.participanteId); t.votos.forEach(x => soma(x)); }
+    }
+    if (tipo === 'palestra' || tipo === 'humor') {
+      for (const q of this.perguntasRapidas(c)) { q.sim.forEach(x => soma(x)); q.nao.forEach(x => soma(x)); }
+    }
+    this.cacheInteracoes.set(c, n);
+    return n;
+  }
+
+  interacoesDe(codigo: string, pessoaId: string): number {
+    return this.interacoesDoEvento(codigo).get(pessoaId) || 0;
+  }
+
+  // ------------------------------------------- selos: interações no CONNECT inteiro
+  /** pessoa -> { total, quando buscou } (vem do banco: função interacoes_connect, script 030). */
+  private totaisConnect = new Map<string, { total: number; em: number }>();
+  private pedirTotais = new Set<string>();
+  private buscaTotais: any;
+  /** false = função não existe no banco (script 030 não rodou): soma o que estiver carregado. */
+  private totaisNoBanco = true;
+  /** Eventos que já apareceram nesta sessão (pro cálculo sem o banco). */
+  private codigosVistos = new Set<string>();
+
+  /** Total de interações da pessoa em TODOS os eventos do CONNECT (é o que define o selo). */
+  interacoesConnect(pessoaId: string, codigoAtual = ''): number {
+    if (!pessoaId) return 0;
+    if (codigoAtual) this.codigosVistos.add(String(codigoAtual));
+    const local = [...this.codigosVistos].reduce((a, c) => a + this.interacoesDe(c, pessoaId), 0);
+    if (!this.contasNoSupabase || !this.totaisNoBanco) return local;
+    const t = this.totaisConnect.get(pessoaId);
+    if (!t || Date.now() - t.em > 45000) {
+      this.pedirTotais.add(pessoaId);
+      if (!this.buscaTotais) this.buscaTotais = setTimeout(() => this.buscarTotais(), 250);
+    }
+    // o banco é a fonte; o que acabou de acontecer aqui pode ainda não ter entrado na contagem
+    return Math.max(t?.total || 0, local);
+  }
+
+  private async buscarTotais(): Promise<void> {
+    const ids = [...this.pedirTotais].filter(id => /^[0-9a-f-]{36}$/i.test(id));
+    this.pedirTotais.clear();
+    this.buscaTotais = null;
+    if (!ids.length) return;
+    const agora = Date.now();
+    ids.forEach(id => this.totaisConnect.set(id, { total: this.totaisConnect.get(id)?.total || 0, em: agora }));
+    const { data, error } = await this.supabase.cliente.rpc('interacoes_connect', { p_pessoas: ids });
+    if (error) {
+      if (/interacoes_connect|function|schema cache/i.test(error.message)) this.totaisNoBanco = false;
+      console.warn('[Supabase] selos (interacoes_connect):', error.message, '— rode supabase/030.');
+      return;
+    }
+    for (const l of (data || []) as { pessoa: string; total: number }[]) {
+      this.totaisConnect.set(l.pessoa, { total: Number(l.total) || 0, em: agora });
+    }
+    this.zone.run(() => this.mudou$.next());
   }
 
   // ===================================================================
@@ -202,6 +322,7 @@ export class BackendService {
       perfis.set(r.id, {
         id: r.id, nome: r.nome, papel: r.papel, handle: r.handle, bio: r.bio || '',
         foto: r.foto || undefined, emoji: r.emoji || undefined, redes: r.redes || {},
+        videoTelao: r.video_telao || undefined,
         email: r.id === this.supabase.contaId ? meuEmail : '', senha: '',
         criadoEm: Date.parse(r.criado_em),
       });
@@ -216,6 +337,7 @@ export class BackendService {
         lat: r.lat ?? undefined, lng: r.lng ?? undefined,
         donoId: r.dono_id, parceiros: parceiros.get(r.codigo) || [], aoVivo: r.ao_vivo, criadoEm: Date.parse(r.criado_em),
         encerradoEm: r.encerrado_em ? Date.parse(r.encerrado_em) : undefined,
+        recursos: r.recursos && Object.keys(r.recursos).length ? r.recursos : undefined,
       });
     }
     this.zone.run(() => {
@@ -323,11 +445,48 @@ export class BackendService {
     })();
   }
 
+  // ------------------------------------------------------------ vídeo do telão
+  /** Sobe o vídeo do telão do artista (troca o anterior). */
+  async salvarVideoTelao(contaId: string, arquivo: File, progresso?: (pct: number) => void): Promise<void> {
+    const conta = this.conta(contaId);
+    if (!conta) throw new Error('Conta não encontrada.');
+    if (!this.contasNoSupabase) {
+      // simulado: só no navegador (some ao recarregar)
+      conta.videoTelao = URL.createObjectURL(arquivo);
+      progresso?.(100);
+      this.mudou$.next();
+      return;
+    }
+    const antigo = conta.videoTelao;
+    const link = await this.supabase.subirVideo(arquivo, progresso);
+    const { error } = await this.supabase.cliente.from('perfis').update({ video_telao: link }).eq('id', contaId);
+    if (error) {
+      await this.supabase.apagarVideo(link);
+      throw new Error(/video_telao|column|schema cache/i.test(error.message) ? 'Falta rodar o script supabase/032 no banco.' : error.message);
+    }
+    conta.videoTelao = link;
+    this.mudou$.next();
+    if (antigo && antigo !== link) await this.supabase.apagarVideo(antigo);
+  }
+
+  async removerVideoTelao(contaId: string): Promise<void> {
+    const conta = this.conta(contaId);
+    if (!conta?.videoTelao) return;
+    const antigo = conta.videoTelao;
+    conta.videoTelao = undefined;
+    this.mudou$.next();
+    if (!this.contasNoSupabase) return;
+    const { error } = await this.supabase.cliente.from('perfis').update({ video_telao: null }).eq('id', contaId);
+    if (error) console.warn('[Supabase] remover vídeo:', error.message);
+    await this.supabase.apagarVideo(antigo);
+  }
+
   // ------------------------------------------------------------ eventos
 
   /** Cria evento (assíncrono: no Supabase o NÚMERO é gerado pelo banco). */
   async criarEventoAsync(donoId: string, dados: {
     tipo: TipoEvento; titulo: string; local: string; capa?: string; data?: string; hora?: string; descricao?: string; lat?: number; lng?: number;
+    recursos?: Partial<Record<Recurso, boolean>>;
   }): Promise<Evento> {
     if (!this.contasNoSupabase) return this.criarEvento(donoId, dados);
     const capa = await this.paraLink(dados.capa);
@@ -336,6 +495,8 @@ export class BackendService {
       capa: capa ?? null, data: dados.data || null, hora: dados.hora || null, descricao: dados.descricao?.trim() || null,
       // localização só vai se foi marcada (assim funciona mesmo antes do script 010)
       ...(dados.lat != null && dados.lng != null ? { lat: dados.lat, lng: dados.lng } : {}),
+      // recursos só vão quando o artista mudou algo (assim funciona antes do script 019)
+      ...(dados.recursos && Object.keys(dados.recursos).length ? { recursos: dados.recursos } : {}),
     }).select().single();
     if (error) this.erro(error.message.includes('row-level security') ? 'Só artista, palestrante ou comediante pode criar evento.' : error.message);
     await this.buscarContasEventos();
@@ -344,6 +505,7 @@ export class BackendService {
 
   criarEvento(donoId: string, dados: {
     tipo: TipoEvento; titulo: string; local: string; capa?: string; data?: string; hora?: string; descricao?: string; lat?: number; lng?: number;
+    recursos?: Partial<Record<Recurso, boolean>>;
   }): Evento {
     let codigo = '';
     do {
@@ -354,7 +516,7 @@ export class BackendService {
       codigo, tipo: dados.tipo, titulo: dados.titulo.trim(), local: dados.local.trim(),
       capa: dados.capa, data: dados.data, hora: dados.hora, descricao: dados.descricao?.trim(), lat: dados.lat, lng: dados.lng,
       pinTelao: this.novoPin(),
-      donoId, parceiros: [], aoVivo: true, criadoEm: Date.now(),
+      donoId, parceiros: [], aoVivo: true, criadoEm: Date.now(), recursos: dados.recursos,
     };
     this.db.eventos.push(evento);
     this.salvar();
@@ -402,6 +564,26 @@ export class BackendService {
       else if (capaAntiga !== capa) await this.supabase.apagarImagem(capaAntiga);
       await this.buscarContasEventos();
     })();
+  }
+
+  /** Dono liga/desliga os recursos do evento (pedidos, recados, sorteio, privado…). */
+  async salvarRecursos(codigo: string, recursos: Partial<Record<Recurso, boolean>>): Promise<void> {
+    const ev = this.evento(codigo) || this.erro('Evento não encontrado.');
+    const antes = ev.recursos;
+    ev.recursos = { ...recursos };
+    if (!this.contasNoSupabase) {
+      this.salvar();
+      return;
+    }
+    this.mudou$.next();
+    const { error } = await this.supabase.cliente.from('eventos').update({ recursos }).eq('codigo', codigo);
+    if (error) {
+      ev.recursos = antes;
+      this.mudou$.next();
+      this.erro(/recursos|schema cache|column/i.test(error.message)
+        ? 'Rode o script 019 no Supabase pra poder escolher os recursos do evento.' : error.message);
+    }
+    await this.buscarContasEventos();
   }
 
   /** Adiciona parceiro pelo e-mail (assíncrono no Supabase). */
@@ -641,13 +823,18 @@ export class BackendService {
       if (/does not exist|schema cache/i.test(error.message)) this.tabelasDeParticipantesExistem = false;
       return undefined;
     }
+    if (data) this.colunaCnpjExiste = 'cnpj' in data;
     this.cadastroCache = data ? {
-      nomeCompleto: data.nome_completo, cpf: data.cpf, nascimento: data.nascimento, telefone: data.telefone, cep: data.cep,
+      nomeCompleto: data.nome_completo, cpf: data.cpf || undefined, nascimento: data.nascimento || undefined,
+      cnpj: data.cnpj || undefined, nomeFantasia: data.nome_fantasia || undefined, telefone: data.telefone, cep: data.cep,
       logradouro: data.logradouro, numero: data.numero, complemento: data.complemento || undefined, bairro: data.bairro,
       cidade: data.cidade, uf: data.uf,
     } : null;
     return this.cadastroCache;
   }
+
+  /** O banco já tem a coluna de CNPJ (script 028)? */
+  colunaCnpjExiste = false;
 
   /** O cadastro completo é exigido? (só com o banco ligado e o script 012 rodado) */
   get cadastroNoSupabase(): boolean {
@@ -655,14 +842,22 @@ export class BackendService {
   }
 
   async salvarCadastro(c: CadastroCompleto): Promise<void> {
-    const { error } = await this.supabase.cliente.from('perfis_privados').upsert({
+    const linha: Record<string, any> = {
       id: this.supabase.contaId,
-      nome_completo: c.nomeCompleto.trim(), cpf: c.cpf, nascimento: c.nascimento, telefone: c.telefone, cep: c.cep,
+      nome_completo: c.nomeCompleto.trim(), cpf: c.cpf || null, nascimento: c.nascimento || null, telefone: c.telefone, cep: c.cep,
       logradouro: c.logradouro.trim(), numero: c.numero.trim(), complemento: c.complemento?.trim() || null,
       bairro: c.bairro.trim(), cidade: c.cidade.trim(), uf: c.uf.toUpperCase(), atualizado_em: new Date().toISOString(),
-    });
+    };
+    if (c.cnpj) {
+      linha['cnpj'] = c.cnpj;
+      linha['nome_fantasia'] = c.nomeFantasia?.trim() || null;
+    }
+    const { error } = await this.supabase.cliente.from('perfis_privados').upsert(linha);
     if (error) {
       const m = error.message;
+      if (c.cnpj && /cnpj|nome_fantasia/i.test(m) && /column|schema cache/i.test(m)) this.erro('O cadastro com CNPJ ainda não está ligado no servidor (rode o script 028).');
+      if (/perfis_privados_cnpj_key/i.test(m)) this.erro('Esse CNPJ já está cadastrado em outra conta.');
+      if (/cnpj_valido/i.test(m)) this.erro('CNPJ inválido. Confere os números?');
       if (/perfis_privados_cpf_key|duplicate key/i.test(m)) this.erro('Esse CPF já está cadastrado em outra conta.');
       if (/cpf_check|cpf_valido/i.test(m)) this.erro('CPF inválido. Confere os números?');
       if (/nascimento/i.test(m)) this.erro('Data de nascimento inválida (é preciso ter pelo menos 16 anos).');
@@ -758,6 +953,7 @@ export class BackendService {
   }
 
   curtirPublicacao(id: string, participanteId: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.socialNoSupabase) return this.curtirPublicacaoRemota(id);
     const pub = this.db.publicacoes.find(p => p.id === id);
     if (!pub) return;
@@ -786,6 +982,7 @@ export class BackendService {
   }
 
   pedir(codigo: string, p: Participante, musica: string, artista: string): Pedido {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.pedidosNoSupabase) return this.pedirRemoto(codigo, p, musica, artista);
     const pedido: Pedido = {
       id: novoId(), codigo, participanteId: p.id, nome: p.nome, musica: musica.trim(),
@@ -797,6 +994,7 @@ export class BackendService {
   }
 
   hypePedido(id: string, participanteId: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.pedidosNoSupabase) return this.hypeRemoto(id);
     const ped = this.db.pedidos.find(p => p.id === id);
     if (!ped) return;
@@ -820,12 +1018,45 @@ export class BackendService {
   recados(codigo: string): Recado[] {
     if (this.recadosNoSupabase) {
       this.garantirShowRemoto(codigo);
-      return [...(this.recadosRemotos.get(codigo) || [])];
+      return ordenarRecados([...(this.recadosRemotos.get(codigo) || [])]);
     }
-    return this.db.recados.filter(r => r.codigo === codigo).sort((a, b) => b.criadoEm - a.criadoEm);
+    return ordenarRecados(this.db.recados.filter(r => r.codigo === codigo));
+  }
+
+  /** Dono do evento: fixa (ou desafixa) um recado no topo do mural. Um por vez. */
+  async fixarRecado(codigo: string, id: string, fixar: boolean): Promise<void> {
+    const lista = this.recadosNoSupabase ? (this.recadosRemotos.get(codigo) || []) : this.db.recados.filter(r => r.codigo === codigo);
+    for (const r of lista) {
+      if (r.id === id) r.fixadoEm = fixar ? Date.now() : undefined;
+      else if (fixar) r.fixadoEm = undefined;
+    }
+    if (!this.recadosNoSupabase) { this.salvar(); return; }
+    this.mudou$.next();
+    const { error } = await this.supabase.cliente.rpc('fixar_recado', { p_id: id, p_fixar: fixar });
+    if (error) {
+      console.warn('[Supabase] fixar recado:', error.message);
+      this.avisarRecusa(/fixar_recado|function|schema cache/i.test(error.message)
+        ? { code: 'P0001', message: 'Pra fixar recados, rode o script supabase/030 no banco.' } : error);
+    }
+    this.agendarBuscaShow(codigo, 0);
+  }
+
+  /** Dono do evento (ou o autor) apaga um recado. */
+  async apagarRecado(codigo: string, id: string): Promise<void> {
+    if (!this.recadosNoSupabase) {
+      this.db.recados = this.db.recados.filter(r => r.id !== id);
+      this.salvar();
+      return;
+    }
+    this.recadosRemotos.set(codigo, (this.recadosRemotos.get(codigo) || []).filter(r => r.id !== id));
+    this.mudou$.next();
+    const { error } = await this.supabase.cliente.from('recados').delete().eq('id', id);
+    if (error) { this.avisarRecusa(error); console.warn('[Supabase] apagar recado:', error.message); }
+    this.agendarBuscaShow(codigo, 0);
   }
 
   recadar(codigo: string, p: Participante, texto: string, mesa: string): Recado {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.recadosNoSupabase) return this.recadarRemoto(codigo, p, texto, mesa);
     const r: Recado = {
       id: novoId(), codigo, participanteId: p.id, nome: p.nome, mesa: mesa || (p.mesa ? String(p.mesa) : '–'),
@@ -837,6 +1068,7 @@ export class BackendService {
   }
 
   curtirRecado(id: string, participanteId: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.recadosNoSupabase) return this.curtirRecadoRemoto(id);
     const r = this.db.recados.find(x => x.id === id);
     if (!r) return;
@@ -853,6 +1085,7 @@ export class BackendService {
   }
 
   presentear(codigo: string, p: Participante, emoji: string, tipoNome: string): Presente {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.recadosNoSupabase) return this.presentearRemoto(codigo, p, emoji, tipoNome);
     const g: Presente = { id: novoId(), codigo, participanteId: p.id, nome: p.nome, emoji, tipoNome, criadoEm: Date.now() };
     this.db.presentes.push(g);
@@ -873,6 +1106,7 @@ export class BackendService {
   }
 
   enviarMensagem(codigo: string, autorId: string, nome: string, texto: string, organizador = false): Mensagem {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.palestraNoSupabase) return this.enviarMensagemRemota(codigo, nome, texto, organizador);
     const m: Mensagem = { id: novoId(), codigo, autorId, nome, texto: texto.trim(), organizador, criadoEm: Date.now() };
     this.db.mensagens.push(m);
@@ -907,6 +1141,7 @@ export class BackendService {
   }
 
   votar(enqueteId: string, participanteId: string, opcaoId: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.palestraNoSupabase) return this.votarRemoto(enqueteId, opcaoId);
     const e = this.db.enquetes.find(x => x.id === enqueteId);
     if (!e || !e.aberta) return;
@@ -942,6 +1177,7 @@ export class BackendService {
   }
 
   enviarFoto(codigo: string, p: Participante, imagem: string): FotoEvento {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.fotosNoSupabase) return this.enviarFotoRemota(codigo, p, imagem);
     const f: FotoEvento = { id: novoId(), codigo, participanteId: p.id, nome: p.nome, imagem, vistos: [], criadoEm: Date.now() };
     this.db.fotos.push(f);
@@ -999,6 +1235,7 @@ export class BackendService {
   }
 
   responderRapida(id: string, participanteId: string, resposta: 'sim' | 'nao'): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.palestraNoSupabase) return this.responderRapidaRemota(id, resposta);
     const p = this.db.perguntasRapidas.find(x => x.id === id);
     if (!p || !p.aberta) return;
@@ -1030,9 +1267,13 @@ export class BackendService {
     return this.db.stories.filter(s => s.autorId === contaId && s.criadoEm > limite).sort((a, b) => a.criadoEm - b.criadoEm);
   }
 
-  criarStory(contaId: string, imagem: string, texto?: string): Story {
-    if (!imagem) this.erro('Escolhe uma imagem pro story.');
-    const s: Story = { id: novoId(), autorId: contaId, imagem, texto: texto?.trim() || undefined, vistos: [], criadoEm: Date.now() };
+  criarStory(contaId: string, imagem: string, texto?: string, estilo?: EstiloStory): Story {
+    if (!imagem && !(estilo?.fundo && texto?.trim())) this.erro('Escolhe uma imagem ou escreve um texto no fundo colorido.');
+    if (imagem && estilo) delete estilo.fundo;
+    const s: Story = {
+      id: novoId(), autorId: contaId, imagem: imagem || '', texto: texto?.trim() || undefined,
+      estilo: estilo && Object.keys(estilo).length ? estilo : undefined, vistos: [], criadoEm: Date.now(),
+    };
     if (this.socialNoSupabase) return this.criarStoryRemoto(s);
     this.db.stories.push(s);
     // limpa stories vencidos
@@ -1078,6 +1319,7 @@ export class BackendService {
   }
 
   participarSorteio(id: string, p: Participante): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.humorNoSupabase) return this.participarSorteioRemoto(id, p);
     const s = this.db.sorteios.find(x => x.id === id);
     if (!s || s.status !== 'aberto' || s.participantes.includes(p.id)) return;
@@ -1108,6 +1350,7 @@ export class BackendService {
   // ===================================================================
 
   reagir(codigo: string, participanteId: string, emoji: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.humorNoSupabase) return this.reagirRemoto(codigo, emoji);
     this.db.reacoes.push({ id: novoId(), codigo, participanteId, emoji, criadoEm: Date.now() });
     // guarda só as últimas 400
@@ -1151,6 +1394,7 @@ export class BackendService {
   }
 
   sugerirTema(codigo: string, p: Participante, texto: string): Tema {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     const t: Tema = { id: novoId(), codigo, participanteId: p.id, nome: p.nome, texto: texto.trim(), votos: [], usado: false, criadoEm: Date.now() };
     if (this.humorNoSupabase) return this.sugerirTemaRemoto(t);
     this.db.temas.push(t);
@@ -1159,6 +1403,7 @@ export class BackendService {
   }
 
   votarTema(id: string, participanteId: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
     if (this.humorNoSupabase) return this.votarTemaRemoto(id);
     const t = this.db.temas.find(x => x.id === id);
     if (!t) return;
@@ -1357,6 +1602,7 @@ export class BackendService {
     const recados: Recado[] = (r.data || []).map((x: any) => ({
       id: x.id, codigo: x.codigo, participanteId: x.participante_id, nome: x.nome, mesa: x.mesa, texto: x.texto,
       curtidas: (x.recado_curtidas || []).map((c: any) => c.participante_id), criadoEm: Date.parse(x.criado_em),
+      fixadoEm: x.fixado_em ? Date.parse(x.fixado_em) : undefined,
     }));
     const presentes: Presente[] = (g.data || []).map((x: any) => ({
       id: x.id, codigo: x.codigo, participanteId: x.participante_id, nome: x.nome, emoji: x.emoji,
@@ -1648,7 +1894,8 @@ export class BackendService {
       codigos.length
         ? sb.from('publicacoes').select('*, publicacao_curtidas(participante_id)').in('codigo', codigos).order('criado_em', { ascending: false })
         : Promise.resolve({ data: [], error: null } as any),
-      sb.from('publicacoes').select('*').is('codigo', null).order('criado_em', { ascending: false }),
+      // publicações do perfil (valem pra todos os eventos) — com as curtidas, senão o ❤️ "volta" depois de curtir
+      sb.from('publicacoes').select('*, publicacao_curtidas(participante_id)').is('codigo', null).order('criado_em', { ascending: false }),
       sb.from('stories').select('*, story_vistos(pessoa_id)').order('criado_em', { ascending: true }),
     ]);
     const erro = pubs.error || prontas.error || st.error;
@@ -1676,7 +1923,7 @@ export class BackendService {
       this.pubsRemotas = porEvento;
       this.prontasRemotas = (prontas.data || []).map(paraPub);
       this.storiesRemotos = (st.data || []).map((x: any) => ({
-        id: x.id, autorId: x.autor_id, imagem: x.imagem, texto: x.texto || undefined,
+        id: x.id, autorId: x.autor_id, imagem: x.imagem || '', texto: x.texto || undefined, estilo: x.estilo || undefined,
         vistos: (x.story_vistos || []).map((v: any) => v.pessoa_id), criadoEm: Date.parse(x.criado_em),
       }));
       this.mudou$.next();
@@ -1740,12 +1987,20 @@ export class BackendService {
     this.storiesRemotos = [...this.storiesRemotos, s];
     this.mudou$.next();
     (async () => {
-      const imagem = await this.paraLink(s.imagem);
-      const { error } = await this.supabase.cliente.from('stories').insert({ imagem, texto: s.texto ?? null });
+      const imagem = s.imagem ? await this.paraLink(s.imagem) : null;
+      const linha: Record<string, any> = { imagem, texto: s.texto ?? null };
+      if (s.estilo) linha['estilo'] = s.estilo;
+      let { error } = await this.supabase.cliente.from('stories').insert(linha);
+      // banco sem o script 029: grava sem o estilo (se tiver imagem)
+      if (error && 'estilo' in linha && imagem && /estilo|schema cache|column/i.test(error.message)) {
+        console.warn('[Supabase] estilo do story não gravado (rode o script 029):', error.message);
+        delete linha['estilo'];
+        ({ error } = await this.supabase.cliente.from('stories').insert(linha));
+      }
       if (error) {
         this.avisarRecusa(error);
         console.warn('[Supabase] story recusado:', error.message);
-        await this.supabase.apagarImagem(imagem);
+        if (imagem) await this.supabase.apagarImagem(imagem);
       }
       this.agendarBuscaSocial(0);
     })();
@@ -1768,7 +2023,7 @@ export class BackendService {
     if (!s || id.startsWith('tmp-')) return;
     this.supabase.cliente.from('stories').delete().eq('id', id).then(async ({ error }) => {
       if (error) console.warn('[Supabase] story não apagado:', error.message);
-      else await this.supabase.apagarImagem(s.imagem); // a imagem do story é só dele
+      else if (s.imagem) await this.supabase.apagarImagem(s.imagem); // a imagem do story é só dele
       this.agendarBuscaSocial(0);
     });
   }
@@ -2148,6 +2403,10 @@ export class BackendService {
       id: x.participante_id, codigo: x.codigo, nome: x.nome, mesa: x.mesa, foto: x.foto || undefined, emoji: x.emoji || undefined,
       aceitouPrivacidade: true, aceitouEm: x.aceitou_em || undefined, criadoEm: Date.parse(x.criado_em),
       nascimento: nasc.get(x.participante_id), status: x.status, sincronizado: true,
+      redes: x.redes && Object.keys(x.redes).length ? x.redes : undefined,
+      semaforo: x.semaforo || undefined,
+      bio: x.bio || undefined,
+      handle: x.handle || undefined,
     }));
     this.zone.run(() => {
       this.marcarCarregado('participantes', codigo);
@@ -2182,23 +2441,759 @@ export class BackendService {
   private async enviarParticipante(p: Participante): Promise<void> {
     if (p.id !== this.supabase.usuarioId) return; // só a própria pessoa
     const foto = await this.paraLink(p.foto);
-    const { error } = await this.supabase.cliente.from('participantes').upsert({
+    const linha: Record<string, any> = {
       codigo: p.codigo, participante_id: p.id, nome: p.nome.trim().slice(0, 40), mesa: p.mesa ?? null,
       foto: foto && !foto.startsWith('data:') ? foto : null, emoji: p.emoji ?? null,
       aceitou_em: p.aceitouEm || new Date().toISOString(),
-    });
+    };
+    const extras: Record<string, any> = {};
+    if (p.redes) extras['redes'] = limparRedes(p.redes);
+    if (p.semaforo !== undefined) extras['semaforo'] = p.semaforo || null;
+    if (p.bio !== undefined) extras['bio'] = (p.bio || '').trim().slice(0, 160) || null;
+    if (p.handle !== undefined) extras['handle'] = p.handle || null;
+    let { error } = await this.supabase.cliente.from('participantes').upsert({ ...linha, ...extras });
+    // banco ainda sem a coluna "redes" (script 018 não rodou): salva o resto mesmo assim
+    if (error && Object.keys(extras).length && /redes|semaforo|bio|handle|schema cache|column/i.test(error.message)) {
+      console.warn('[Supabase] redes/semáforo não salvos (rode os scripts 018 e 021).');
+      ({ error } = await this.supabase.cliente.from('participantes').upsert(linha));
+    }
     if (error) {
+      this.avisarRecusa(error);
       console.warn('[Supabase] participação não salva:', error.message);
       return;
     }
     if (p.nascimento) {
       const { error: e2 } = await this.supabase.cliente.from('participantes_privado')
         .upsert({ codigo: p.codigo, participante_id: p.id, nascimento: p.nascimento });
-      if (e2) console.warn('[Supabase] nascimento não salvo:', e2.message);
+      if (e2) {
+        console.warn('[Supabase] nascimento não salvo:', e2.message);
+        // menor de idade: o banco recusou → desfaz a entrada no evento
+        if (/18 anos|maior_de_idade/i.test(e2.message)) {
+          await this.supabase.cliente.from('participantes').delete().eq('codigo', p.codigo).eq('participante_id', p.id);
+          this.db.participantes = this.db.participantes.filter(x => !(x.codigo === p.codigo && x.id === p.id));
+          this.gravar();
+          this.avisarRecusa({ code: 'P0001', message: 'Só pode entrar no evento quem tem 18 anos ou mais.' });
+          this.agendarBuscaParticipantes(p.codigo, 0);
+          return;
+        }
+      }
     }
     const local = this.db.participantes.find(x => x.codigo === p.codigo && x.id === p.id);
     if (local) { local.sincronizado = true; this.gravar(); }
     this.agendarBuscaParticipantes(p.codigo, 0);
+  }
+
+  // ===================================================================
+  // Mensagens privadas (entre pessoas do mesmo evento)
+  // No Supabase cada um só recebe as suas (regra do banco, script 019).
+  // ===================================================================
+
+  private privadasRemotas = new Map<string, MensagemPrivada[]>();
+  private canaisPrivadas = new Map<string, RealtimeChannel>();
+  private buscasPrivadas = new Map<string, any>();
+  private privadasLocais: MensagemPrivada[] = [];
+  /** false = tabela não existe (script 019 não rodou). */
+  tabelaDePrivadasExiste = true;
+
+  private get privadasNoSupabase(): boolean {
+    return this.participantesNoSupabase && this.tabelaDePrivadasExiste;
+  }
+
+  /** Todas as minhas mensagens privadas no evento (mandadas e recebidas), mais antigas primeiro. */
+  privadas(codigo: string): MensagemPrivada[] {
+    if (this.privadasNoSupabase) {
+      this.garantirPrivadas(codigo);
+      return [...(this.privadasRemotas.get(codigo) || [])];
+    }
+    return this.privadasLocais.filter(m => m.codigo === codigo);
+  }
+
+  // ---------------------------------------------- perfil salvo na conta
+  private perfilSalvo: PerfilSalvo | null = null;
+  private perfilSalvoDe = '';
+
+  /** Perfil salvo da conta logada (nome, foto, redes, nascimento, semáforo). Sem conta: null. */
+  async meuPerfilSalvo(): Promise<PerfilSalvo | null> {
+    const uid = this.supabase.usuarioId;
+    if (!this.supabase.temConta || !uid) return null;
+    if (this.perfilSalvoDe === uid) return this.perfilSalvo;
+    const { data, error } = await this.supabase.cliente.from('perfis_publico').select('*').eq('id', uid).maybeSingle();
+    if (error) {
+      console.warn('[Supabase] perfil salvo não carregou (rode o script 022):', error.message);
+      return null;
+    }
+    this.perfilSalvoDe = uid;
+    this.perfilSalvo = data ? {
+      nome: data.nome || undefined, foto: data.foto || undefined, emoji: data.emoji || undefined,
+      redes: data.redes && Object.keys(data.redes).length ? data.redes : undefined,
+      nascimento: data.nascimento || undefined, semaforo: data.semaforo || undefined, bio: data.bio || undefined,
+      handle: data.handle || undefined,
+    } : null;
+    return this.perfilSalvo;
+  }
+
+  /**
+   * Guarda na conta o que a pessoa preencheu (vale pros próximos eventos).
+   * Só os campos informados mudam. Sem conta: não faz nada.
+   */
+  async salvarPerfilSalvo(d: PerfilSalvo): Promise<void> {
+    const uid = this.supabase.usuarioId;
+    if (!this.supabase.temConta || !uid) return;
+    const foto = d.foto !== undefined ? await this.paraLink(d.foto) : undefined;
+    const linha: Record<string, any> = { id: uid, atualizado_em: new Date().toISOString() };
+    if (d.nome !== undefined) linha['nome'] = d.nome.trim().slice(0, 40) || null;
+    if (d.foto !== undefined) linha['foto'] = foto && !foto.startsWith('data:') ? foto : null;
+    if (d.emoji !== undefined) linha['emoji'] = d.emoji || null;
+    if (d.redes !== undefined) linha['redes'] = limparRedes(d.redes || {});
+    if (d.nascimento !== undefined) linha['nascimento'] = d.nascimento || null;
+    if (d.semaforo !== undefined) linha['semaforo'] = d.semaforo || null;
+    if (d.bio !== undefined) linha['bio'] = (d.bio || '').trim().slice(0, 160) || null;
+    if (d.handle !== undefined) linha['handle'] = d.handle || null;
+    if (d.aceite === 'S') linha['aceite'] = 'S';
+    let { error } = await this.supabase.cliente.from('perfis_publico').upsert(linha);
+    // banco ainda sem alguma coluna nova (scripts 023/025): salva o resto
+    if (error && /bio|aceite|schema cache|column/i.test(error.message) && ('bio' in linha || 'aceite' in linha)) {
+      console.warn('[Supabase] bio/aceite não gravados (rode os scripts 023 e 025):', error.message);
+      delete linha['bio'];
+      delete linha['aceite'];
+      ({ error } = await this.supabase.cliente.from('perfis_publico').upsert(linha));
+    }
+    if (error) {
+      // @ repetido: avisa quem chamou (a tela mostra a mensagem)
+      if (/handle|duplicate|já está em uso/i.test(error.message) && 'handle' in linha) {
+        throw new Error('Esse @ já está em uso. Escolha outro.');
+      }
+      console.warn('[Supabase] perfil salvo não gravado (rode o script 022):', error.message);
+      return;
+    }
+    this.perfilSalvoDe = uid;
+    this.perfilSalvo = { ...(this.perfilSalvo || {}), ...d, foto: linha['foto'] ?? this.perfilSalvo?.foto };
+  }
+
+  /**
+   * Histórico: eventos em que a conta logada entrou (mais recentes primeiro),
+   * com a mesa e quando entrou.
+   */
+  async meusEventosParticipados(): Promise<{ evento: Evento; mesa?: number; entrouEm: number }[]> {
+    const uid = this.supabase.usuarioId;
+    if (!this.supabase.temConta || !uid) return [];
+    const { data, error } = await this.supabase.cliente.from('participantes')
+      .select('codigo, mesa, criado_em').eq('participante_id', uid).order('criado_em', { ascending: false }).limit(200);
+    if (error) {
+      console.warn('[Supabase] histórico de eventos não carregou:', error.message);
+      return [];
+    }
+    // os eventos já vêm carregados com o app (a tela refaz quando chegam)
+    return (data || [])
+      .map(l => ({ evento: this.evento(String(l.codigo))!, mesa: l.mesa ?? undefined, entrouEm: Date.parse(l.criado_em) }))
+      .filter(x => !!x.evento);
+  }
+
+  /** O @ está livre? (confere no banco sem expor de quem é; sem o script 024, deixa passar) */
+  async handleDisponivel(handle: string): Promise<boolean> {
+    const { data, error } = await this.supabase.cliente.rpc('handle_disponivel', { p_handle: handle });
+    if (error) return true;
+    return data === true;
+  }
+
+  /** O perfil salvo já carregado (sem ir no banco), pra telas que só mostram. */
+  get perfilSalvoAtual(): PerfilSalvo | null {
+    return this.perfilSalvoDe === this.supabase.usuarioId ? this.perfilSalvo : null;
+  }
+
+  /** A participação mais recente deste aparelho (pra montar o perfil salvo ao criar a conta). */
+  ultimaParticipacao(pessoaId: string): Participante | undefined {
+    return this.db.participantes.filter(x => x.id === pessoaId).sort((a, b) => b.criadoEm - a.criadoEm)[0];
+  }
+
+  /** Semáforo de alguém no evento (só se o artista ligou o recurso). */
+  semaforoDe(codigo: string, pessoaId: string): Semaforo | null {
+    const ev = this.evento(String(codigo));
+    if (!recursoLigado(ev, 'semaforo')) return null;
+    return this.participante(pessoaId, String(codigo))?.semaforo || null;
+  }
+
+  /** Quantas mensagens recebidas ainda não li nesse evento (de quem eu não bloqueei). */
+  naoLidas(codigo: string, eu: string): number {
+    return this.privadas(codigo).filter(m => m.para === eu && !m.lida && !this.bloqueei(m.de)).length
+      + this.mensagensArtista(codigo).filter(m => m.para === eu && !m.lida).length;
+  }
+
+  // ===================================================================
+  // Chat da equipe (dono do evento + parceiros). Script 031.
+  // ===================================================================
+  private equipeRemotas = new Map<string, MensagemEquipe[]>();
+  private canaisEquipe = new Map<string, RealtimeChannel>();
+  private buscasEquipe = new Map<string, any>();
+  private equipeLocais: MensagemEquipe[] = [];
+  /** false = tabela não existe (script 031 não rodou). */
+  tabelaEquipeExiste = true;
+
+  private get equipeNoSupabase(): boolean {
+    return this.contasNoSupabase && this.tabelaEquipeExiste;
+  }
+
+  /** Mensagens da equipe do evento, mais antigas primeiro. */
+  mensagensEquipe(codigo: string): MensagemEquipe[] {
+    if (this.equipeNoSupabase) {
+      this.garantirEquipe(codigo);
+      return [...(this.equipeRemotas.get(codigo) || [])];
+    }
+    return this.equipeLocais.filter(m => m.codigo === codigo);
+  }
+
+  enviarEquipe(codigo: string, de: Conta, texto: string): void {
+    const t = texto.trim().slice(0, 500);
+    if (!t) return;
+    const m: MensagemEquipe = {
+      id: 'tmp-' + novoId(), codigo, de: de.id, deNome: de.nome.trim().slice(0, 60) || 'Equipe', texto: t, criadoEm: Date.now(),
+    };
+    if (!this.equipeNoSupabase) {
+      this.equipeLocais.push(m);
+      this.mudou$.next();
+      return;
+    }
+    this.equipeRemotas.set(codigo, [...(this.equipeRemotas.get(codigo) || []), m]);
+    this.mudou$.next();
+    this.supabase.cliente.from('mensagens_equipe').insert({ codigo, de_nome: m.deNome, texto: t }).then(({ error }) => {
+      if (error) {
+        console.warn('[Supabase] mensagem da equipe recusada:', error.message);
+        this.avisarRecusa(/mensagens_equipe|schema cache|does not exist/i.test(error.message)
+          ? { code: 'P0001', message: 'Pra usar o chat da equipe, rode o script supabase/031 no banco.' } : error);
+      }
+      this.agendarBuscaEquipe(codigo, 0);
+    });
+  }
+
+  private garantirEquipe(codigo: string): void {
+    if (this.canaisEquipe.has(codigo)) return;
+    const canal = this.supabase.cliente
+      .channel('equipe-' + codigo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mensagens_equipe', filter: 'codigo=eq.' + codigo },
+        () => this.agendarBuscaEquipe(codigo))
+      .subscribe();
+    this.canaisEquipe.set(codigo, canal);
+    this.agendarBuscaEquipe(codigo, 0);
+  }
+
+  private agendarBuscaEquipe(codigo: string, atraso = 150): void {
+    clearTimeout(this.buscasEquipe.get(codigo));
+    this.buscasEquipe.set(codigo, setTimeout(() => this.buscarEquipe(codigo), atraso));
+  }
+
+  private async buscarEquipe(codigo: string): Promise<void> {
+    const { data, error } = await this.supabase.cliente.from('mensagens_equipe').select('*')
+      .eq('codigo', codigo).order('criado_em', { ascending: true }).limit(300);
+    if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message)) {
+        this.tabelaEquipeExiste = false;
+        console.warn('[Supabase] tabela mensagens_equipe não existe (rode supabase/031).');
+      } else {
+        console.warn('[Supabase] chat da equipe:', error.message);
+      }
+      return;
+    }
+    const lista: MensagemEquipe[] = (data || []).map((x: any) => ({
+      id: x.id, codigo: x.codigo, de: x.de, deNome: x.de_nome, texto: x.texto, criadoEm: Date.parse(x.criado_em),
+    }));
+    this.zone.run(() => {
+      this.equipeRemotas.set(codigo, lista);
+      this.mudou$.next();
+    });
+  }
+
+  // ===================================================================
+  // Mensagens do artista (dono do evento -> uma pessoa). Só de ida:
+  // a pessoa lê, mas não responde. Script 030.
+  // ===================================================================
+  private artistaRemotas = new Map<string, MensagemArtista[]>();
+  private canaisArtista = new Map<string, RealtimeChannel>();
+  private buscasArtista = new Map<string, any>();
+  private artistaLocais: MensagemArtista[] = [];
+  /** false = tabela não existe (script 030 não rodou). */
+  tabelaArtistaExiste = true;
+
+  private get artistaNoSupabase(): boolean {
+    return this.participantesNoSupabase && this.tabelaArtistaExiste;
+  }
+
+  /** Mensagens do artista que eu recebi (ou, sendo o artista, que mandei), mais antigas primeiro. */
+  mensagensArtista(codigo: string): MensagemArtista[] {
+    if (this.artistaNoSupabase) {
+      this.garantirArtista(codigo);
+      return [...(this.artistaRemotas.get(codigo) || [])];
+    }
+    return this.artistaLocais.filter(m => m.codigo === codigo);
+  }
+
+  enviarMensagemArtista(codigo: string, para: string, texto: string): void {
+    const t = texto.trim().slice(0, 500);
+    if (!t) return;
+    const m: MensagemArtista = {
+      id: 'tmp-' + novoId(), codigo, de: this.supabase.usuarioId || 'artista', para, texto: t, criadoEm: Date.now(), lida: false,
+    };
+    if (!this.artistaNoSupabase) {
+      this.artistaLocais.push(m);
+      this.mudou$.next();
+      return;
+    }
+    this.artistaRemotas.set(codigo, [...(this.artistaRemotas.get(codigo) || []), m]);
+    this.mudou$.next();
+    this.supabase.cliente.from('mensagens_artista').insert({ codigo, para, texto: t }).then(({ error }) => {
+      if (error) {
+        console.warn('[Supabase] mensagem do artista recusada:', error.message);
+        this.avisarRecusa(/mensagens_artista|schema cache|does not exist/i.test(error.message)
+          ? { code: 'P0001', message: 'Pra mandar mensagem pra galera, rode o script supabase/030 no banco.' } : error);
+      }
+      this.agendarBuscaArtista(codigo, 0);
+    });
+  }
+
+  marcarArtistaLidas(codigo: string, eu: string): void {
+    const pendentes = this.mensagensArtista(codigo).filter(m => m.para === eu && !m.lida);
+    if (!pendentes.length) return;
+    pendentes.forEach(m => m.lida = true);
+    this.mudou$.next();
+    if (!this.artistaNoSupabase) return;
+    const ids = pendentes.map(m => m.id).filter(id => !id.startsWith('tmp-'));
+    if (!ids.length) return;
+    this.supabase.cliente.from('mensagens_artista').update({ lida_em: new Date().toISOString() }).in('id', ids)
+      .then(({ error }) => { if (error) console.warn('[Supabase] marcar lidas (artista):', error.message); });
+  }
+
+  private garantirArtista(codigo: string): void {
+    if (this.canaisArtista.has(codigo)) return;
+    const canal = this.supabase.cliente
+      .channel('artista-' + codigo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mensagens_artista', filter: 'codigo=eq.' + codigo },
+        () => this.agendarBuscaArtista(codigo))
+      .subscribe();
+    this.canaisArtista.set(codigo, canal);
+    this.agendarBuscaArtista(codigo, 0);
+  }
+
+  private agendarBuscaArtista(codigo: string, atraso = 150): void {
+    clearTimeout(this.buscasArtista.get(codigo));
+    this.buscasArtista.set(codigo, setTimeout(() => this.buscarArtista(codigo), atraso));
+  }
+
+  private async buscarArtista(codigo: string): Promise<void> {
+    const { data, error } = await this.supabase.cliente.from('mensagens_artista').select('*')
+      .eq('codigo', codigo).order('criado_em', { ascending: true }).limit(500);
+    if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message)) {
+        this.tabelaArtistaExiste = false;
+        console.warn('[Supabase] tabela mensagens_artista não existe (rode supabase/030).');
+      } else {
+        console.warn('[Supabase] mensagens do artista:', error.message);
+      }
+      return;
+    }
+    const lista: MensagemArtista[] = (data || []).map((x: any) => ({
+      id: x.id, codigo: x.codigo, de: x.de, para: x.para, texto: x.texto, criadoEm: Date.parse(x.criado_em), lida: !!x.lida_em,
+    }));
+    this.zone.run(() => {
+      this.artistaRemotas.set(codigo, lista);
+      this.mudou$.next();
+    });
+  }
+
+  // ---------------------------------------------------------- bloqueio
+  /** Pessoas que eu bloqueei no privado (vale em todos os eventos). */
+  private bloqueados = new Set<string>();
+  private bloqueiosCarregados = false;
+
+  /** Eu bloqueei essa pessoa? */
+  bloqueei(pessoaId: string): boolean {
+    this.garantirBloqueios();
+    return this.bloqueados.has(pessoaId);
+  }
+
+  /** Lista de quem eu bloqueei (Configurações e privacidade). */
+  meusBloqueados(): string[] {
+    this.garantirBloqueios();
+    return [...this.bloqueados];
+  }
+
+  private garantirBloqueios(): void {
+    if (this.bloqueiosCarregados || !this.privadasNoSupabase) return;
+    this.bloqueiosCarregados = true;
+    this.supabase.cliente.from('bloqueios_privado').select('bloqueado').then(({ data, error }) => {
+      if (error) {
+        console.warn('[Supabase] bloqueios não carregados (rode o script 020):', error.message);
+        return;
+      }
+      this.zone.run(() => {
+        this.bloqueados = new Set((data || []).map((x: any) => x.bloqueado));
+        this.mudou$.next();
+      });
+    });
+  }
+
+  /** Bloqueia (ou desbloqueia) alguém no privado. */
+  async bloquearNoPrivado(codigo: string, pessoaId: string, bloquear: boolean): Promise<void> {
+    if (bloquear) this.bloqueados.add(pessoaId); else this.bloqueados.delete(pessoaId);
+    this.mudou$.next();
+    if (!this.privadasNoSupabase) return;
+    const { error } = bloquear
+      ? await this.supabase.cliente.from('bloqueios_privado').upsert({ bloqueado: pessoaId, codigo })
+      : await this.supabase.cliente.from('bloqueios_privado').delete().eq('bloqueado', pessoaId);
+    if (error) {
+      if (bloquear) this.bloqueados.delete(pessoaId); else this.bloqueados.add(pessoaId);
+      this.mudou$.next();
+      this.erro(/does not exist|schema cache|bloqueios_privado/i.test(error.message)
+        ? 'Rode o script 020 no Supabase pra poder bloquear pessoas.' : error.message);
+    }
+  }
+
+  enviarPrivada(codigo: string, de: Participante, para: string, texto: string): void {
+    if (!this.exigirConta()) return undefined as any; // anônimo só vê
+    const t = texto.trim().slice(0, 500);
+    if (!t) return;
+    const m: MensagemPrivada = {
+      id: 'tmp-' + novoId(), codigo, de: this.supabase.usuarioId || de.id, para, deNome: de.nome.trim().slice(0, 60),
+      texto: t, criadoEm: Date.now(), lida: false,
+    };
+    if (!this.privadasNoSupabase) {
+      this.privadasLocais.push(m);
+      this.mudou$.next();
+      return;
+    }
+    this.privadasRemotas.set(codigo, [...(this.privadasRemotas.get(codigo) || []), m]);
+    this.mudou$.next();
+    this.supabase.cliente.from('mensagens_privadas').insert({ codigo, para, de_nome: m.deNome, texto: t })
+      .then(({ error }) => {
+        if (error) { this.avisarRecusa(error); console.warn('[Supabase] mensagem privada recusada:', error.message); }
+        this.agendarBuscaPrivadas(codigo, 0);
+      });
+  }
+
+  /** Abri a conversa: marca como lidas as que a outra pessoa me mandou. */
+  marcarPrivadasLidas(codigo: string, eu: string, outro: string): void {
+    const pendentes = this.privadas(codigo).filter(m => m.para === eu && m.de === outro && !m.lida);
+    if (!pendentes.length) return;
+    if (!this.privadasNoSupabase) {
+      pendentes.forEach(m => m.lida = true);
+      this.mudou$.next();
+      return;
+    }
+    const lista = this.privadasRemotas.get(codigo) || [];
+    lista.forEach(m => { if (m.para === eu && m.de === outro) m.lida = true; });
+    this.mudou$.next();
+    this.supabase.cliente.from('mensagens_privadas').update({ lida_em: new Date().toISOString() })
+      .eq('codigo', codigo).eq('para', eu).eq('de', outro).is('lida_em', null)
+      .then(({ error }) => { if (error) console.warn('[Supabase] não marcou como lida:', error.message); });
+  }
+
+  private garantirPrivadas(codigo: string): void {
+    if (this.canaisPrivadas.has(codigo)) return;
+    const agendar = () => this.agendarBuscaPrivadas(codigo);
+    const canal = this.supabase.cliente.channel('privadas-' + codigo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'mensagens_privadas', filter: 'codigo=eq.' + codigo }, agendar)
+      .subscribe();
+    this.canaisPrivadas.set(codigo, canal);
+    this.agendarBuscaPrivadas(codigo, 0);
+  }
+
+  private agendarBuscaPrivadas(codigo: string, atraso = 200): void {
+    clearTimeout(this.buscasPrivadas.get(codigo));
+    this.buscasPrivadas.set(codigo, setTimeout(() => this.buscarPrivadas(codigo), atraso));
+  }
+
+  private async buscarPrivadas(codigo: string): Promise<void> {
+    const { data, error } = await this.supabase.cliente.from('mensagens_privadas')
+      .select('*').eq('codigo', codigo).order('criado_em', { ascending: true }).limit(500);
+    if (error) {
+      if (error.code === '42P01' || error.code === 'PGRST205' || /does not exist|schema cache/i.test(error.message)) {
+        this.tabelaDePrivadasExiste = false;
+        console.warn('[Supabase] tabela de mensagens privadas não existe (rode supabase/019_recursos_e_privado.sql).');
+      } else {
+        console.warn('[Supabase] erro ao buscar mensagens privadas:', error.message);
+      }
+      this.zone.run(() => this.mudou$.next());
+      return;
+    }
+    const lista: MensagemPrivada[] = (data || []).map((x: any) => ({
+      id: x.id, codigo: x.codigo, de: x.de, para: x.para, deNome: x.de_nome, texto: x.texto,
+      criadoEm: Date.parse(x.criado_em), lida: !!x.lida_em,
+    }));
+    this.zone.run(() => {
+      this.privadasRemotas.set(codigo, lista);
+      this.mudou$.next();
+    });
+  }
+
+  // ===================================================================
+  // Chamar o garçom (show com mesa) — script 027
+  // O parceiro liga o atendimento; quem está na mesa chama; a equipe atende.
+  // ===================================================================
+
+  private garcomAtivos = new Map<string, Set<string>>();          // codigo -> parceiros com garçom ligado
+  private chamadosRemotos = new Map<string, ChamadoGarcom[]>();
+  private canaisGarcom = new Map<string, RealtimeChannel>();
+  private buscasGarcom = new Map<string, any>();
+  private chamadosLocais: ChamadoGarcom[] = [];
+  /** false = tabelas não existem (script 027 não rodou). */
+  tabelaDeGarcomExiste = true;
+
+  private get garcomNoSupabase(): boolean {
+    return this.participantesNoSupabase && this.tabelaDeGarcomExiste;
+  }
+
+  /** Algum parceiro ligou o garçom neste evento? */
+  garcomAtivo(codigo: string): boolean {
+    this.garantirGarcom(codigo);
+    return (this.garcomAtivos.get(codigo)?.size || 0) > 0;
+  }
+
+  /** Eu (parceiro/dono logado) liguei o garçom neste evento? */
+  garcomLigadoPorMim(codigo: string): boolean {
+    this.garantirGarcom(codigo);
+    const eu = this.supabase.usuarioId || 'local';
+    return !!this.garcomAtivos.get(codigo)?.has(eu);
+  }
+
+  /** Parceiro liga/desliga o atendimento de garçom no evento. */
+  async ligarGarcom(codigo: string, ativo: boolean): Promise<void> {
+    const eu = this.supabase.usuarioId || 'local';
+    const set = new Set(this.garcomAtivos.get(codigo) || []);
+    if (ativo) set.add(eu); else set.delete(eu);
+    this.garcomAtivos.set(codigo, set);
+    this.mudou$.next();
+    if (!this.garcomNoSupabase) return;
+    const { error } = await this.supabase.cliente.from('garcom_evento')
+      .upsert({ codigo, parceiro_id: eu, ativo, atualizado_em: new Date().toISOString() });
+    if (error) {
+      if (ativo) set.delete(eu); else set.add(eu);
+      this.mudou$.next();
+      throw new Error(/does not exist|schema cache|garcom_evento/i.test(error.message)
+        ? 'Rode o script 027 no Supabase pra ligar o garçom.' : error.message);
+    }
+  }
+
+  /** Chamados do evento (equipe vê todos; a pessoa, os dela), mais novos primeiro. */
+  chamadosGarcom(codigo: string): ChamadoGarcom[] {
+    if (this.garcomNoSupabase) {
+      this.garantirGarcom(codigo);
+      return [...(this.chamadosRemotos.get(codigo) || [])];
+    }
+    return this.chamadosLocais.filter(c => c.codigo === codigo).sort((a, b) => b.criadoEm - a.criadoEm);
+  }
+
+  /** Meu chamado em andamento (aberto ou a caminho), se tiver. */
+  meuChamadoAberto(codigo: string, eu: string): ChamadoGarcom | undefined {
+    return this.chamadosGarcom(codigo).find(c => c.participanteId === eu && (c.status === 'aberto' || c.status === 'a_caminho'));
+  }
+
+  /** Participante chama o garçom na mesa dele. */
+  async chamarGarcom(codigo: string, p: Participante, pedido = ''): Promise<void> {
+    if (!this.exigirConta()) return;
+    if (!p.mesa) throw new Error('Escolha sua mesa no perfil para chamar o garçom.');
+    const c: ChamadoGarcom = {
+      id: 'tmp-' + novoId(), codigo, participanteId: this.supabase.usuarioId || p.id, nome: p.nome.trim().slice(0, 60),
+      mesa: p.mesa, pedido: pedido.trim().slice(0, 140) || undefined, status: 'aberto', criadoEm: Date.now(),
+    };
+    if (!this.garcomNoSupabase) {
+      this.chamadosLocais.push(c);
+      this.mudou$.next();
+      return;
+    }
+    this.chamadosRemotos.set(codigo, [c, ...(this.chamadosRemotos.get(codigo) || [])]);
+    this.mudou$.next();
+    const { error } = await this.supabase.cliente.from('chamados_garcom')
+      .insert({ codigo, nome: c.nome, mesa: c.mesa, pedido: c.pedido || null });
+    this.agendarBuscaGarcom(codigo, 0);
+    if (error) {
+      this.chamadosRemotos.set(codigo, (this.chamadosRemotos.get(codigo) || []).filter(x => x.id !== c.id));
+      this.mudou$.next();
+      throw new Error(/row-level|policy/i.test(error.message)
+        ? 'O garçom não está atendendo por aqui agora.' : error.message);
+    }
+  }
+
+  /** Muda o andamento: equipe (a caminho / atendido) ou a pessoa (cancelar). */
+  async mudarChamado(codigo: string, id: string, status: StatusChamado): Promise<void> {
+    const lista = this.garcomNoSupabase ? (this.chamadosRemotos.get(codigo) || []) : this.chamadosLocais;
+    const c = lista.find(x => x.id === id);
+    const antes = c?.status;
+    if (c) c.status = status;
+    this.mudou$.next();
+    if (!this.garcomNoSupabase || id.startsWith('tmp-')) return;
+    const { error } = await this.supabase.cliente.from('chamados_garcom').update({ status }).eq('id', id);
+    if (error) {
+      if (c && antes) c.status = antes;
+      this.mudou$.next();
+      throw new Error(error.message);
+    }
+  }
+
+  private garantirGarcom(codigo: string): void {
+    if (!this.garcomNoSupabase || this.canaisGarcom.has(codigo)) return;
+    const agendar = () => this.agendarBuscaGarcom(codigo);
+    const filtro = 'codigo=eq.' + codigo;
+    const canal = this.supabase.cliente.channel('garcom-' + codigo)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'garcom_evento', filter: filtro }, agendar)
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'chamados_garcom', filter: filtro }, agendar)
+      .subscribe();
+    this.canaisGarcom.set(codigo, canal);
+    this.agendarBuscaGarcom(codigo, 0);
+  }
+
+  private agendarBuscaGarcom(codigo: string, atraso = 200): void {
+    clearTimeout(this.buscasGarcom.get(codigo));
+    this.buscasGarcom.set(codigo, setTimeout(() => this.buscarGarcom(codigo), atraso));
+  }
+
+  private async buscarGarcom(codigo: string): Promise<void> {
+    const sb = this.supabase.cliente;
+    const [g, c] = await Promise.all([
+      sb.from('garcom_evento').select('parceiro_id, ativo').eq('codigo', codigo),
+      sb.from('chamados_garcom').select('*').eq('codigo', codigo).order('criado_em', { ascending: false }).limit(200),
+    ]);
+    const erro = g.error || c.error;
+    if (erro) {
+      if (erro.code === '42P01' || erro.code === 'PGRST205' || /does not exist|schema cache/i.test(erro.message)) {
+        this.tabelaDeGarcomExiste = false;
+        console.warn('[Supabase] tabelas do garçom não existem (rode supabase/027_chamar_garcom.sql).');
+      } else {
+        console.warn('[Supabase] erro ao buscar o garçom:', erro.message);
+      }
+      this.zone.run(() => this.mudou$.next());
+      return;
+    }
+    const ativos = new Set((g.data || []).filter((x: any) => x.ativo).map((x: any) => x.parceiro_id as string));
+    const lista: ChamadoGarcom[] = (c.data || []).map((x: any) => ({
+      id: x.id, codigo: x.codigo, participanteId: x.participante_id, nome: x.nome, mesa: x.mesa,
+      pedido: x.pedido || undefined, status: x.status, criadoEm: Date.parse(x.criado_em),
+    }));
+    this.zone.run(() => {
+      this.garcomAtivos.set(codigo, ativos);
+      this.chamadosRemotos.set(codigo, lista);
+      this.mudou$.next();
+    });
+  }
+
+  // ===================================================================
+  // Reações (❤️🔥😂😮👏🙌) em publicações, stories e fotos — script 029
+  // Uma reação por pessoa por conteúdo (dá pra trocar ou tirar).
+  // ===================================================================
+
+  /** "alvo:id" -> (pessoa -> emoji) */
+  private reacoesMapa = new Map<string, Map<string, string>>();
+  private reacoesPendentes = new Set<string>();
+  private buscaReacoes: any;
+  private canalReacoes?: RealtimeChannel;
+  /** false = tabela não existe (script 029 não rodou): reações ficam só no aparelho. */
+  tabelaDeReacoesExiste = true;
+
+  private get reacoesNoSupabase(): boolean {
+    return this.supabase.conectado && this.tabelaDeReacoesExiste;
+  }
+
+  private chaveReacao(alvo: AlvoReacao, id: string): string {
+    return alvo + ':' + id;
+  }
+
+  /** Resumo das reações: emojis mais usados primeiro. */
+  reacoesResumo(alvo: AlvoReacao, id: string): { emoji: string; qtd: number }[] {
+    const mapa = this.mapaReacoes(alvo, id);
+    const cont = new Map<string, number>();
+    for (const e of mapa.values()) cont.set(e, (cont.get(e) || 0) + 1);
+    return [...cont.entries()].map(([emoji, qtd]) => ({ emoji, qtd })).sort((a, b) => b.qtd - a.qtd);
+  }
+
+  totalReacoesDe(alvo: AlvoReacao, id: string): number {
+    return this.mapaReacoes(alvo, id).size;
+  }
+
+  minhaReacao(alvo: AlvoReacao, id: string): string | null {
+    const eu = this.supabase.usuarioId || 'local';
+    return this.mapaReacoes(alvo, id).get(eu) || null;
+  }
+
+  /** Reage (mesmo emoji de novo = tira a reação). */
+  reagirConteudo(alvo: AlvoReacao, id: string, emoji: string): void {
+    if (!this.exigirConta()) return;
+    const eu = this.supabase.usuarioId || 'local';
+    const mapa = this.mapaReacoes(alvo, id);
+    const antes = mapa.get(eu) || null;
+    const tirar = antes === emoji;
+    if (tirar) mapa.delete(eu); else mapa.set(eu, emoji);
+    this.mudou$.next();
+    if (!this.reacoesNoSupabase || !ehUuid(id)) return;
+    const sb = this.supabase.cliente.from('reacoes_conteudo');
+    const pedido = tirar
+      ? sb.delete().eq('alvo', alvo).eq('alvo_id', id).eq('pessoa_id', eu)
+      : sb.upsert({ alvo, alvo_id: id, pessoa_id: eu, emoji, criado_em: new Date().toISOString() });
+    pedido.then(({ error }) => {
+      if (!error) return;
+      if (antes) mapa.set(eu, antes); else mapa.delete(eu);
+      this.zone.run(() => this.mudou$.next());
+      if (/does not exist|schema cache/i.test(error.message)) {
+        this.tabelaDeReacoesExiste = false;
+        console.warn('[Supabase] reações só no aparelho (rode supabase/029_reacoes_e_estilo_story.sql).');
+      } else {
+        this.avisarRecusa(error);
+      }
+    });
+  }
+
+  private mapaReacoes(alvo: AlvoReacao, id: string): Map<string, string> {
+    const k = this.chaveReacao(alvo, id);
+    let mapa = this.reacoesMapa.get(k);
+    if (!mapa) {
+      mapa = new Map();
+      this.reacoesMapa.set(k, mapa);
+      if (this.reacoesNoSupabase && ehUuid(id)) {
+        this.reacoesPendentes.add(k);
+        clearTimeout(this.buscaReacoes);
+        this.buscaReacoes = setTimeout(() => this.buscarReacoes(), 120);
+      }
+    }
+    return mapa;
+  }
+
+  private async buscarReacoes(): Promise<void> {
+    const chaves = [...this.reacoesPendentes];
+    this.reacoesPendentes.clear();
+    if (!chaves.length) return;
+    this.garantirCanalReacoes();
+    const ids = [...new Set(chaves.map(k => k.split(':')[1]))];
+    const { data, error } = await this.supabase.cliente.from('reacoes_conteudo')
+      .select('alvo, alvo_id, pessoa_id, emoji').in('alvo_id', ids).limit(5000);
+    if (error) {
+      if (/does not exist|schema cache/i.test(error.message)) {
+        this.tabelaDeReacoesExiste = false;
+        console.warn('[Supabase] tabela de reações não existe (rode supabase/029_reacoes_e_estilo_story.sql).');
+      }
+      return;
+    }
+    this.zone.run(() => {
+      for (const k of chaves) this.reacoesMapa.get(k)?.clear();
+      for (const r of data || []) {
+        const k = this.chaveReacao(r.alvo, r.alvo_id);
+        if (!this.reacoesMapa.has(k)) this.reacoesMapa.set(k, new Map());
+        this.reacoesMapa.get(k)!.set(r.pessoa_id, r.emoji);
+      }
+      this.mudou$.next();
+    });
+  }
+
+  /** Ao vivo: aplica direto o que mudou (sem buscar tudo de novo). */
+  private garantirCanalReacoes(): void {
+    if (this.canalReacoes) return;
+    this.canalReacoes = this.supabase.cliente.channel('reacoes-conteudo')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'reacoes_conteudo' }, (p: any) => {
+        const r = p.eventType === 'DELETE' ? p.old : p.new;
+        if (!r?.alvo || !r?.alvo_id) return;
+        const mapa = this.reacoesMapa.get(this.chaveReacao(r.alvo, r.alvo_id));
+        if (!mapa) return; // ninguém nesta tela está olhando esse conteúdo
+        this.zone.run(() => {
+          if (p.eventType === 'DELETE') mapa.delete(r.pessoa_id); else mapa.set(r.pessoa_id, r.emoji);
+          this.mudou$.next();
+        });
+      })
+      .subscribe();
   }
 
   // ===================================================================
@@ -2208,4 +3203,24 @@ export class BackendService {
   private alternar(lista: string[], id: string): string[] {
     return lista.includes(id) ? lista.filter(x => x !== id) : [...lista, id];
   }
+}
+
+/** É um id do banco (uuid)? (ids "tmp-…" e do modo simulado não vão pro Supabase) */
+function ehUuid(id: string): boolean {
+  return /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(id);
+}
+
+/** Redes: só textos curtos e sem espaços nas pontas; tira as vazias. */
+function limparRedes(r: Record<string, any>): Record<string, string> {
+  const out: Record<string, string> = {};
+  for (const [k, v] of Object.entries(r || {})) {
+    const t = String(v ?? '').trim().slice(0, 150);
+    if (t) out[k] = t;
+  }
+  return out;
+}
+
+/** Recado fixado primeiro; o resto do mais novo pro mais antigo. */
+function ordenarRecados(lista: Recado[]): Recado[] {
+  return lista.sort((a, b) => (b.fixadoEm || 0) - (a.fixadoEm || 0) || b.criadoEm - a.criadoEm);
 }

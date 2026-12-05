@@ -2,11 +2,14 @@ import { Component, HostListener, OnDestroy, OnInit } from '@angular/core';
 import { NavegacaoService } from './core/navegacao.service';
 import { Title } from '@angular/platform-browser';
 import { NavigationEnd, Router } from '@angular/router';
-import { ToastController } from '@ionic/angular';
+import { Platform, ToastController } from '@ionic/angular';
+import { App } from '@capacitor/app';
 import { filter } from 'rxjs/operators';
 
 import { BackendService } from './core/backend.service';
-import { SUFIXO_MODO } from './publico/estruturais/logo/logo.component';
+import { AparenciaService } from './core/aparencia.service';
+import { ligarCameraNativa } from './core/nativo';
+import { ligarPuxarParaRecarregar } from './core/puxar-recarregar';
 
 /** Nome de cada tela no título da aba. */
 const TITULOS: Record<string, string> = {
@@ -39,7 +42,9 @@ export class AppComponent implements OnInit, OnDestroy {
     private titleService: Title,
     private backend: BackendService,
     private nav: NavegacaoService, // (começa a acompanhar a pilha de telas já na abertura)
-    private toast: ToastController
+    private toast: ToastController,
+    private platform: Platform,
+    private aparencia: AparenciaService
   ) { }
 
   /** Último aviso de recusa mostrado (pra não repetir o mesmo aviso em sequência). */
@@ -51,14 +56,13 @@ export class AppComponent implements OnInit, OnDestroy {
   private timerSaudade: any;
 
   ngOnInit(): void {
-    // Padrão é o modo escuro (cara de festa); a escolha do usuário fica salva.
-    try {
-      this.theme = localStorage.getItem('theme') || 'dark';
-    } catch {
-      this.theme = 'dark';
-    }
-    document.body.classList.remove('dark', 'light');
-    document.body.classList.add(this.theme);
+    ligarCameraNativa();          // no APK: câmera/galeria nativas nos inputs de imagem
+    ligarPuxarParaRecarregar();   // puxar a tela no topo pra recarregar
+    this.voltarDoAndroid();       // botão voltar do celular dentro do evento
+
+    // Aparência salva (tema, cor de destaque, tamanho do texto, animações). Padrão: escuro.
+    this.aparencia.carregar();
+    this.theme = document.body.classList.contains('light') ? 'light' : 'dark';
 
     // O banco recusou algo (anti-spam, evento encerrado, restringido…): avisa na tela
     this.backend.recusa$.subscribe(async texto => {
@@ -69,12 +73,40 @@ export class AppComponent implements OnInit, OnDestroy {
       await t.present();
     });
 
-    // Título da aba muda conforme a tela: "Músicas · #10 · CONNECTfest"
+    // Título da aba muda conforme a tela: "Músicas · #10 · CONNECT"
     this.router.events
       .pipe(filter(e => e instanceof NavigationEnd))
       .subscribe(() => {
         this.atualizarTitulo();
       });
+  }
+
+  /**
+   * Botão "voltar" do Android (no APK):
+   *  - popup aberto → fecha o popup (deixa o padrão agir: ele consome a entrada do histórico)
+   *  - qualquer tela DENTRO do evento → volta pra Home do evento
+   *  - na Home do evento → minimiza o app (sair do evento é só pelo Perfil)
+   *  - fora de evento → comportamento padrão
+   */
+  private voltarDoAndroid(): void {
+    this.platform.backButton.subscribeWithPriority(10, proximo => {
+      if (history.state?.cfPopup) return proximo();
+      const m = this.router.url.split('?')[0].match(/^\/evento\/([^/]+)\/([^/]+)/);
+      if (m && m[2] === 'mensagens' && /\/mensagens\/[^/]+$/.test(this.router.url.split('?')[0])) {
+        this.nav.voltar(`/evento/${m[1]}/mensagens`);
+        return;
+      }
+      if (m && m[1] !== 'inicio' && m[2] !== 'home') {
+        this.nav.voltar(`/evento/${m[1]}/home`);
+        return;
+      }
+      // na Home do evento: o voltar não sai do evento — minimiza o app (igual Instagram/WhatsApp)
+      if (m && m[1] !== 'inicio' && m[2] === 'home') {
+        App.minimizeApp().catch(() => proximo());
+        return;
+      }
+      proximo();
+    });
   }
 
   ngOnDestroy(): void {
@@ -92,8 +124,7 @@ export class AppComponent implements OnInit, OnDestroy {
     const idEvento = partes.length === 3 ? partes[1] : null;
 
     const nome = TITULOS[tela];
-    const tipo = idEvento ? this.backend.evento(idEvento)?.tipo : undefined;
-    const marca = 'CONNECT' + (tipo ? SUFIXO_MODO[tipo].toLowerCase() : '');
+    const marca = 'CONNECT';
     this.tituloAtual = [nome, idEvento && `#${idEvento}`, marca].filter(Boolean).join(' · ');
 
     if (!document.hidden) {

@@ -1,12 +1,11 @@
 import { Directive, ElementRef, HostListener, Input } from '@angular/core';
 
 /**
- * Faz o quadro da imagem seguir o FORMATO REAL da foto (como no Instagram),
- * em vez de cortar tudo num formato fixo.
- *
- * O formato fica entre os limites do feed do Instagram:
- *  - em pé: no máximo 4:5 (mais alta que isso, corta um pouco em cima/embaixo)
- *  - deitada: no máximo 1,91:1 (mais larga que isso, corta um pouco dos lados)
+ * Faz o quadro da imagem seguir o FORMATO REAL da foto, sem cortar:
+ *  - em pé: ocupa 100% da largura e cabe na tela (se for mais alta que a tela,
+ *    o quadro para na altura da tela e a foto aparece inteira, com fundo)
+ *  - deitada: no formato dela, como em rede social (panorâmica muito larga
+ *    para em 3:1, também sem cortar)
  *
  * Uso: <div class="post-media"><img appProporcao [src]="..."></div>
  * (o "quadro" é o elemento pai da imagem)
@@ -22,10 +21,13 @@ export class ProporcaoDirective {
   @HostListener('load')
   carregou(): void {
     const img = this.el.nativeElement;
-    if (!img.naturalWidth || !img.naturalHeight) return;
-    const real = img.naturalWidth / img.naturalHeight;
-    const r = Math.min(this.maxProporcao, Math.max(this.minProporcao, real));
     const quadro = img.parentElement;
-    if (quadro) quadro.style.aspectRatio = String(r);
+    if (!quadro || !img.naturalWidth || !img.naturalHeight) return;
+    const real = img.naturalWidth / img.naturalHeight;
+    const largura = quadro.clientWidth || 400;
+    const alturaMax = Math.max(320, window.innerHeight - 190);   // cabe na tela (tira cabeçalho e barra)
+    const r = real < 1 ? Math.max(real, largura / alturaMax) : Math.min(real, 3);
+    quadro.style.aspectRatio = String(r);
+    img.style.objectFit = Math.abs(r - real) > 0.01 ? 'contain' : 'cover';   // nunca corta
   }
 }

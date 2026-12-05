@@ -1,0 +1,146 @@
+<div class="cf-page">
+  <app-org-header titulo="Dashboard"></app-org-header>
+
+  <main class="cf-wrap dash" *ngIf="conta">
+    <header class="d-topo">
+      <div>
+        <span class="cf-eyebrow"><ion-icon name="stats-chart"></ion-icon> Seus números</span>
+        <h1 class="cf-h1">Olá, {{ conta.nome }}</h1>
+      </div>
+      <nav class="periodos" aria-label="Período">
+        <button *ngFor="let p of periodos" type="button" class="per" [class.on]="periodo === p.id" (click)="escolherPeriodo(p.id)"
+          [attr.aria-pressed]="periodo === p.id">{{ p.rotulo }}</button>
+      </nav>
+    </header>
+
+    <!-- nada ainda -->
+    <button *ngIf="!totalEventos" type="button" class="vazio" (click)="criar()">
+      <span class="vazio-ic"><ion-icon name="analytics-outline"></ion-icon></span>
+      <b>{{ periodo === 'tudo' ? 'Seu dashboard começa no primeiro evento' : 'Nenhum evento nesse período' }}</b>
+      <small>{{ periodo === 'tudo' ? 'Crie um evento e acompanhe aqui o público, as interações e os fãs mais engajados.' : 'Escolha outro período ali em cima.' }}</small>
+    </button>
+
+    <!-- números principais -->
+    <section class="kpis">
+      <article class="kpi destaque">
+        <span class="k-ic"><ion-icon name="flash"></ion-icon></span>
+        <small>Interações</small>
+        <b>{{ interacoes | number }}</b>
+        <span class="k-sub">{{ media }} por pessoa</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="people"></ion-icon></span>
+        <small>Público</small>
+        <b>{{ publico | number }}</b>
+        <span class="k-sub">pessoas entraram</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="calendar"></ion-icon></span>
+        <small>Eventos</small>
+        <b>{{ totalEventos }}</b>
+        <span class="k-sub"><ng-container *ngIf="aoVivo; else semVivo"><span class="cf-live-dot"></span> {{ aoVivo }} ao vivo</ng-container><ng-template #semVivo>no período</ng-template></span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="heart"></ion-icon></span>
+        <small>Curtidas no perfil</small>
+        <b>{{ curtidasPerfil | number }}</b>
+        <span class="k-sub">em {{ publicacoesPerfil }} {{ publicacoesPerfil === 1 ? 'publicação' : 'publicações' }}</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="eye"></ion-icon></span>
+        <small>Views nos stories</small>
+        <b>{{ vistosStories | number }}</b>
+        <span class="k-sub">{{ storiesAtivos }} {{ storiesAtivos === 1 ? 'story no ar' : 'stories no ar' }}</span>
+      </article>
+    </section>
+
+    <div class="grade" *ngIf="totalEventos">
+      <!-- gráfico: interações por evento -->
+      <section class="card largo">
+        <header class="c-head">
+          <h2>Interações por evento</h2>
+          <small>últimos {{ grafico.length }} {{ grafico.length === 1 ? 'evento' : 'eventos' }}</small>
+        </header>
+        <div class="grafico" role="img" aria-label="Interações por evento">
+          <div class="g-linhas" aria-hidden="true"><i></i><i></i><i></i><i></i></div>
+          <button *ngFor="let l of grafico" type="button" class="g-col" (click)="abrir(l.e)">
+            <span class="g-dica"><b>{{ l.e.titulo }}</b>{{ l.interacoes }} interações · {{ l.publico }} pessoas</span>
+            <span class="g-valor" *ngIf="l.interacoes === maxGrafico && l.interacoes">{{ l.interacoes }}</span>
+            <span class="g-barra" [style.height.%]="altura(l.interacoes)" [class.vivo]="l.noAr"></span>
+            <small class="g-rot">{{ rotuloCurto(l.e) }}</small>
+          </button>
+        </div>
+      </section>
+
+      <!-- de onde vêm -->
+      <section class="card">
+        <header class="c-head"><h2>De onde vêm as interações</h2></header>
+        <p *ngIf="!origens.length" class="c-vazio">Assim que a galera interagir, aparece aqui.</p>
+        <ul class="barras">
+          <li *ngFor="let o of origens">
+            <span class="b-rot"><ion-icon [name]="o.icone"></ion-icon> {{ o.rotulo }}</span>
+            <span class="b-trilho"><i [style.width.%]="largura(o.valor, maxOrigem)"></i></span>
+            <b class="b-val">{{ o.valor | number }}</b>
+          </li>
+        </ul>
+      </section>
+
+      <!-- fãs -->
+      <section class="card">
+        <header class="c-head"><h2>Fãs mais engajados</h2></header>
+        <p *ngIf="!fas.length" class="c-vazio">Ninguém interagiu ainda.</p>
+        <ol class="fas">
+          <li *ngFor="let f of fas; let i = index">
+            <span class="f-pos" [class.top]="i < 3">{{ i + 1 }}</span>
+            <span class="cf-avatar f-av"><span class="cf-avatar-ini">{{ inicial(f.nome) }}</span></span>
+            <span class="f-txt">
+              <b>{{ f.nome }}</b>
+              <small>{{ f.eventos }} {{ f.eventos === 1 ? 'evento' : 'eventos' }}</small>
+            </span>
+            <app-selo [codigo]="f.melhorEvento" [pessoa]="f.id"></app-selo>
+            <b class="f-total">{{ f.total }}</b>
+          </li>
+        </ol>
+      </section>
+
+      <!-- músicas -->
+      <section class="card" *ngIf="musicas.length">
+        <header class="c-head"><h2>Músicas mais pedidas</h2><small>pedidos + hypes</small></header>
+        <ul class="barras">
+          <li *ngFor="let m of musicas">
+            <span class="b-rot"><span class="b-dupla"><b>{{ m.rotulo }}</b><small>{{ m.sub }}</small></span></span>
+            <span class="b-trilho"><i [style.width.%]="largura(m.valor, maxMusica)"></i></span>
+            <b class="b-val">{{ m.valor }}</b>
+          </li>
+        </ul>
+      </section>
+
+      <!-- tabela de eventos -->
+      <section class="card largo">
+        <header class="c-head"><h2>Seus eventos</h2></header>
+        <div class="tabela" role="table" aria-label="Desempenho por evento">
+          <div class="t-linha t-cab" role="row">
+            <span role="columnheader">Evento</span>
+            <span role="columnheader" class="num">Público</span>
+            <span role="columnheader" class="num">Interações</span>
+            <span role="columnheader" class="num">Por pessoa</span>
+          </div>
+          <button *ngFor="let l of linhas" type="button" class="t-linha" role="row" (click)="abrir(l.e)">
+            <span class="t-ev" role="cell">
+              <span class="t-capa"><img *ngIf="l.e.capa" [src]="l.e.capa" alt=""><ion-icon *ngIf="!l.e.capa" name="sparkles"></ion-icon></span>
+              <span class="t-txt">
+                <b>{{ l.e.titulo }}</b>
+                <small><span *ngIf="l.noAr" class="t-vivo"><span class="cf-live-dot"></span> ao vivo</span>{{ nomesTipo[l.e.tipo] }} · {{ l.quando }} · #{{ l.e.codigo }}</small>
+              </span>
+            </span>
+            <span role="cell" class="num">{{ l.publico | number }}</span>
+            <span role="cell" class="num">{{ l.interacoes | number }}</span>
+            <span role="cell" class="num">{{ l.publico ? (l.interacoes / l.publico | number:'1.0-1') : '–' }}</span>
+          </button>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <app-org-footer></app-org-footer>
+</div>

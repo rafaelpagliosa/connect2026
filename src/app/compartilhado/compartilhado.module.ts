@@ -10,12 +10,20 @@ import { MapaLocalComponent } from './mapa-local/mapa-local.component';
 import { SkeletonComponent } from './skeleton/skeleton.component';
 import { ProporcaoDirective } from './proporcao.directive';
 import { FechaNoVoltarDirective } from './fecha-no-voltar.directive';
+import { LeitorQrComponent } from './leitor-qr/leitor-qr.component';
+import { SemaforoComponent, SemaforoEscolhaComponent } from './semaforo/semaforo.component';
 import { ModalStoriesComponent } from '../publico/estruturais/modal-stories/modal-stories.component';
+import { StoryArteComponent } from './story-arte/story-arte.component';
+import { ReacoesComponent } from './reacoes/reacoes.component';
+import { SeloComponent } from './selo/selo.component';
 
 /** Peças usadas tanto pelo público quanto pela área do organizador. */
+import { EditorFotoComponent } from './editor-foto/editor-foto.component';
+import { EnvioComponent } from './envio/envio.component';
+import { LetraComponent } from './letra/letra.component';
 @NgModule({
   imports: [CommonModule, FormsModule, IonicModule],
-  declarations: [LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective],
-  exports: [CommonModule, FormsModule, IonicModule, LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective],
+  declarations: [LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent],
+  exports: [CommonModule, FormsModule, IonicModule, LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent],
 })
 export class CompartilhadoModule { }

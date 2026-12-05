@@ -29,6 +29,9 @@ export class ChatComponent implements OnInit, OnDestroy {
   ) { }
 
   codigo = '';
+
+  /** Perfil rápido aberto (tocou no nome/foto de alguém). */
+  pessoaAberta: { id: string; nome: string } | null = null;
   eu = '';
   mensagens: Mensagem[] = [];
   enqueteAberta?: Enquete;
@@ -55,6 +58,7 @@ export class ChatComponent implements OnInit, OnDestroy {
   }
 
   enviar(): void {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta" (o texto digitado fica)
     const texto = this.texto.trim();
     if (!texto) return;
     const p = this.perfilService.participante(this.codigo);

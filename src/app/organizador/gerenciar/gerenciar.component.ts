@@ -1,29 +1,34 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { PresencaService } from '../../core/presenca.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 import { Subscription, interval, merge } from 'rxjs';
 
 import { BackendService } from '../../core/backend.service';
+import { DialogoService } from '../../core/dialogo.service';
 import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
-import {
-  FotoEvento, Participante, idade, aniversarioHoje, situacaoEvento, diaCurto, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema,
-  dataEvento, MOTIVOS_RECUSA,
-} from '../../core/modelos';
+import { FotoEvento, Participante, idade, aniversarioHoje, situacaoEvento, diaCurto, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema, dataEvento, MOTIVOS_RECUSA, InfoRecurso, RECURSOS_POR_TIPO, Recurso, recursoLigado, ChamadoGarcom, StatusChamado, MensagemArtista, MensagemEquipe } from '../../core/modelos';
+import { EnvioService } from '../../core/envio.service';
 import { SessaoService } from '../../core/sessao.service';
 
-type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'publico' | 'publicar' | 'parceiros' | 'evento';
+type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'garcom' | 'publico' | 'publicar' | 'equipe' | 'parceiros' | 'evento';
+
+/** Aba que depende de um recurso (se o dono desligar, a aba some). */
+const ABA_RECURSO: Partial<Record<Aba, Recurso>> = {
+  pedidos: 'pedidos', recados: 'recados', presentes: 'presentes', chat: 'chat', enquetes: 'enquetes',
+  reacoes: 'reacoes', temas: 'temas', rapida: 'rapida', sorteio: 'sorteio',
+};
 
 const ROTULOS: Record<Aba, string> = {
   pedidos: 'Pedidos', recados: 'Recados', presentes: 'Presentes', chat: 'Chat', enquetes: 'Enquetes',
-  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', publico: 'Público', publicar: 'Publicar', parceiros: 'Parceiros', evento: 'Evento',
+  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', garcom: 'Garçom', publico: 'Público', publicar: 'Publicar', equipe: 'Equipe', parceiros: 'Parceiros', evento: 'Evento',
 };
 
 /**
  * Painel do evento pra quem organiza.
  *  - dono: módulo do tipo (show/palestra/humor) + publicar + parceiros + config
- *  - parceiro: só publicar promoções
+ *  - parceiro: garçom (show) + publicar promoções
  */
 @Component({
   selector: 'app-gerenciar',
@@ -33,20 +38,22 @@ const ROTULOS: Record<Aba, string> = {
 export class GerenciarComponent implements OnInit, OnDestroy {
 
   constructor(
+    private envio: EnvioService,
     private route: ActivatedRoute,
     private router: Router,
     private backend: BackendService,
     private sessao: SessaoService,
     private toast: ToastController,
-    private presenca: PresencaService
+    private presenca: PresencaService,
+    private dialogo: DialogoService
   ) { }
 
   readonly rotulos = ROTULOS;
   readonly icones: Record<Aba, string> = {
     pedidos: 'musical-notes-outline', recados: 'chatbubbles-outline', presentes: 'gift-outline', chat: 'chatbox-ellipses-outline',
     enquetes: 'bar-chart-outline', reacoes: 'happy-outline', temas: 'bulb-outline', rapida: 'flash-outline', sorteio: 'ticket-outline',
-    publico: 'people-circle-outline',
-    publicar: 'megaphone-outline', parceiros: 'people-outline', evento: 'settings-outline',
+    publico: 'people-circle-outline', garcom: 'restaurant-outline',
+    publicar: 'megaphone-outline', equipe: 'chatbubbles', parceiros: 'people-outline', evento: 'settings-outline',
   };
   readonly nomesTipo = NOMES_TIPO;
   readonly imagensExemplo = IMAGENS_EXEMPLO;
@@ -115,7 +122,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }
 
     this.ehDono = this.evento.donoId === this.conta.id;
-    this.abas = this.ehDono ? this.abasDoDono() : ['publicar'];
+    this.abas = this.ehDono ? this.abasDoDono() : (this.evento.tipo === 'show' ? ['equipe', 'garcom', 'publicar'] : ['equipe', 'publicar']);
     this.aba = this.abas[0];
     this.tituloEv = this.evento.titulo;
     this.localEv = this.evento.local;
@@ -138,11 +145,42 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
   private abasDoDono(): Aba[] {
     const porTipo: Record<string, Aba[]> = {
-      show: ['pedidos', 'recados', 'presentes'],
+      show: ['pedidos', 'recados', 'presentes', 'sorteio'], // (garçom fica só com os parceiros)
       palestra: ['chat', 'rapida', 'enquetes', 'sorteio'],
       humor: ['reacoes', 'rapida', 'temas', 'sorteio'],
     };
-    return [...porTipo[this.evento!.tipo], 'publico', 'publicar', 'parceiros', 'evento'];
+    // abas de recurso desligado somem (o dono liga de novo na aba "Evento")
+    const doTipo = porTipo[this.evento!.tipo].filter(a => !(a in ABA_RECURSO) || recursoLigado(this.evento, ABA_RECURSO[a]!));
+    // chat da equipe: só quando já tem parceiro no evento
+    const equipe: Aba[] = this.evento!.parceiros.length ? ['equipe'] : [];
+    return [...doTipo, 'publico', 'publicar', ...equipe, 'parceiros', 'evento'];
+  }
+
+  // -------------------------------------------------------- recursos
+  /** Recursos que esse tipo de evento tem (pra lista de liga/desliga). */
+  get recursosDoTipo(): InfoRecurso[] {
+    return this.evento ? RECURSOS_POR_TIPO[this.evento.tipo] : [];
+  }
+
+  ligado(r: Recurso): boolean {
+    return recursoLigado(this.evento, r);
+  }
+
+  salvandoRecurso = false;
+
+  async alternarRecurso(r: InfoRecurso): Promise<void> {
+    if (!this.evento || this.salvandoRecurso) return;
+    const novo = { ...(this.evento.recursos || {}), [r.id]: !this.ligado(r.id) };
+    this.salvandoRecurso = true;
+    try {
+      await this.backend.salvarRecursos(this.codigo, novo);
+      this.abas = this.abasDoDono();
+      (await this.toast.create({ message: `${r.nome} ${novo[r.id] ? 'ligado' : 'desligado'} no evento.`, duration: 1800 })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3500 })).present();
+    } finally {
+      this.salvandoRecurso = false;
+    }
   }
 
   private carregar(): void {
@@ -153,8 +191,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     this.publicacoes = this.backend.publicacoes(c);
     this.fotos = this.backend.fotos(c);
     if (this.conta) this.prontas = this.backend.publicacoesDoPerfil(this.conta.id);
+    this.sorteios = this.backend.sorteios(c);   // sorteio vale pra todos os tipos (show também)
     if (this.evento.tipo !== 'show') {
-      this.sorteios = this.backend.sorteios(c);
       this.rapidas = this.backend.perguntasRapidas(c);
     }
     this.parceiros = this.evento.parceiros.map(id => this.backend.conta(id)).filter((x): x is Conta => !!x);
@@ -164,6 +202,9 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       this.pedidos = this.backend.pedidos(c)
         .sort((a, b) => ordem[a.status] - ordem[b.status] || b.hypes.length - a.hypes.length || a.criadoEm - b.criadoEm);
       this.recados = this.backend.recados(c);
+      const antes = this.recadosChat.length;
+      this.recadosChat = [...this.recados].sort((a, b) => a.criadoEm - b.criadoEm);
+      if (this.recadosChat.length > antes) this.descerRecados(antes > 0);
       this.presentes = this.backend.presentes(c);
       const tot = new Map<string, { emoji: string; nome: string; qtd: number }>();
       this.presentes.forEach(p => {
@@ -261,7 +302,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       this.backend.criarEnquete(this.codigo, this.novaPergunta, this.novasOpcoes);
       this.novaPergunta = '';
       this.novasOpcoes = ['', ''];
-      (await this.toast.create({ message: 'Enquete no ar!', duration: 1800, position: 'top' })).present();
+      this.envio.enviado('Enquete no ar!', { sub: 'Já aparece pra galera votar', icone: 'stats-chart' });
     } catch (e: any) {
       (await this.toast.create({ message: e.message, duration: 2500, position: 'top' })).present();
     }
@@ -284,8 +325,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     this.backend.abrirFecharEnquete(e.id, !e.aberta);
   }
 
-  apagarEnquete(e: Enquete): void {
-    if (confirm('Apagar essa enquete?')) this.backend.apagarEnquete(e.id);
+  async apagarEnquete(e: Enquete): Promise<void> {
+    if (await this.dialogo.confirmar('Apagar essa enquete?')) this.backend.apagarEnquete(e.id);
   }
 
   // ------------------------------------------------------------- humor
@@ -315,7 +356,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     try {
       this.backend.lancarPerguntaRapida(this.codigo, texto);
       this.textoRapida = '';
-      (await this.toast.create({ message: 'Pergunta no ar! Abriu na tela de todo mundo.', duration: 2000, position: 'top' })).present();
+      this.envio.enviado('Pergunta no ar!', { sub: 'Abriu na tela de todo mundo', icone: 'help-circle' });
     } catch (e: any) {
       (await this.toast.create({ message: e.message, duration: 2000, position: 'top' })).present();
     }
@@ -330,7 +371,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     try {
       this.backend.criarSorteio(this.codigo, this.premio);
       this.premio = '';
-      (await this.toast.create({ message: 'Sorteio aberto! O público já pode participar.', duration: 2000, position: 'top' })).present();
+      this.envio.enviado('Sorteio aberto!', { sub: 'O público já pode participar', icone: 'trophy' });
     } catch (e: any) {
       (await this.toast.create({ message: e.message, duration: 2500, position: 'top' })).present();
     }
@@ -353,12 +394,12 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }, 2500);
   }
 
-  sortearDeNovo(s: Sorteio): void {
-    if (confirm('Sortear outro vencedor pra esse brinde?')) this.sortear(s);
+  async sortearDeNovo(s: Sorteio): Promise<void> {
+    if (await this.dialogo.confirmar('Sortear outro vencedor pra esse brinde?')) this.sortear(s);
   }
 
-  apagarSorteio(s: Sorteio): void {
-    if (confirm('Apagar esse sorteio?')) this.backend.apagarSorteio(s.id);
+  async apagarSorteio(s: Sorteio): Promise<void> {
+    if (await this.dialogo.confirmar('Apagar esse sorteio?')) this.backend.apagarSorteio(s.id);
   }
 
   vencedor(s: Sorteio): string {
@@ -392,10 +433,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       this.backend.salvarNoPerfil(this.conta.id, this.textoPub, this.imagemPub);
       this.textoPub = '';
       this.imagemPub = undefined;
-      (await this.toast.create({
-        message: this.ehDono ? 'Publicado no feed dos seus eventos' : 'Promoção publicada nos eventos em que você é parceiro',
-        duration: 2200, position: 'top',
-      })).present();
+      this.envio.enviado(this.ehDono ? 'Publicado!' : 'Promoção publicada!',
+        { sub: this.ehDono ? 'No feed dos seus eventos' : 'Nos eventos em que você é parceiro', icone: 'megaphone' });
     } catch (e: any) {
       (await this.toast.create({ message: e.message, duration: 2500, position: 'top' })).present();
     }
@@ -405,8 +444,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     return this.ehDono || p.autorId === this.conta?.id;
   }
 
-  apagarPub(p: Publicacao): void {
-    if (confirm('Apagar essa publicação?')) this.backend.apagarPublicacao(p.id);
+  async apagarPub(p: Publicacao): Promise<void> {
+    if (await this.dialogo.confirmar('Apagar essa publicação?')) this.backend.apagarPublicacao(p.id);
   }
 
   autor(p: Publicacao): Conta | undefined {
@@ -415,6 +454,64 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
   papel(c?: Conta): string {
     return c ? NOMES_PAPEL[c.papel] : '';
+  }
+
+  // -------------------------------------------------------- garçom
+  /** Chamados esperando (abertos primeiro, depois a caminho; mais antigos primeiro). */
+  get chamadosAtivos(): ChamadoGarcom[] {
+    const ordem: Record<string, number> = { aberto: 0, a_caminho: 1 };
+    return this.backend.chamadosGarcom(this.codigo)
+      .filter(c => c.status === 'aberto' || c.status === 'a_caminho')
+      .sort((a, b) => ordem[a.status] - ordem[b.status] || a.criadoEm - b.criadoEm);
+  }
+
+  get chamadosFeitos(): ChamadoGarcom[] {
+    return this.backend.chamadosGarcom(this.codigo).filter(c => c.status === 'atendido' || c.status === 'cancelado');
+  }
+
+  get garcomLigado(): boolean {
+    return this.backend.garcomLigadoPorMim(this.codigo);
+  }
+
+  /** Tem algum garçom ligado (por qualquer parceiro)? */
+  get garcomAtivoNoEvento(): boolean {
+    return this.backend.garcomAtivo(this.codigo);
+  }
+
+  salvandoGarcom = false;
+
+  async alternarGarcom(): Promise<void> {
+    if (this.salvandoGarcom) return;
+    const ligar = !this.garcomLigado;
+    this.salvandoGarcom = true;
+    try {
+      await this.backend.ligarGarcom(this.codigo, ligar);
+      (await this.toast.create({
+        message: ligar ? 'Garçom ligado: a galera já pode chamar pela tela de Mesas.' : 'Garçom desligado neste evento.',
+        duration: 2400,
+      })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3500 })).present();
+    } finally {
+      this.salvandoGarcom = false;
+    }
+  }
+
+  async andamento(c: ChamadoGarcom, status: StatusChamado): Promise<void> {
+    try {
+      await this.backend.mudarChamado(this.codigo, c.id, status);
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3000 })).present();
+    }
+  }
+
+  /** Minutos esperando (pra destacar quem está há muito tempo). */
+  esperando(c: ChamadoGarcom): number {
+    return Math.floor((Date.now() - c.criadoEm) / 60000);
+  }
+
+  trackChamado(_: number, c: ChamadoGarcom) {
+    return c.id;
   }
 
   // -------------------------------------------------------- parceiros
@@ -428,8 +525,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }
   }
 
-  removerParceiro(c: Conta): void {
-    if (confirm(`Remover ${c.nome} dos parceiros?`)) this.backend.removerParceiro(this.codigo, c.id);
+  async removerParceiro(c: Conta): Promise<void> {
+    if (await this.dialogo.confirmar(`Remover ${c.nome} dos parceiros?`)) this.backend.removerParceiro(this.codigo, c.id);
   }
 
   // ----------------------------------------------------------- evento
@@ -441,7 +538,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   }
 
   async finalizar(): Promise<void> {
-    if (!confirm('Finalizar o evento?\n\nPedidos, recados, chat, reações e fotos ficam fechados. Enquetes e perguntas abertas são encerradas. Você pode reabrir depois.')) return;
+    if (!await this.dialogo.confirmar('Finalizar o evento?\n\nPedidos, recados, chat, reações e fotos ficam fechados. Enquetes e perguntas abertas são encerradas. Você pode reabrir depois.')) return;
     this.finalizando = true;
     try {
       await this.backend.finalizarEvento(this.codigo);
@@ -454,7 +551,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   }
 
   async reabrir(): Promise<void> {
-    if (!confirm('Reabrir o evento? O público volta a poder interagir.')) return;
+    if (!await this.dialogo.confirmar('Reabrir o evento? O público volta a poder interagir.')) return;
     this.finalizando = true;
     try {
       await this.backend.reabrirEvento(this.codigo);
@@ -478,7 +575,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       ...(this.localMexido ? { lat: this.latEv, lng: this.lngEv } : {}),
     });
     this.localMexido = false;
-    (await this.toast.create({ message: 'Evento atualizado', duration: 1500, position: 'top' })).present();
+    this.envio.enviado('Evento atualizado', { icone: 'checkmark-done' });
   }
 
   get quando(): string {
@@ -547,7 +644,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     const msg = restringir
       ? `Restringir ${p.nome}?\n\nA pessoa continua vendo o evento, mas não consegue mais pedir música, mandar recado, foto, chat, reagir ou participar de sorteio.`
       : `Liberar ${p.nome} pra interagir de novo?`;
-    if (!confirm(msg)) return;
+    if (!await this.dialogo.confirmar(msg)) return;
     try {
       await this.backend.restringirParticipante(this.codigo, p.id, restringir);
       (await this.toast.create({ message: restringir ? `${p.nome} foi restringido(a).` : `${p.nome} liberado(a).`, duration: 1800, position: 'top' })).present();
@@ -556,8 +653,183 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Pedido com a letra aberta. */
+  letraDe?: { musica: string; artista: string };
+
+  // ------------------------------------------------- barra do celular: principais + "Mais"
+  maisAberto = false;
+
+  /** As 4 primeiras abas ficam na barra; se tiver 5, cabem todas. */
+  get abasPrincipais(): Aba[] {
+    return this.abas.length <= 5 ? this.abas : this.abas.slice(0, 4);
+  }
+
+  get abasMais(): Aba[] {
+    return this.abas.length <= 5 ? [] : this.abas.slice(4);
+  }
+
+  /** A aba aberta está dentro do "Mais"? (o botão fica aceso com ela) */
+  get abaNoMais(): Aba | undefined {
+    return this.abasMais.includes(this.aba) ? this.aba : undefined;
+  }
+
+  irPraAba(a: Aba): void {
+    this.aba = a;
+    this.maisAberto = false;
+    if (a === 'recados') this.descerRecados(false);
+  }
+
+  // ------------------------------------------------- chat da equipe (dono + parceiros)
+  textoEquipe = '';
+
+  get equipe(): MensagemEquipe[] {
+    return this.backend.mensagensEquipe(this.codigo);
+  }
+
+  /** Quem é cada um no chat da equipe. */
+  papelNaEquipe(id: string): string {
+    return id === this.evento?.donoId ? 'Artista' : 'Parceiro';
+  }
+
+  enviarEquipe(): void {
+    if (!this.conta || !this.textoEquipe.trim()) return;
+    this.backend.enviarEquipe(this.codigo, this.conta, this.textoEquipe);
+    this.textoEquipe = '';
+  }
+
+  /** Mensagens rápidas (um toque). */
+  readonly atalhosEquipe = ['Tô chegando', 'Pode liberar a entrada', 'Precisa de mais gelo', 'Intervalo de 10 min', 'Tudo certo por aqui 👍'];
+
+  enviarAtalho(t: string): void {
+    if (!this.conta) return;
+    this.backend.enviarEquipe(this.codigo, this.conta, t);
+  }
+
+  // ------------------------------------------------- recados: em forma de conversa
+  /** Recados do mais antigo pro mais novo (o mais recente embaixo). */
+  recadosChat: Recado[] = [];
+  private recChat?: ElementRef<HTMLElement>;
+  /** Quando o chat aparece na tela, já abre no recado mais novo (embaixo). */
+  @ViewChild('recChat') set recChatEl(el: ElementRef<HTMLElement> | undefined) {
+    const novo = el && el !== this.recChat;
+    this.recChat = el;
+    if (novo) this.descerRecados(false);
+  }
+
+  get recadoFixado(): Recado | undefined {
+    return this.recados.find(r => r.fixadoEm);
+  }
+
+  get naoVistos(): number {
+    return this.recados.filter(r => !this.foiVisto(r)).length;
+  }
+
+  /** Rola o chat até o fim (recado novo: só se já estava perto do fim). */
+  private descerRecados(soSePerto: boolean): void {
+    setTimeout(() => {
+      const el = this.recChat?.nativeElement;
+      if (!el) return;
+      if (soSePerto && el.scrollHeight - el.scrollTop - el.clientHeight > 160) return;
+      el.scrollTo({ top: el.scrollHeight, behavior: soSePerto ? 'smooth' : 'auto' });
+    }, 30);
+  }
+
+  irProRecado(r: Recado): void {
+    const el = document.getElementById('rec-' + r.id);
+    el?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    el?.classList.add('piscar');
+    setTimeout(() => el?.classList.remove('piscar'), 1200);
+  }
+
+  /** Mesmo autor do recado anterior, em menos de 5 min (agrupa os balões). */
+  mesmaPessoa(i: number): boolean {
+    const a = this.recadosChat[i - 1], b = this.recadosChat[i];
+    return !!a && a.participanteId === b.participanteId && b.criadoEm - a.criadoEm < 5 * 60_000 && !this.diaDe(b, i);
+  }
+
+  /** Separador de dia quando muda a data. */
+  diaDe(r: Recado, i: number): string {
+    const ant = this.recadosChat[i - 1];
+    const d = new Date(r.criadoEm).toDateString();
+    if (ant && new Date(ant.criadoEm).toDateString() === d) return '';
+    if (d === new Date().toDateString()) return 'Hoje';
+    if (d === new Date(Date.now() - 864e5).toDateString()) return 'Ontem';
+    return new Date(r.criadoEm).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
+  }
+
+  /** Recado com o menu de ações aberto (toque no balão). */
+  recSel?: string;
+
+  /** Cor fixa por pessoa (texto: um tom mais claro pra ler no balão). */
+  corDe(nome: string, texto = false): string {
+    let h = 0;
+    for (const ch of nome || '?') h = (h * 31 + ch.charCodeAt(0)) % 360;
+    return texto ? `hsl(${h} 75% var(--rec-luz, 62%))` : `hsl(${h} 65% 45%)`;
+  }
+
+  /** Foto de quem mandou (se a pessoa tiver). */
+  fotoDe(r: Recado): string | undefined {
+    return this.backend.participante(r.participanteId, this.codigo)?.foto;
+  }
+
+  marcarTodosVistos(): void {
+    if (!this.recados.length) return;
+    this.foiVisto(this.recados[0]);
+    this.recados.forEach(r => this.vistos!.add(r.id));
+    try { localStorage.setItem(this.chaveVistos, JSON.stringify([...this.vistos!].slice(-500))); } catch { /* cheio */ }
+  }
+
+  // ------------------------------------------------- recados: fixar / excluir
+  fixarRecado(r: Recado): void {
+    this.backend.fixarRecado(this.codigo, r.id, !r.fixadoEm);
+  }
+
+  /** Recados que o artista já marcou como vistos (guardado neste aparelho). */
+  private vistos?: Set<string>;
+
+  private get chaveVistos(): string {
+    return 'cf-recados-vistos-' + this.codigo;
+  }
+
+  foiVisto(r: Recado): boolean {
+    if (!this.vistos) {
+      try { this.vistos = new Set(JSON.parse(localStorage.getItem(this.chaveVistos) || '[]')); } catch { this.vistos = new Set(); }
+    }
+    return this.vistos.has(r.id);
+  }
+
+  alternarVisto(r: Recado): void {
+    if (this.foiVisto(r)) this.vistos!.delete(r.id); else this.vistos!.add(r.id);
+    try { localStorage.setItem(this.chaveVistos, JSON.stringify([...this.vistos!].slice(-500))); } catch { /* cheio */ }
+  }
+
+  async apagarRecado(r: Recado): Promise<void> {
+    if (!await this.dialogo.confirmar(`Excluir o recado de ${r.nome}?\n\n"${r.texto}"`)) return;
+    await this.backend.apagarRecado(this.codigo, r.id);
+  }
+
+  // ------------------------------------------- mensagem pra uma pessoa (só de ida)
+  msgPara: Participante | null = null;
+  textoArtista = '';
+
+  abrirMensagem(p: Participante): void {
+    this.msgPara = p;
+    this.textoArtista = '';
+  }
+
+  get conversaArtista(): MensagemArtista[] {
+    const para = this.msgPara?.id;
+    return para ? this.backend.mensagensArtista(this.codigo).filter(m => m.para === para) : [];
+  }
+
+  enviarMensagemArtista(): void {
+    if (!this.msgPara || !this.textoArtista.trim()) return;
+    this.backend.enviarMensagemArtista(this.codigo, this.msgPara.id, this.textoArtista);
+    this.textoArtista = '';
+  }
+
   async excluir(p: Participante): Promise<void> {
-    if (!confirm(`Excluir ${p.nome} do evento?\n\nA pessoa sai do evento e precisa entrar de novo. Pra impedir que ela volte a interagir, use "Restringir".`)) return;
+    if (!await this.dialogo.confirmar(`Excluir ${p.nome} do evento?\n\nA pessoa sai do evento e precisa entrar de novo. Pra impedir que ela volte a interagir, use "Restringir".`)) return;
     try {
       await this.backend.excluirParticipante(this.codigo, p.id);
       (await this.toast.create({ message: `${p.nome} foi excluído(a) do evento.`, duration: 1800, position: 'top' })).present();
@@ -569,8 +841,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   // ----------------------------------------------------- fotos da galera
   fotos: FotoEvento[] = [];
 
-  tirarFoto(f: FotoEvento): void {
-    if (confirm(`Tirar do ar a foto de ${f.nome}? Ela some da capa, dos stories e do telão.`)) this.backend.apagarFoto(f.id);
+  async tirarFoto(f: FotoEvento): Promise<void> {
+    if (await this.dialogo.confirmar(`Tirar do ar a foto de ${f.nome}? Ela some da capa, dos stories e do telão.`)) this.backend.apagarFoto(f.id);
   }
 
   // ------------------------------------------------------------- telão
@@ -594,7 +866,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   }
 
   async novoPinTelao(): Promise<void> {
-    if (!confirm('Gerar outro código? Quem estiver com o código antigo não consegue abrir mais.')) return;
+    if (!await this.dialogo.confirmar('Gerar outro código? Quem estiver com o código antigo não consegue abrir mais.')) return;
     try {
       const pin = await this.backend.gerarNovoPinTelao(this.codigo);
       (await this.toast.create({ message: `Novo código do telão: ${pin}`, duration: 2500, position: 'top' })).present();

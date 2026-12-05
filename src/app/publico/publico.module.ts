@@ -1,3 +1,5 @@
+import { PerfilPessoaComponent } from './estruturais/perfil-pessoa/perfil-pessoa.component';
+import { MensagensComponent } from './telas/mensagens/mensagens.component';
 import { NgModule } from '@angular/core';
 
 import { CompartilhadoModule } from '../compartilhado/compartilhado.module';
@@ -9,6 +11,7 @@ import { HomeComponent } from './telas/home/home.component';
 import { ArtistaComponent } from './telas/artista/artista.component';
 import { PerfilComponent } from './telas/perfil/perfil.component';
 import { SobreComponent } from './telas/sobre/sobre.component';
+import { ConfiguracoesComponent } from './telas/configuracoes/configuracoes.component';
 import { CompartilharComponent } from './telas/compartilhar/compartilhar.component';
 import { MesasComponent } from './telas/mesas/mesas.component';
 
@@ -32,17 +35,20 @@ import { HeaderComponent } from './estruturais/header/header.component';
 import { PresentesComponent } from './estruturais/presentes/presentes.component';
 import { RespostaRapidaComponent } from './estruturais/resposta-rapida/resposta-rapida.component';
 
+import { JoguinhosComponent } from './estruturais/joguinhos/joguinhos.component';
 @NgModule({
   imports: [
     CompartilhadoModule,
     PublicoPageRoutingModule,
   ],
   declarations: [
+    JoguinhosComponent,
     InicioComponent,
     HomeComponent,
     ArtistaComponent,
     PerfilComponent,
     SobreComponent,
+    ConfiguracoesComponent,
     CompartilharComponent,
     MesasComponent,
     ComentariosComponent,
@@ -57,6 +63,8 @@ import { RespostaRapidaComponent } from './estruturais/resposta-rapida/resposta-
     HeaderComponent,
     PresentesComponent,
     RespostaRapidaComponent,
+    PerfilPessoaComponent,
+    MensagensComponent,
   ],
 })
 export class PublicoPageModule { }

@@ -1,7 +1,10 @@
 import { Component, Input } from '@angular/core';
 
+let proximo = 0;
+
 /**
- * Carregamento em "skeleton" (blocos com brilho no formato do conteúdo).
+ * Carregando: spinner com o símbolo do CONNECT (o nome "skeleton" ficou por
+ * compatibilidade — as telas continuam usando <app-skeleton>).
  *
  *  <app-skeleton tipo="lista" [itens]="4"></app-skeleton>
  *
@@ -15,6 +18,9 @@ import { Component, Input } from '@angular/core';
 export class SkeletonComponent {
   @Input() tipo: 'lista' | 'grade' | 'post' | 'chat' = 'lista';
   @Input() itens = 4;
+
+  /** id único do degradê (várias telas ficam no DOM ao mesmo tempo). */
+  readonly idGrad = 'cf-spin-' + (++proximo);
 
   get lista(): number[] {
     return Array.from({ length: this.itens }, (_, i) => i);

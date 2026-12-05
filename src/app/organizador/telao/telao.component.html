@@ -29,10 +29,14 @@
   <p>{{ evento!.titulo }} foi finalizado.</p>
 </div>
 
-<div *ngIf="liberado && evento" class="telao" [class]="'telao modo-' + evento.tipo">
-  <!-- fundo: fotos da galera / capa -->
-  <div class="fundo" aria-hidden="true">
-    <img *ngFor="let f of fundos; let i = index" [src]="f" [class.on]="i === fundoAtual" alt="">
+<div *ngIf="liberado && evento" class="telao" [class]="'telao modo-' + evento.tipo + (mouseParado ? ' mouse-parado' : '') + (video ? ' tem-video' : '') + (cinema ? ' cinema' : '')">
+  <!-- fundo: vídeo do artista (se tiver) ou fotos da galera / capa -->
+  <div class="fundo" [class.com-video]="video" aria-hidden="true">
+    <video *ngIf="video" class="fundo-video" [src]="video" autoplay muted loop playsinline preload="auto"
+      (error)="videoFalhou()" (loadeddata)="garantirPlay($event)"></video>
+    <ng-container *ngIf="!video">
+      <img *ngFor="let f of fundos; let i = index" [src]="f" [class.on]="i === fundoAtual" alt="">
+    </ng-container>
   </div>
 
   <!-- topo -->
@@ -40,38 +44,29 @@
     <app-logo [modo]="evento.tipo" [claro]="true" class="topo-logo"></app-logo>
     <div class="topo-titulo">
       <b>{{ evento.titulo }}</b>
-      <span>{{ dono?.nome }} · {{ evento.local }}</span>
+      <span>{{ evento.local }}</span>
     </div>
-    <span *ngIf="!evento.encerradoEm" class="topo-vivo"><i></i> AO VIVO</span>
     <span class="topo-pessoas"><ion-icon name="people"></ion-icon> {{ pessoas }}</span>
     <span class="topo-hora">{{ hora }}</span>
     <button type="button" class="topo-cheia" (click)="telaCheia()" title="Tela cheia (F)"><ion-icon name="expand"></ion-icon></button>
   </header>
 
-  <main class="grade">
-    <!-- ENTRAR -->
-    <section class="col entrar">
-      <div class="qr"><img *ngIf="qrUrl" [src]="qrUrl" alt="QR code pra entrar no evento"></div>
-      <span class="entrar-txt">Aponta a câmera e entra!</span>
-      <span class="entrar-codigo">ou digite o número<b>#{{ evento.codigo }}</b></span>
-    </section>
+  <main class="palco">
+    <!-- DESTAQUE: o artista -->
+    <section class="artista" [class.so-artista]="evento.tipo === 'show'">
+      <div class="art-quem">
+        <span class="art-foto">
+          <img *ngIf="dono?.foto" [src]="dono?.foto" alt="">
+          <span *ngIf="!dono?.foto">{{ dono?.emoji || (dono?.nome || '?').charAt(0) }}</span>
+        </span>
+        <div class="art-txt">
+          <span class="rotulo">{{ evento.tipo === 'palestra' ? 'PALESTRANDO AGORA' : 'NO PALCO AGORA' }}</span>
+          <h1 class="art-nome">{{ dono?.nome }}</h1>
+        </div>
+      </div>
 
-    <!-- PRINCIPAL (por modo) -->
-    <section class="col principal">
-      <!-- SHOW -->
-      <ng-container *ngIf="evento.tipo === 'show'">
-        <span class="rotulo">PEÇA SUA MÚSICA PELO APP</span>
-        <h2 class="secao titulo-pedidas">Mais pedidas</h2>
-        <ol class="ranking">
-          <li *ngFor="let p of proximas; let i = index">
-            <span class="pos">{{ i + 1 }}</span>
-            <span class="r-info"><b>{{ p.musica }}</b><small>{{ p.artista }}</small></span>
-            <span class="r-hype"><ion-icon name="flame"></ion-icon> {{ p.hypes.length }}</span>
-          </li>
-        </ol>
-        <p *ngIf="proximas.length === 0" class="sub">Ninguém pediu ainda. Aponta a câmera no QR e pede a tua!</p>
-      </ng-container>
-
+      <!-- palestra/humor: o que está rolando (no show o telão é só do artista) -->
+      <div *ngIf="evento.tipo !== 'show'" class="art-modo">
       <!-- PALESTRA -->
       <ng-container *ngIf="evento.tipo === 'palestra'">
         <div *ngIf="rapida" class="bloco-grande">
@@ -125,18 +120,56 @@
           </li>
         </ol>
       </ng-container>
+      </div>
     </section>
 
-    <!-- FEED AO VIVO -->
-    <section class="col feed">
-      <h2 class="secao">Ao vivo</h2>
-      <div *ngFor="let f of feed; trackBy: trackFeed" class="item">
-        <span class="i-ico"><ion-icon *ngIf="ehIcone(f.icone); else emojiFeed" [name]="f.icone"></ion-icon><ng-template #emojiFeed>{{ f.icone }}</ng-template></span>
-        <span class="i-txt"><b>{{ f.nome }}</b> {{ f.texto }}</span>
-      </div>
-      <p *ngIf="feed.length === 0" class="sub">As interações aparecem aqui.</p>
-    </section>
+    <!-- LATERAL (palestra/humor): o que está rolando. No show não tem recados no telão. -->
+    <aside *ngIf="evento.tipo !== 'show'" class="lateral">
+      <section class="col recados">
+        <h2 class="secao">Ao vivo</h2>
+        <div *ngFor="let f of lateral; trackBy: trackFeed" class="item">
+          <span class="i-ico"><ion-icon *ngIf="ehIcone(f.icone); else emojiFeed" [name]="f.icone"></ion-icon><ng-template #emojiFeed>{{ f.icone }}</ng-template></span>
+          <span class="i-txt"><b>{{ f.nome }}</b> {{ f.texto }}</span>
+        </div>
+        <p *ngIf="lateral.length === 0" class="sub">As interações aparecem aqui.</p>
+      </section>
+    </aside>
   </main>
+
+  <!-- QR do CONNECT: sempre no mesmo lugar (canto de baixo, à direita) -->
+  <aside *ngIf="!vencedor" class="qr-card">
+    <span class="qc-qr"><img *ngIf="qrUrl" [src]="qrUrl" alt="QR code pra entrar no evento"></span>
+    <span class="qc-txt">
+      <span class="qc-marca">Entra no <app-logo [modo]="evento.tipo" [claro]="true" class="qc-logo"></app-logo></span>
+      <span class="qc-sub">{{ momento === 'fotos' ? 'Manda tua foto pelo app' : 'Aponta a câmera ou digite' }}</span>
+      <b class="qc-id">#{{ evento.codigo }}</b>
+    </span>
+  </aside>
+
+  <!-- MOMENTO VÍDEO: só o vídeo do artista, com o nome discreto embaixo -->
+  <div *ngIf="cinema" class="cinema-tag" aria-hidden="true">
+    <span class="ct-foto">
+      <img *ngIf="dono?.foto" [src]="dono?.foto" alt="">
+      <span *ngIf="!dono?.foto">{{ dono?.emoji || (dono?.nome || '?').charAt(0) }}</span>
+    </span>
+    <span class="ct-nome">{{ dono?.nome }}</span>
+  </div>
+
+  <!-- MOMENTO ÁLBUM: mosaico com as fotos da galera (uma por vez em destaque) -->
+  <div *ngIf="momento === 'fotos' && fotoDaVez as f" class="album">
+    <div class="mosaico" [class.cheio]="albumFotos.length >= 6" [style.--n]="albumFotos.length">
+      <figure *ngFor="let a of albumFotos" class="m-foto" [class.on]="a.id === f.id">
+        <img [src]="a.imagem" alt="">
+        <figcaption>{{ a.nome }}</figcaption>
+      </figure>
+    </div>
+    <footer class="album-rodape">
+      <div class="album-legenda">
+        <span class="rotulo">ÁLBUM DA GALERA</span>
+        <b><ion-icon name="camera"></ion-icon> {{ f.nome }}</b>
+      </div>
+    </footer>
+  </div>
 
   <!-- foto nova em destaque -->
   <div *ngIf="fotoNova" class="foto-nova">
@@ -144,10 +177,15 @@
     <span><ion-icon name="camera"></ion-icon> {{ fotoNova.nome }}</span>
   </div>
 
-  <!-- presente chegando -->
+  <!-- presente chegando: fogos subindo + o presente que o artista ganhou -->
+  <div class="fogos" aria-hidden="true">
+    <span *ngFor="let f of fogos" class="fogo" [style.left.%]="f.x" [style.--alto]="f.y + 'vh'" [style.--cor]="f.cor">
+      <i *ngFor="let k of raios" [style.--ang]="k * 30 + 'deg'"></i>
+    </span>
+  </div>
   <div *ngIf="presenteDaVez as p" class="presente">
     <span class="p-emoji">{{ p.emoji }}</span>
-    <span class="p-txt"><b>{{ p.nome }}</b> mandou {{ p.tipoNome }} pro {{ dono?.nome }}!</span>
+    <span class="p-txt"><small>PRESENTE PRO {{ dono?.nome }}</small><b>{{ p.nome }}</b> mandou {{ p.tipoNome }}!</span>
   </div>
 
   <!-- chuva de emoji -->

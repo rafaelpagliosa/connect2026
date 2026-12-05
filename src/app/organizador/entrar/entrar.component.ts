@@ -61,6 +61,16 @@ export class EntrarComponent {
   }
 
   trocarModo(m: 'entrar' | 'cadastro' | 'esqueci'): void {
+    if (m === this.modo) return;
+    // entre Entrar e Criar conta os campos começam limpos
+    // (pro "Esqueci a senha" e de volta, o e-mail digitado continua)
+    const manterEmail = m === 'esqueci' || this.modo === 'esqueci';
+    if (!manterEmail) this.email = '';
+    this.senha = '';
+    this.nome = '';
+    this.handle = '';
+    this.handleEditado = false;
+    this.aceite = false;
     this.modo = m;
     this.enviado = false;
     this.erro = '';

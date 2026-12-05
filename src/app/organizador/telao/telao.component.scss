@@ -124,7 +124,9 @@
   flex-direction: column;
   font-family: var(--cf-font-body);
   font-size: clamp(14px, 1.15vw, 28px);
-  cursor: none;
+
+  // o mouse some só depois de uns segundos parado (mexeu, aparece)
+  &.mouse-parado { cursor: none; }
 }
 
 .fundo {
@@ -572,9 +574,9 @@
 
 .presente {
   position: absolute;
-  z-index: 6;
+  z-index: 9; // por cima dos fogos e das gotas
   left: 50%;
-  bottom: 8vh;
+  top: 40vh; // no meio da tela: não cobre o nome do artista nem o QR
   transform: translateX(-50%);
   display: flex;
   align-items: center;
@@ -593,8 +595,76 @@
 }
 
 .p-txt {
+  display: flex;
+  flex-direction: column;
   font-size: 2em;
   white-space: nowrap;
+
+  small {
+    font-size: .45em;
+    font-weight: 800;
+    letter-spacing: .18em;
+    text-transform: uppercase;
+    color: #FFC400;
+  }
+}
+
+// fogos: o foguete sobe (::before) e estoura em 12 raios
+.fogos {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.fogo {
+  position: absolute;
+  bottom: 0;
+  width: 0;
+  height: 0;
+  animation: fogoSobe .7s cubic-bezier(.3, .7, .4, 1) forwards;
+
+  &::before {
+    content: '';
+    position: absolute;
+    left: -2px;
+    top: 0;
+    width: 4px;
+    height: 7vh;
+    border-radius: 4px;
+    background: linear-gradient(to bottom, var(--cor), transparent);
+    animation: rastro .7s ease forwards;
+  }
+
+  i {
+    position: absolute;
+    left: -.45vw;
+    top: -.45vw;
+    width: .9vw;
+    height: .9vw;
+    border-radius: 50%;
+    background: var(--cor);
+    box-shadow: 0 0 1.2vw var(--cor), 0 0 .4vw #fff;
+    opacity: 0;
+    animation: estouro 1.2s cubic-bezier(.1, .7, .3, 1) .7s forwards;
+  }
+}
+
+@keyframes fogoSobe {
+  from { transform: translateY(0); }
+  to { transform: translateY(calc(-100vh + var(--alto))); }
+}
+
+@keyframes rastro {
+  0%, 80% { opacity: 1; }
+  100% { opacity: 0; }
+}
+
+@keyframes estouro {
+  0% { opacity: 1; transform: rotate(var(--ang)) translateY(0) scale(1.2); }
+  70% { opacity: 1; }
+  100% { opacity: 0; transform: rotate(var(--ang)) translateY(-16vh) scale(.4); }
 }
 
 @keyframes presenteIn {
@@ -729,3 +799,511 @@
 .fim-logo {
   height: clamp(36px, 5vw, 64px);
 }
+
+// ================================================================ telão novo: artista em destaque
+// fundo com vídeo do artista (fica nítido; a película escura garante o texto)
+.fundo.com-video::after {
+  background:
+    linear-gradient(90deg, rgba(0, 0, 0, .82) 0%, rgba(0, 0, 0, .45) 45%, rgba(0, 0, 0, .7) 100%),
+    linear-gradient(to bottom, rgba(0, 0, 0, .35), transparent 30%, rgba(0, 0, 0, .7));
+}
+
+.fundo-video {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+.palco {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: 1fr 27vw;
+  gap: 2.4vw;
+  padding: 0 2.5vw 3vh;
+}
+
+.artista {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 3vh;
+}
+
+.art-quem {
+  display: flex;
+  align-items: center;
+  gap: 2vw;
+  margin-top: 4vh;
+}
+
+.art-foto {
+  flex-shrink: 0;
+  width: 13vw;
+  height: 13vw;
+  max-width: 24vh;
+  max-height: 24vh;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  border: .35vw solid transparent;
+  background:
+    linear-gradient(#111, #111) padding-box,
+    var(--cf-grad) border-box;
+  box-shadow: 0 0 6vw rgba(0, 198, 255, .25);
+  font-size: 5vw;
+  font-weight: 800;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.art-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .6vh;
+}
+
+.art-nome {
+  margin: 0;
+  font-family: var(--cf-font-display);
+  font-size: clamp(48px, 7.2vw, 190px);
+  line-height: .95;
+  letter-spacing: -.01em;
+  text-transform: uppercase;
+  text-shadow: 0 .4vw 3vw rgba(0, 0, 0, .6);
+  overflow-wrap: anywhere;
+}
+
+.art-ig {
+  display: inline-flex;
+  align-items: center;
+  gap: .4em;
+  font-size: 1.5em;
+  font-weight: 700;
+  color: #ddd;
+}
+
+.art-modo {
+  max-width: 62vw;
+  display: flex;
+  flex-direction: column;
+  gap: 1.6vh;
+  padding: 2.4vh 1.8vw;
+  border-radius: 1.6vw;
+  background: rgba(10, 10, 16, .55);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .08);
+}
+
+.lateral {
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+
+  .entrar { flex-shrink: 0; gap: 1vh; padding: 2.4vh 1.4vw; }
+  // o QR se ajusta pela ALTURA da tela (não corta em telão 16:9)
+  .qr { width: auto; max-width: 100%; height: 25vh; padding: .6vw; }
+  .entrar-txt { font-size: 1.3em; }
+  .entrar-codigo b { font-size: 2.8em; line-height: 1; }
+  .recados { flex: 1; min-height: 0; }
+}
+
+// ---------------------------------------------------------------- álbum em tela cheia
+.album {
+  position: absolute;
+  inset: 0;
+  z-index: 40;
+  display: flex;
+  flex-direction: column;
+  gap: 2.4vh;
+  padding: 3.5vh 2.5vw;
+  background:
+    radial-gradient(50% 60% at 0% 0%, rgba(0, 198, 255, .16), transparent 70%),
+    radial-gradient(50% 60% at 100% 100%, rgba(255, 61, 127, .14), transparent 70%),
+    #05050A;
+  animation: albumEntra .8s ease both;
+}
+
+.album-topo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 2vw;
+}
+
+.album-legenda {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: .6vh;
+
+  b {
+    display: inline-flex;
+    align-items: center;
+    gap: .4em;
+    font-size: 2.6em;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.album-entrar {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 1vw;
+  padding: .8vw 1.2vw .8vw .8vw;
+  border-radius: 1.2vw;
+  background: rgba(255, 255, 255, .06);
+  border: 1px solid rgba(255, 255, 255, .1);
+
+  img { width: 6vw; height: 6vw; padding: .3vw; border-radius: .6vw; background: #fff; }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    font-weight: 700;
+    color: #ccc;
+  }
+
+  b {
+    font-family: var(--cf-font-display);
+    font-size: 2.2em;
+    background: var(--cf-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+}
+
+// mosaico: com 6+ fotos a 1ª é grande (2x2) e as outras em volta; com menos, grade simples
+.mosaico {
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  gap: 1vw;
+  padding: .4vw; // espaço pro brilho da foto da vez
+  grid-template-columns: repeat(min(var(--n), 3), 1fr);
+  grid-auto-rows: 1fr;
+
+  // 3x3: a 1ª ocupa 2x2 e as outras 5 contornam (direita + linha de baixo)
+  &.cheio {
+    grid-template-columns: repeat(3, 1fr);
+    grid-template-rows: repeat(3, 1fr);
+
+    .m-foto:first-child { grid-column: span 2; grid-row: span 2; }
+  }
+}
+
+.m-foto {
+  position: relative;
+  min-height: 0;
+  margin: 0;
+  overflow: hidden;
+  border-radius: 1.2vw;
+  background: #111;
+  opacity: .5;
+  filter: saturate(.7);
+  transition: opacity .8s ease, filter .8s ease, box-shadow .8s ease, transform .8s ease;
+  animation: mosaicoEntra .7s cubic-bezier(.2, .9, .25, 1.05) both;
+
+  @for $i from 1 through 6 {
+    &:nth-child(#{$i}) { animation-delay: #{($i - 1) * .08}s; }
+  }
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    transition: transform 6s ease-out;
+  }
+
+  figcaption {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 3vh 1vw 1.2vh;
+    background: linear-gradient(to top, rgba(0, 0, 0, .75), transparent);
+    font-weight: 700;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    opacity: 0;
+    transition: opacity .6s ease;
+  }
+
+  // a foto da vez acende, ganha borda e dá um zoom lento
+  &.on {
+    opacity: 1;
+    filter: none;
+    z-index: 1;
+    box-shadow: 0 0 0 .3vw #fff, 0 0 4vw rgba(0, 198, 255, .45);
+
+    img { transform: scale(1.08); }
+    figcaption { opacity: 1; }
+  }
+}
+
+@keyframes mosaicoEntra { from { opacity: 0; transform: scale(.9); } }
+
+@keyframes albumEntra { from { opacity: 0; } }
+
+// ---------------------------------------------------------------- recado em destaque
+.recado-destaque {
+  position: absolute;
+  z-index: 45;
+  left: 50%;
+  top: 50%;
+  width: min(70vw, 1400px);
+  display: flex;
+  flex-direction: column;
+  gap: 2vh;
+  padding: 4vh 3.5vw;
+  border: .2vw solid transparent;
+  border-radius: 2vw;
+  background:
+    linear-gradient(rgba(12, 12, 18, .94), rgba(12, 12, 18, .94)) padding-box,
+    var(--cf-grad) border-box;
+  box-shadow: 0 3vw 8vw rgba(0, 0, 0, .7);
+  transform: translate(-50%, -50%);
+  animation: recadoEntra .6s cubic-bezier(.2, .9, .25, 1.15) both;
+}
+
+.rd-rotulo {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font-weight: 800;
+  letter-spacing: .14em;
+  color: var(--cf-hot);
+}
+
+.rd-texto {
+  margin: 0;
+  font-size: clamp(28px, 3.6vw, 96px);
+  font-weight: 800;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.rd-quem {
+  font-size: 1.6em;
+  color: #bbb;
+
+  b { color: #fff; }
+}
+
+@keyframes recadoEntra {
+  from { opacity: 0; transform: translate(-50%, -40%) scale(.92); }
+}
+
+// show: só o artista, centralizado na altura
+.artista.so-artista {
+  justify-content: center;
+
+  .art-quem { margin-top: 0; }
+}
+
+// ================================================================ ênfase no vídeo do artista
+// película leve: só escurece onde tem texto (esquerda embaixo e coluna da direita)
+.fundo.com-video::after {
+  background:
+    linear-gradient(to top, rgba(0, 0, 0, .78) 0%, rgba(0, 0, 0, .25) 38%, transparent 60%),
+    linear-gradient(to bottom, rgba(0, 0, 0, .55), transparent 18%),
+    linear-gradient(270deg, rgba(0, 0, 0, .45), transparent 32%);
+  transition: opacity 1.2s ease;
+}
+
+.telao.tem-video {
+  // artista vira "lower third": embaixo à esquerda, o vídeo fica com o meio da tela
+  .artista.so-artista { justify-content: flex-end; }
+  .art-foto { width: 9vw; height: 9vw; max-width: 17vh; max-height: 17vh; }
+  .art-nome { font-size: clamp(40px, 5.4vw, 150px); }
+
+  // tudo numa faixa embaixo (artista | recados | QR): a tela fica pro vídeo
+  .palco { grid-template-columns: 1fr auto; align-items: end; }
+
+  .lateral {
+    flex-direction: row;
+    align-items: flex-end;
+    gap: 1.2vw;
+
+    .col {
+      background: rgba(10, 10, 16, .4);
+      backdrop-filter: blur(14px) saturate(140%);
+      -webkit-backdrop-filter: blur(14px) saturate(140%);
+      border-color: rgba(255, 255, 255, .1);
+    }
+
+    .recados {
+      flex: 0 0 auto;
+      width: 23vw;
+      max-height: 24vh;
+      overflow: hidden;
+      padding: 1.6vh 1.2vw;
+    }
+
+    // QR do lado do número, compacto
+    .entrar {
+      display: grid;
+      grid-template-columns: auto auto;
+      grid-template-rows: 1fr auto;
+      align-items: center;
+      column-gap: 1vw;
+      row-gap: .4vh;
+      padding: 1.4vh 1.2vw;
+      text-align: left;
+    }
+    .qr { grid-row: span 2; height: 18vh; }
+    .entrar-txt { align-self: end; font-size: 1.05em; }
+    .entrar-codigo { align-self: start; align-items: flex-start; }
+    .entrar-codigo b { font-size: 2.4em; }
+  }
+
+  .topo, .palco { transition: opacity 1s ease, transform 1s ease; }
+}
+
+// momento vídeo: tudo sai de cena, fica o vídeo
+.telao.cinema {
+  .topo { opacity: 0; transform: translateY(-3vh); pointer-events: none; }
+  .palco { opacity: 0; transform: translateY(3vh); pointer-events: none; }
+  .fundo.com-video::after { opacity: .35; }
+}
+
+.cinema-tag {
+  position: absolute;
+  z-index: 5;
+  left: 2.5vw;
+  bottom: 4vh;
+  display: flex;
+  align-items: center;
+  gap: 1.2vw;
+  padding: 1vh 1.8vw 1vh 1vh;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  border: 1px solid rgba(255, 255, 255, .1);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  animation: cinemaEntra 1s ease both;
+
+  .ct-foto {
+    flex-shrink: 0;
+    width: 4.6vw;
+    height: 4.6vw;
+    display: grid;
+    place-items: center;
+    overflow: hidden;
+    border-radius: 50%;
+    border: .2vw solid transparent;
+    background: linear-gradient(#111, #111) padding-box, var(--cf-grad) border-box;
+    font-size: 2vw;
+    font-weight: 800;
+
+    img { width: 100%; height: 100%; object-fit: cover; }
+  }
+
+  .ct-nome { font-family: var(--cf-font-display); font-size: 2.4vw; text-transform: uppercase; line-height: 1; }
+  .ct-sep { width: 1px; height: 3.4vw; background: rgba(255, 255, 255, .25); }
+  .ct-logo { height: 2vw; }
+  .ct-id {
+    font-family: var(--cf-font-display);
+    font-size: 2.2vw;
+    line-height: 1;
+    background: linear-gradient(90deg, #00C6FF, #7CFF5B);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+}
+
+@keyframes cinemaEntra { from { opacity: 0; transform: translateY(2vh); } }
+
+// ================================================================ QR padrão (canto de baixo, à direita)
+.qr-card {
+  position: absolute;
+  z-index: 42;
+  right: 2.5vw;
+  bottom: 4vh;
+  display: flex;
+  flex-direction: row-reverse; // QR na ponta direita, texto à esquerda dele
+  align-items: center;
+  gap: 1.2vw;
+  padding: 1.4vh 1.4vh 1.4vh 1.6vw;
+  border-radius: 1.4vw;
+  background: rgba(12, 12, 18, .72);
+  border: 1px solid rgba(255, 255, 255, .12);
+  backdrop-filter: blur(14px) saturate(140%);
+  -webkit-backdrop-filter: blur(14px) saturate(140%);
+  box-shadow: 0 1vh 4vh rgba(0, 0, 0, .4);
+}
+
+.qc-qr {
+  flex-shrink: 0;
+  width: 16vh;
+  height: 16vh;
+  padding: .8vh;
+  border-radius: 1.2vh;
+  background: #fff;
+
+  img { display: block; width: 100%; height: 100%; }
+}
+
+.qc-txt {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: .5vh;
+  text-align: right;
+}
+
+.qc-marca {
+  display: inline-flex;
+  align-items: center;
+  gap: .5em;
+  font-size: 1.15em;
+  font-weight: 700;
+  color: #ddd;
+}
+
+.qc-logo { height: 2.6vh; --cf-logo-peso: 1.3; }
+.qc-sub { font-size: .95em; color: #aaa; }
+
+.qc-id {
+  font-family: var(--cf-font-display);
+  font-size: 3.4em;
+  line-height: 1;
+  background: var(--cf-grad);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+// o palco deixa o canto do QR livre
+.telao.modo-show .palco { grid-template-columns: 1fr; padding-right: 2.5vw; }
+.lateral { padding-bottom: 24vh; }
+.telao.tem-video .lateral { padding-bottom: 0; }
+
+// álbum: mosaico em cima, legenda embaixo à esquerda (o QR fica à direita)
+.album { gap: 2vh; }
+.album-rodape {
+  flex-shrink: 0;
+  min-height: 18vh;
+  display: flex;
+  align-items: center;
+  padding-right: 32vw;
+}
+
+// vídeo: no palestra/humor a coluna "Ao vivo" sobe e libera o canto
+.telao.tem-video:not(.modo-show) .lateral { align-self: start; }

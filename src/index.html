@@ -21,7 +21,7 @@
   <!-- Tipografia: Anton (logo) + Unbounded (títulos) + Plus Jakarta Sans (texto) -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Unbounded:wght@300;500;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Anton&family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
 
   <!-- add to homescreen for ios -->
   <meta name="apple-mobile-web-app-capable" content="yes" />
@@ -37,29 +37,60 @@
   </script>
 
   <app-root>
-    <!-- Skeleton da abertura: aparece na hora e some quando o app carrega -->
+    <!-- Abertura: logo CONNECT com o reflexo passando (o mesmo do logo do app) -->
     <style>
-      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; background: #000; }
+      .boot { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 26px; background: #09090B; }
       body.light .boot { background: #fff; }
-      .boot-topo { width: 100%; max-width: 480px; height: 56px; border-bottom: 1px solid rgba(127,127,127,.18); display: flex; align-items: center; justify-content: center; }
-      .boot-col { width: 100%; max-width: 480px; padding: 22px 18px; display: flex; flex-direction: column; gap: 14px; }
-      .boot i { display: block; border-radius: 12px; background: #17171c; position: relative; overflow: hidden; }
-      body.light .boot i { background: #ececf1; }
-      .boot i::after { content: ''; position: absolute; inset: 0; transform: translateX(-100%);
-        background: linear-gradient(90deg, transparent, rgba(255,255,255,.07), transparent); animation: bootBrilho 1.3s ease-in-out infinite; }
-      body.light .boot i::after { background: linear-gradient(90deg, transparent, rgba(255,255,255,.8), transparent); }
-      @keyframes bootBrilho { to { transform: translateX(100%); } }
+      .boot-logo { width: min(62vw, 280px); height: auto; overflow: visible; }
+      .boot-logo { color: #FAFAFA; opacity: 0; transition: opacity .35s; }
+      .boot-logo.pronto { opacity: 1; }
+      body.light .boot-logo { color: #09090B; }
+      .boot-barra { position: relative; width: 120px; height: 3px; overflow: hidden; border-radius: 3px; background: rgba(255,255,255,.08); }
+      body.light .boot-barra { background: rgba(0,0,0,.08); }
+      .boot-barra i { position: absolute; inset: 0; width: 45%; border-radius: 3px; background: linear-gradient(90deg, #00C6FF, #7CFF5B); animation: bootBarra 1.3s cubic-bezier(.65,0,.35,1) infinite; }
+      @keyframes bootBarra { 0% { transform: translateX(-100%); } 100% { transform: translateX(225%); } }
+      @media (prefers-reduced-motion: reduce) { .boot-barra i { animation: none; } }
     </style>
     <div class="boot" role="status" aria-label="Carregando o CONNECT">
-      <div class="boot-topo"><i style="width: 110px; height: 22px; border-radius: 6px"></i></div>
-      <div class="boot-col">
-        <i style="width: 65%; height: 30px"></i>
-        <i style="width: 90%; height: 14px; border-radius: 7px"></i>
-        <i style="width: 100%; height: 180px; border-radius: 22px; margin-top: 8px"></i>
-        <i style="width: 100%; height: 48px; border-radius: 14px"></i>
-        <i style="width: 100%; height: 48px; border-radius: 14px"></i>
-      </div>
+      <svg class="boot-logo" viewBox="-2 -2 201 54" aria-hidden="true">
+        <defs>
+          <!-- a mesma faixa do logo: diagonal ciano → verde, atravessa e espera -->
+          <linearGradient id="bootR" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="50">
+            <stop offset="0" stop-color="#22C3EE" stop-opacity="0"></stop>
+            <stop offset=".45" stop-color="#22C3EE" stop-opacity=".95"></stop>
+            <stop offset=".55" stop-color="#7CFF5B" stop-opacity=".95"></stop>
+            <stop offset="1" stop-color="#7CFF5B" stop-opacity="0"></stop>
+            <animateTransform attributeName="gradientTransform" type="translate" dur="2.4s" repeatCount="indefinite"
+              values="-70 0; 230 0; 230 0" keyTimes="0; .55; 1"></animateTransform>
+          </linearGradient>
+          <g id="bootT">
+            <text fill="currentColor" stroke="currentColor" x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs" font-family="Anton, Impact, sans-serif" font-size="67" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">CONNECT</text>
+            <text x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs" font-family="Anton, Impact, sans-serif" font-size="67" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" fill="url(#bootR)" stroke="url(#bootR)">CONNECT</text>
+          </g>
+        </defs>
+        <use href="#bootT"></use>
+        
+      </svg>
+      <span class="boot-barra"><i></i></span>
     </div>
+    <!-- mostra o logo quando a fonte Anton chegar (no máximo 1,2 s) e pinta a faixa com a cor escolhida em Aparência -->
+    <script>
+      (function () {
+        try {
+          var cores = { violeta: ['#9F7AFA', '#F0ABFC'], verde: ['#34D399', '#D9F99D'], rosa: ['#F472B6', '#FDBA74'], laranja: ['#FB923C', '#FDE047'] };
+          var c = cores[(JSON.parse(localStorage.getItem('cf-aparencia') || '{}') || {}).cor];
+          if (c) {
+            var st = document.querySelectorAll('#bootR stop');
+            [c[0], c[0], c[1], c[1]].forEach(function (cor, i) { st[i] && st[i].setAttribute('stop-color', cor); });
+            var bar = document.querySelector('.boot-barra i');
+            if (bar) bar.style.background = 'linear-gradient(90deg,' + c[0] + ',' + c[1] + ')';
+          }
+        } catch (e) { }
+        var l = document.querySelector('.boot-logo'); var ok = function () { l && l.classList.add('pronto'); };
+        try { document.fonts.load('67px Anton').then(ok, ok); } catch (e) { ok(); }
+        setTimeout(ok, 1200);
+      })();
+    </script>
   </app-root>
 </body>
 

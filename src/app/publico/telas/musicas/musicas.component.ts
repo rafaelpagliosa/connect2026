@@ -12,6 +12,7 @@ import { ServicoMusicService } from '../../services/servico-music.service';
 
 interface PedidoVisao {
   id: string;
+  autorId: string;
   nome: string;
   foto?: string;
   emoji?: string;
@@ -64,6 +65,9 @@ export class MusicasComponent implements OnInit, OnDestroy {
   // Feed de pedidos da galera (ao vivo)
   pedidosGalera: PedidoVisao[] = [];
 
+  /** Perfil rápido aberto (tocou no nome/foto de alguém). */
+  pessoaAberta: { id: string; nome: string } | null = null;
+
   ionViewWillEnter() {
     this.limparBusca();
   }
@@ -78,7 +82,7 @@ export class MusicasComponent implements OnInit, OnDestroy {
       this.pedidosGalera = lista.map(p => {
         const autor = this.backend.participante(p.participanteId, this.codigo);
         return {
-          id: p.id, nome: p.nome, foto: autor?.foto, emoji: autor?.emoji, meu: p.participanteId === eu,
+          id: p.id, autorId: p.participanteId, nome: p.nome, foto: autor?.foto, emoji: autor?.emoji, meu: p.participanteId === eu,
           tempo: tempoRelativo(p.criadoEm), musica: p.musica, artista: p.artista, status: p.status, motivo: p.motivo,
           hypes: p.hypes.length, hypado: p.hypes.includes(eu),
         };
@@ -87,6 +91,7 @@ export class MusicasComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.pararPrevia();
     this.sub?.unsubscribe();
   }
 
@@ -126,14 +131,50 @@ export class MusicasComponent implements OnInit, OnDestroy {
       return;
     }
     const artista = this.digArtista.trim();
-    this.listaSelecionada = [...this.listaSelecionada, { title: musica, 'artist-credit': artista ? [{ artist: { name: artista } }] : [] }];
     this.digitarAberto = false;
     this.limparBusca();
-    this.modalAberto = true; // mostra a lista pra enviar (ou somar mais músicas)
+    // pedido digitado vai direto, igual ao da busca
+    this.pedirAgora({ title: musica, 'artist-credit': artista ? [{ artist: { name: artista } }] : [] });
+  }
+
+  // ------------------------------------------------ pedir com um toque
+  /** Músicas que pedi agora (pra trocar o botão por "Pedida"). */
+  private pedidas = new Set<string>();
+  private timerBusca: any;
+
+  private chave(faixa: any): string {
+    return (faixa?.title + '|' + this.nomeArtistaDe(faixa)).toLowerCase();
+  }
+
+  jaPedi(faixa: any): boolean {
+    return this.pedidas.has(this.chave(faixa));
+  }
+
+  /** Um toque em "Pedir": manda na hora pra fila do artista. */
+  async pedirAgora(faixa: any): Promise<void> {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta" (o texto digitado fica)
+    const p = this.perfilService.participante(this.codigo);
+    if (!p) {
+      this.router.navigate(['evento/inicio'], { queryParams: { codigo: this.codigo }, replaceUrl: true });
+      return;
+    }
+    if (this.jaPedi(faixa)) return;
+    this.backend.pedir(this.codigo, p, faixa.title, this.nomeArtistaDe(faixa));
+    this.pedidas.add(this.chave(faixa));
+    (await this.toastController.create({ message: `“${faixa.title}” foi pro ${this.artista}!`, duration: 2200 })).present();
+  }
+
+  /** Busca enquanto digita (com uma pausinha, pra não buscar a cada letra). */
+  digitouBusca(): void {
+    clearTimeout(this.timerBusca);
+    const q = (this.consulta || '').trim();
+    if (q.length < 3) return;
+    this.timerBusca = setTimeout(() => this.buscar(), 500);
   }
 
   /** Manda todos os pedidos da lista pra fila do artista. */
   async enviarPedido(): Promise<void> {
+    if (!this.backend.exigirConta()) return; // sem conta: abre "Crie sua conta" (a lista fica)
     const p = this.perfilService.participante(this.codigo);
     if (!p) {
       this.router.navigate(['evento/inicio'], { queryParams: { codigo: this.codigo }, replaceUrl: true });
@@ -169,9 +210,10 @@ export class MusicasComponent implements OnInit, OnDestroy {
     if (this.tipoBusca === 'musica') {
       this.buscando = true;
       // a busca não pode travar a tela: em 7 s sem resposta, cai no "pedir digitando"
-      this.musicService.buscarMusicas(this.consulta).pipe(timeout(7000)).subscribe({
-        next: (response) => {
-          this.faixas = response.recordings || [];
+      this.pararPrevia();
+      this.musicService.buscarMusicas(this.consulta).pipe(timeout(13000)).subscribe({
+        next: (lista) => {
+          this.faixas = lista;
           this.buscando = false;
           this.buscou = true;
         },
@@ -201,8 +243,34 @@ export class MusicasComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Duração em segundos -> m:ss. */
+  minutos(seg: number): string {
+    const s = Math.round(seg || 0);
+    return `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
+  }
+
   nomeArtistaDe(faixa: any): string {
-    return faixa?.['artist-credit']?.[0]?.artist?.name || 'Artista desconhecido';
+    return faixa?.artist || faixa?.['artist-credit']?.[0]?.artist?.name || 'Artista desconhecido';
+  }
+
+  // ---------------------------------------------------------------- prévia de 30 s
+  tocandoId?: string;
+  private audio?: HTMLAudioElement;
+
+  alternarPrevia(faixa: any): void {
+    if (this.tocandoId === faixa.id) { this.pararPrevia(); return; }
+    this.pararPrevia();
+    if (!faixa.previa) return;
+    this.audio = new Audio(faixa.previa);
+    this.audio.volume = .8;
+    this.audio.onended = () => this.pararPrevia();
+    this.audio.play().then(() => this.tocandoId = faixa.id).catch(() => this.pararPrevia());
+  }
+
+  pararPrevia(): void {
+    this.audio?.pause();
+    this.audio = undefined;
+    this.tocandoId = undefined;
   }
 
   private mesmaFaixa(a: any, b: any): boolean {

@@ -1,0 +1,53 @@
+<div class="pp" appFechaNoVoltar (voltar)="fechar.emit()">
+  <div class="pp-fundo" (click)="fechar.emit()"></div>
+
+  <section class="pp-painel" role="dialog" aria-modal="true" [attr.aria-label]="'Perfil de ' + nomeExibido">
+    <span class="pp-grip" aria-hidden="true"></span>
+
+    <!-- marca: perfil no CONNECT -->
+    <div class="pp-marca">
+      <img src="assets/icon/favicon.svg" alt="" class="pp-simbolo">
+      <span>Perfil no <b>CONNECT</b></span>
+      <button type="button" class="pp-fechar" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    </div>
+
+    <div class="pp-quem">
+      <span class="cf-avatar pp-avatar">
+        <img *ngIf="pessoa?.foto" [src]="pessoa?.foto" [alt]="'Foto de ' + nomeExibido">
+        <span *ngIf="!pessoa?.foto" class="cf-avatar-ini" [class.emoji]="pessoa?.emoji">{{ pessoa?.emoji || inicial }}</span>
+        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo>
+      </span>
+      <h2>{{ nomeExibido }} <span *ngIf="souEu" class="cf-chip cf-chip--grad">você</span></h2>
+      <span *ngIf="pessoa?.handle" class="pp-handle">&#64;{{ pessoa?.handle }}</span>
+      <app-semaforo [codigo]="codigo" [pessoa]="pessoaId" [texto]="true"></app-semaforo>
+      <p *ngIf="pessoa?.bio" class="pp-bio">{{ pessoa?.bio }}</p>
+      <p class="pp-sub">
+        <ng-container *ngIf="mostraMesa"><ion-icon name="restaurant-outline"></ion-icon> Mesa {{ pessoa?.mesa }} · </ng-container>
+        Evento #{{ codigo }}
+      </p>
+    </div>
+
+    <app-selo class="selo-bloco" [codigo]="codigo" [pessoa]="pessoaId" [completo]="true" [eu]="souEu"></app-selo>
+
+    <button *ngIf="!souEu && podeConversar && !bloqueada" type="button" class="cf-btn cf-btn--block" (click)="conversar()">
+      <ion-icon name="paper-plane"></ion-icon> Mandar mensagem
+    </button>
+    <p *ngIf="!souEu && bloqueada" class="pp-bloqueada">
+      <ion-icon name="ban-outline"></ion-icon> Você bloqueou essa pessoa no privado.
+      <button type="button" class="pp-link" (click)="conversar()">Ver conversa</button>
+    </p>
+
+    <div *ngIf="redes.length" class="pp-redes">
+      <a *ngFor="let r of redes" class="pp-rede" [href]="r.link" target="_blank" rel="noopener noreferrer">
+        <span class="pp-rede-icone"><ion-icon [name]="r.icone"></ion-icon></span>
+        <span class="pp-rede-texto"><b>{{ r.nome }}</b><small>{{ r.valor }}</small></span>
+        <ion-icon class="pp-rede-seta" name="open-outline"></ion-icon>
+      </a>
+    </div>
+
+    <p *ngIf="!redes.length" class="pp-vazio">
+      <ng-container *ngIf="souEu">Coloque suas redes em <b>Perfil → Editar perfil</b> pra galera te achar.</ng-container>
+      <ng-container *ngIf="!souEu">{{ nomeExibido }} ainda não colocou redes sociais.</ng-container>
+    </p>
+  </section>
+</div>

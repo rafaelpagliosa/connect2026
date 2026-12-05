@@ -24,7 +24,7 @@
   align-items: center;
   gap: 12px;
   padding: 12px;
-  border-radius: 18px;
+  border-radius: var(--cf-radius-lg);
   background: var(--cf-surface);
   border: 1px solid var(--cf-border);
 
@@ -38,7 +38,7 @@
   flex-shrink: 0;
   text-align: center;
   font-family: var(--cf-font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 18px;
   color: var(--cf-muted);
 }
@@ -73,7 +73,7 @@
   border-radius: 999px;
   background: var(--cf-surface-2);
   color: var(--cf-text);
-  font: 800 13px var(--cf-font-body);
+  font: 700 13px var(--cf-font-body);
   cursor: pointer;
 
   ion-icon {

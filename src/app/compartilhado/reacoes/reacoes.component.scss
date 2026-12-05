@@ -1,0 +1,103 @@
+:host { display: inline-flex; }
+
+.rx {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.rx-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  color: var(--cf-text);
+  font-size: 25px;
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease);
+
+  &:active { transform: scale(.88); }
+  &.pula { animation: rxPula .45s var(--cf-ease); }
+}
+
+.rx-minha { font-size: 23px; line-height: 1; }
+
+@keyframes rxPula {
+  40% { transform: scale(1.35); }
+}
+
+.rx-resumo {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 13px;
+  color: var(--cf-muted);
+
+  b { font-weight: 600; color: var(--cf-text); }
+}
+
+.rx-pilha {
+  display: inline-flex;
+
+  i {
+    display: grid;
+    place-items: center;
+    width: 20px;
+    height: 20px;
+    margin-left: -5px;
+    border-radius: 50%;
+    border: 2px solid var(--cf-surface);
+    background: var(--cf-surface-2);
+    font-size: 11px;
+    font-style: normal;
+
+    &:first-child { margin-left: 0; }
+  }
+}
+
+.rx-fileira {
+  position: absolute;
+  left: -6px;
+  bottom: calc(100% + 6px);
+  z-index: 30;
+  display: flex;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  box-shadow: var(--cf-shadow-lg);
+  animation: rxAbre .18s var(--cf-ease) both;
+}
+
+@keyframes rxAbre {
+  from { opacity: 0; transform: translateY(6px) scale(.96); }
+}
+
+.rx-emoji {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  animation: rxEmoji .25s var(--cf-ease) both;
+  transition: transform .12s var(--cf-ease);
+
+  &:hover { transform: scale(1.2) translateY(-2px); }
+  &.on { background: var(--cf-surface-2); }
+}
+
+@keyframes rxEmoji {
+  from { opacity: 0; transform: translateY(8px) scale(.6); }
+}

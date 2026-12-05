@@ -4,21 +4,35 @@
   <!-- Passo 1: código -->
   <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'codigo'">
     <section class="topo cf-rise">
+      <span class="topo-icone" aria-hidden="true"><ion-icon name="scan-outline"></ion-icon></span>
       <h1 class="titulo">Entrar no evento</h1>
-      <p class="sub">Digite o número que aparece no telão ou no QR code do evento.</p>
+      <p class="sub">Escaneie o QR code do telão ou do cartaz, ou digite o número do evento.</p>
     </section>
 
-    <form class="cf-card entrar cf-rise" style="--d: .08s" (ngSubmit)="entrar()" autocomplete="off">
-      <label class="cf-label" for="grid-codigo">Número do evento</label>
-      <input type="text" class="cf-field code" id="grid-codigo" name="codigo" [(ngModel)]="codigo"
-        inputmode="numeric" placeholder="0000" maxlength="10">
-
-      <button type="submit" class="cf-btn cf-btn--block">
-        Entrar no evento
-        <ion-icon name="arrow-forward"></ion-icon>
+    <div class="cf-card entrar cf-rise" style="--d: .08s">
+      <!-- jeito 1: QR code -->
+      <button type="button" class="cf-acao" (click)="lendoQr = true">
+        <span class="cf-acao-ic"><ion-icon name="qr-code-outline"></ion-icon></span>
+        <span class="cf-acao-txt"><b>Escanear QR code</b><small>Aponte a câmera pro telão ou cartaz</small></span>
+        <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
 
-    </form>
+      <span class="ou"><i></i>ou digite o número<i></i></span>
+
+      <!-- jeito 2: número -->
+      <form (ngSubmit)="entrar()" autocomplete="off" class="form-codigo">
+        <label class="cf-label sr" for="grid-codigo">Número do evento</label>
+        <input type="text" class="cf-field code" id="grid-codigo" name="codigo" [(ngModel)]="codigo"
+          inputmode="numeric" placeholder="0000" maxlength="10" aria-label="Número do evento">
+        <button type="submit" class="cf-btn cf-btn--ghost cf-btn--block" [disabled]="!(codigo + '').trim()">
+          Entrar <ion-icon name="arrow-forward"></ion-icon>
+        </button>
+      </form>
+    </div>
+
+    <p class="rodape-entrada cf-rise" style="--d: .14s">
+      <ion-icon name="lock-closed-outline"></ion-icon> Sem cadastro: só seu nome e a idade (18+).
+    </p>
   </main>
 
   <!-- Passo 2: quem é você -->
@@ -55,9 +69,17 @@
       <div class="campo">
         <label class="cf-label" for="nascimento">Data de nascimento</label>
         <input type="date" id="nascimento" name="nascimento" class="cf-field" [class.is-error]="erroNascimento"
-          [(ngModel)]="nascimento" (focus)="erroNascimento = false" min="1900-01-01" [max]="hojeIso">
-        <small class="campo-dica">Só o organizador do evento vê (pra conferir a idade).</small>
+          [(ngModel)]="nascimento" (focus)="erroNascimento = false; menorDeIdade = false" min="1900-01-01" [max]="maxNascimento">
+        <small *ngIf="menorDeIdade" class="campo-erro">Só pode entrar quem tem {{ idadeMinima }} anos ou mais.</small>
+        <small *ngIf="!menorDeIdade" class="campo-dica">Entrada só para maiores de {{ idadeMinima }} anos. Só o organizador vê sua data.</small>
       </div>
+
+      <div class="campo" *ngIf="temSemaforo">
+        <span class="cf-label">Como você está? <small class="opcional">(aparece ao lado do seu nome)</small></span>
+        <app-semaforo-escolha [(valor)]="semaforo"></app-semaforo-escolha>
+      </div>
+
+      <p *ngIf="daConta" class="da-conta"><ion-icon name="person-circle-outline"></ion-icon> Preenchido com o perfil da sua conta. Confira e entre.</p>
 
       <label class="aceite" [class.is-error]="erroAceite">
         <input type="checkbox" name="aceite" [(ngModel)]="aceitouPrivacidade" (ngModelChange)="erroAceite = false">
@@ -81,3 +103,6 @@
   </main>
 
 </div>
+
+<!-- leitor de QR code (tela cheia) -->
+<app-leitor-qr *ngIf="lendoQr" (lido)="lerQr($event)" (fechar)="lendoQr = false"></app-leitor-qr>

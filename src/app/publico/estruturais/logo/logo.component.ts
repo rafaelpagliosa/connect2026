@@ -47,6 +47,9 @@ export class LogoComponent {
   /** Desenha o complemento traço a traço ao aparecer. */
   @Input() animado = false;
 
+  /** Brilho passando pelas letras (ligado em todos os logos; [reflexo]="false" desliga). */
+  @Input() reflexo = true;
+
   /** Força o CONNECT branco (ex.: sobre fotos/fundos escuros). */
   @Input() claro = false;
 
@@ -56,8 +59,14 @@ export class LogoComponent {
   // ids únicos: o Ionic mantém várias telas no DOM ao mesmo tempo
   private readonly n = proximoId++;
 
+  get idReflexo(): string {
+    return 'cf-reflexo-' + this.n;
+  }
+
+  // A marca é só CONNECT em todos os modos (o complemento FEST/TALK/LOL foi aposentado).
+  // O `modo` continua aceito pra não quebrar as telas que ainda passam ele.
   get letras(): { id: string; d: string; x1: number; x2: number }[] {
-    const sufixo = this.modo ? SUFIXO_MODO[this.modo] : '';
+    const sufixo = '';
     return sufixo.split('').map((ch, i) => {
       const a = 198 + Math.round(i * 30.3 * 2) / 2;
       const b = a + 27;
@@ -67,7 +76,7 @@ export class LogoComponent {
 
   /** Largura do desenho (só CONNECT ou CONNECT + complemento). */
   get largura(): number {
-    const n = this.modo ? SUFIXO_MODO[this.modo].length : 0;
+    const n = 0;
     return n ? 198 + n * 30.3 + 1 : 197;
   }
 

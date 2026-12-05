@@ -1,0 +1,141 @@
+<div class="cf-page">
+  <app-header></app-header>
+
+  <main class="cf-wrap cfg">
+    <header class="cfg-topo">
+      <button type="button" class="cfg-voltar" (click)="voltar()" aria-label="Voltar ao perfil">
+        <ion-icon name="chevron-back"></ion-icon>
+      </button>
+      <h1>Configurações e privacidade</h1>
+    </header>
+
+    <!-- ===================================================== SUA ATIVIDADE -->
+    <section class="cfg-bloco">
+      <h2 class="cfg-titulo"><ion-icon name="pulse-outline"></ion-icon> Sua atividade</h2>
+      <p class="cfg-sub">O que você fez no evento #{{ idEvento }}.</p>
+
+      <div class="cfg-resumo">
+        <div *ngFor="let r of resumo"><b>{{ r.valor }}</b><span>{{ r.rotulo }}</span></div>
+      </div>
+
+      <div class="cfg-abas" role="tablist">
+        <button *ngFor="let a of abas" type="button" role="tab" [class.on]="aba === a.id"
+          [attr.aria-selected]="aba === a.id" (click)="aba = a.id">{{ a.nome }}</button>
+      </div>
+
+      <ul class="cfg-lista" *ngIf="itensDaAba.length; else vazio">
+        <li *ngFor="let i of itensDaAba">
+          <span class="cfg-ic"><ion-icon [name]="i.icone"></ion-icon></span>
+          <span class="cfg-txt"><b>{{ i.titulo }}</b><small>{{ i.detalhe }}</small></span>
+          <time>{{ i.quando | tempo }}</time>
+        </li>
+      </ul>
+      <ng-template #vazio>
+        <p class="cfg-vazio">Nada por aqui ainda. Bora interagir no evento!</p>
+      </ng-template>
+
+      <div class="cfg-financeiro">
+        <span class="cfg-ic"><ion-icon name="wallet-outline"></ion-icon></span>
+        <span class="cfg-txt"><b>Atividade financeira</b><small>Compras de presentes, pagamentos e recibos vão aparecer aqui.</small></span>
+        <span class="cfg-breve">Em breve</span>
+      </div>
+    </section>
+
+    <!-- ========================================================= APARÊNCIA -->
+    <section class="cfg-bloco">
+      <h2 class="cfg-titulo"><ion-icon name="color-palette-outline"></ion-icon> Aparência</h2>
+
+      <span class="cf-label">Tema</span>
+      <div class="cfg-seg">
+        <button *ngFor="let t of temas" type="button" [class.on]="ap.tema === t.id" [attr.aria-pressed]="ap.tema === t.id"
+          (click)="mudar({ tema: t.id })"><ion-icon [name]="t.icone"></ion-icon>{{ t.nome }}</button>
+      </div>
+
+      <span class="cf-label">Cor de destaque</span>
+      <div class="cfg-cores">
+        <button *ngFor="let c of cores" type="button" class="cfg-cor" [class.on]="ap.cor === c.id" [style.--cor]="c.cor"
+          [attr.aria-label]="c.nome" [attr.aria-pressed]="ap.cor === c.id" (click)="mudar({ cor: c.id })">
+          <ion-icon *ngIf="ap.cor === c.id" name="checkmark"></ion-icon>
+        </button>
+      </div>
+
+      <span class="cf-label">Tamanho do texto</span>
+      <div class="cfg-seg">
+        <button *ngFor="let t of tamanhos" type="button" [class.on]="ap.texto === t.id" [attr.aria-pressed]="ap.texto === t.id"
+          (click)="mudar({ texto: t.id })"><span class="cfg-aa" [class]="'cfg-aa t-' + t.id">Aa</span>{{ t.nome }}</button>
+      </div>
+
+      <button type="button" class="cfg-linha" (click)="mudar({ animacoes: !ap.animacoes })" [attr.aria-pressed]="ap.animacoes">
+        <ion-icon name="sparkles-outline"></ion-icon>
+        <span class="cfg-txt"><b>Animações</b><small>Desligue se preferir a tela mais parada.</small></span>
+        <span class="switch" [class.on]="ap.animacoes"><span></span></span>
+      </button>
+
+      <button type="button" class="cfg-link" (click)="restaurarAparencia()">Restaurar o padrão</button>
+    </section>
+
+    <!-- ======================================================= PRIVACIDADE -->
+    <section class="cfg-bloco">
+      <h2 class="cfg-titulo"><ion-icon name="shield-checkmark-outline"></ion-icon> Privacidade</h2>
+
+      <div class="cfg-linha estatica">
+        <ion-icon name="ban-outline"></ion-icon>
+        <span class="cfg-txt"><b>Pessoas bloqueadas</b>
+          <small>{{ bloqueados.length ? 'Não podem te mandar mensagem no privado.' : 'Você não bloqueou ninguém.' }}</small></span>
+      </div>
+      <ul *ngIf="bloqueados.length" class="cfg-bloq">
+        <li *ngFor="let b of bloqueados">
+          <span>{{ b.nome }}</span>
+          <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="desbloquear(b)">Desbloquear</button>
+        </li>
+      </ul>
+
+      <button type="button" class="cfg-linha" [disabled]="!ocultas" (click)="mostrarOcultas()">
+        <ion-icon name="eye-off-outline"></ion-icon>
+        <span class="cfg-txt"><b>Publicações ocultas</b>
+          <small>{{ ocultas ? ocultas + ' oculta' + (ocultas === 1 ? '' : 's') + ' · toque para mostrar de novo' : 'Nenhuma publicação oculta.' }}</small></span>
+      </button>
+
+      <a class="cfg-linha" href="/termos" target="_blank" rel="noopener">
+        <ion-icon name="document-text-outline"></ion-icon><span class="cfg-txt"><b>Termos de uso</b></span>
+        <ion-icon class="seta" name="open-outline"></ion-icon>
+      </a>
+      <a class="cfg-linha" href="/privacidade" target="_blank" rel="noopener">
+        <ion-icon name="lock-closed-outline"></ion-icon><span class="cfg-txt"><b>Política de privacidade</b></span>
+        <ion-icon class="seta" name="open-outline"></ion-icon>
+      </a>
+    </section>
+
+    <!-- ============================================================= CONTA -->
+    <section class="cfg-bloco">
+      <h2 class="cfg-titulo"><ion-icon name="person-circle-outline"></ion-icon> Conta</h2>
+
+      <ng-container *ngIf="emailConta; else semConta">
+        <div class="cfg-linha estatica">
+          <ion-icon name="at-outline"></ion-icon>
+          <span class="cfg-txt"><b>{{ handle ? '@' + handle : 'Sua conta' }}</b><small>{{ emailConta }}</small></span>
+        </div>
+        <button type="button" class="cfg-linha" (click)="sairDaConta()">
+          <ion-icon name="log-out-outline"></ion-icon><span class="cfg-txt"><b>Sair da conta</b></span>
+        </button>
+        <button type="button" class="cfg-linha perigo" [disabled]="excluindo" (click)="excluirConta()">
+          <ion-icon name="trash-outline"></ion-icon>
+          <span class="cfg-txt"><b>{{ excluindo ? 'Excluindo…' : 'Excluir minha conta' }}</b>
+            <small>Apaga seu perfil e tudo que você fez, de vez.</small></span>
+        </button>
+      </ng-container>
+      <ng-template #semConta>
+        <div class="cfg-linha estatica">
+          <ion-icon name="sparkles-outline"></ion-icon>
+          <span class="cfg-txt"><b>Você está sem conta</b><small>Crie uma para interagir e guardar seu perfil.</small></span>
+        </div>
+        <div class="cfg-botoes">
+          <button type="button" class="cf-btn cf-btn--sm" (click)="abrirConta('criar')">Criar conta</button>
+          <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="abrirConta('entrar')">Entrar</button>
+        </div>
+      </ng-template>
+    </section>
+  </main>
+
+  <app-footer></app-footer>
+</div>

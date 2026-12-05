@@ -5,7 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
-import { TipoEvento, diaCurto, situacaoEvento } from '../../../core/modelos';
+import { TipoEvento, diaCurto, situacaoEvento, recursoLigado } from '../../../core/modelos';
 
 /**
  * Header estilo Instagram: logo centralizado com o ID do evento embaixo.
@@ -36,6 +36,36 @@ export class HeaderComponent implements OnInit, OnDestroy {
   theme: string | null = null;
   isInicioRoute: boolean = false;
   presenteAberto = false;
+
+  /** Mensagens privadas ligadas nesse evento? */
+  get temPrivado(): boolean {
+    return recursoLigado(this.backend.evento(String(this.idEvento)), 'privado');
+  }
+
+  /** O artista me mandou mensagem (vale mesmo com o privado desligado). */
+  get temDoArtista(): boolean {
+    if (!this.idEvento) return false;
+    const eu = this.sessaoId;
+    return this.backend.mensagensArtista(String(this.idEvento)).some(m => m.para === eu);
+  }
+
+  get temPresentes(): boolean {
+    return recursoLigado(this.backend.evento(String(this.idEvento)), 'presentes');
+  }
+
+  /** Mensagens privadas que ainda não li. */
+  get naoLidas(): number {
+    if ((!this.temPrivado && !this.temDoArtista) || !this.idEvento) return 0;
+    return this.backend.naoLidas(String(this.idEvento), this.sessaoId);
+  }
+
+  irParaMensagens(): void {
+    if (!this.temPrivado) {
+      this.router.navigate([`evento/${this.idEvento}/mensagens/artista`]);
+      return;
+    }
+    this.router.navigate([`evento/${this.idEvento}/mensagens`]);
+  }
 
   /** O dono do evento me restringiu? (vejo tudo, mas não interajo) */
   get restringido(): boolean {

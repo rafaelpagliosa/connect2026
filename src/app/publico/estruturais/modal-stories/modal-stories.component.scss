@@ -160,7 +160,7 @@
 
 .sv-marca {
   position: absolute;
-  right: 14px;
+  left: 14px;
   bottom: calc(18px + env(safe-area-inset-bottom));
   z-index: 3;
   display: inline-flex;
@@ -180,8 +180,24 @@
   }
 }
 
+.sv-simbolo {
+  position: absolute;
+  right: 14px;
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  z-index: 3;
+  width: 38px;
+  height: 38px;
+  padding: 7px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  border: 1px solid rgba(255, 255, 255, .15);
+  pointer-events: none;
+}
+
 .sv-evento {
-  font-weight: 800;
+  font-weight: 700;
   opacity: .8;
 }
 
@@ -205,13 +221,13 @@
   transform: translateY(-50%);
   margin: 0;
   padding: 14px 18px;
-  border-radius: 16px;
+  border-radius: var(--cf-radius);
   background: rgba(0, 0, 0, .55);
   backdrop-filter: blur(6px);
   -webkit-backdrop-filter: blur(6px);
   color: #fff;
   font-family: var(--cf-font-body);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 22px;
   line-height: 1.3;
   text-align: center;
@@ -233,8 +249,8 @@
 .sv-insta {
   appearance: none;
   position: absolute;
-  left: 14px;
-  bottom: calc(18px + env(safe-area-inset-bottom));
+  right: 14px;
+  bottom: calc(66px + env(safe-area-inset-bottom));
   z-index: 4;
   display: inline-flex;
   align-items: center;
@@ -262,9 +278,130 @@
 @media (min-width: 1024px) {
   .sv {
     max-width: min(var(--cf-app-w), calc(100vh * 9 / 16));
-    border-radius: 14px;
+    border-radius: var(--cf-radius);
     overflow: hidden;
     // fundo escuro em volta do story (como no Instagram)
     box-shadow: 0 0 0 100vmax rgba(0, 0, 0, .92);
   }
+}
+
+// ------------------------------------------------------------------ story personalizado
+.sv-arte { z-index: 1; }
+
+// ------------------------------------------------------------------ reações
+.sv-reagir {
+  position: absolute;
+  right: 10px;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 5px 6px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid rgba(255, 255, 255, .14);
+  transform-origin: calc(100% - 22px) 100%;
+  animation: svReagirAbre .2s var(--cf-ease) both;
+
+  .sv-emoji-btn { animation: svEmojiSobe .25s var(--cf-ease) both; }
+}
+
+@keyframes svReagirAbre {
+  from { opacity: 0; transform: translateY(8px) scale(.85); }
+}
+
+@keyframes svEmojiSobe {
+  from { opacity: 0; transform: translateY(10px) scale(.5); }
+}
+
+// bola de reações no canto de baixo (lugar do símbolo)
+.sv-bola {
+  appearance: none;
+  position: absolute;
+  right: 14px;
+  bottom: calc(14px + env(safe-area-inset-bottom));
+  z-index: 5;
+  width: 46px;
+  height: 46px;
+  display: grid;
+  place-items: center;
+  padding: 0;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, .2);
+  background: rgba(0, 0, 0, .5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 25px;
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease), background-color .15s;
+
+  &:active { transform: scale(.9); }
+  &.aberta { background: rgba(255, 255, 255, .22); }
+  &.tem { border-color: rgba(255, 255, 255, .45); }
+}
+
+.sv-bola-emoji {
+  font-size: 23px;
+  line-height: 1;
+  animation: svEmojiSobe .3s var(--cf-ease) both;
+}
+
+.sv-emoji-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 24px;
+  line-height: 1;
+  cursor: pointer;
+  transition: transform .15s var(--cf-ease), background-color .15s;
+
+  &:hover { transform: scale(1.15); }
+  &:active { transform: scale(.9); }
+
+  &.on {
+    background: rgba(255, 255, 255, .22);
+    transform: scale(1.12);
+  }
+}
+
+.sv-resumo {
+  position: absolute;
+  left: 14px;
+  bottom: calc(66px + env(safe-area-inset-bottom));
+  z-index: 4;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  padding: 8px 14px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .5);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  color: #fff;
+  font-size: 15px;
+
+  b { font-size: 13px; font-weight: 700; }
+}
+
+.sv-voando {
+  position: absolute;
+  bottom: 130px;
+  z-index: 5;
+  font-size: 44px;
+  pointer-events: none;
+  animation: voar 1.4s cubic-bezier(.2, .7, .3, 1) forwards;
+}
+
+@keyframes voar {
+  0% { transform: translateY(0) scale(.6); opacity: 0; }
+  15% { transform: translateY(-20px) scale(1.15); opacity: 1; }
+  100% { transform: translateY(-340px) scale(1); opacity: 0; }
 }

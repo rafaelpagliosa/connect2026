@@ -1,7 +1,9 @@
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Subscription } from 'rxjs';
+import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../../core/backend.service';
+import { ChamadoGarcom, Participante } from '../../../core/modelos';
 import { ActivatedRoute, Router } from '@angular/router';
 
 import { Mesa, Perfil, PerfilService, Pessoa } from '../../services/perfil.service';
@@ -21,12 +23,16 @@ export class MesasComponent implements OnInit, OnDestroy {
     private router: Router,
     private route: ActivatedRoute,
     private perfilService: PerfilService,
-    private backend: BackendService
+    private backend: BackendService,
+    private toast: ToastController
   ) { }
 
   readonly maxVisiveis = 8; // avatares em volta da mesa; o resto vira "+N"
 
   idEvento: any;
+
+  /** Perfil rápido aberto (tocou no nome/foto de alguém). */
+  pessoaAberta: { id: string; nome: string } | null = null;
   perfil: Perfil | null = null;
   mesas: Mesa[] = [];
   mesaAberta: Mesa | null = null;
@@ -108,6 +114,56 @@ export class MesasComponent implements OnInit, OnDestroy {
 
   mandarSalve(mesa: Mesa): void {
     this.router.navigate([`evento/${this.idEvento}/comentarios`], { queryParams: { para: `Mesa ${mesa.numero}` } });
+  }
+
+  // ------------------------------------------------------------ garçom
+  /** Algum parceiro do evento ligou o garçom? */
+  get garcomAtivo(): boolean {
+    return this.backend.garcomAtivo(String(this.idEvento));
+  }
+
+  /** Meu chamado em andamento (aberto / a caminho). */
+  get meuChamado(): ChamadoGarcom | undefined {
+    return this.backend.meuChamadoAberto(String(this.idEvento), this.perfilService.pessoaId);
+  }
+
+  readonly motivosGarcom = ['Fazer um pedido', 'Trazer o cardápio', 'Fechar a conta', 'Água, por favor'];
+  chamandoGarcom = false;
+  pedidoGarcom = '';
+  enviandoGarcom = false;
+
+  abrirGarcom(): void {
+    if (!this.perfil?.mesa) { this.trocarMesa(); return; }
+    this.pedidoGarcom = '';
+    this.chamandoGarcom = true;
+  }
+
+  async chamarGarcom(): Promise<void> {
+    if (!this.perfil?.mesa || this.enviandoGarcom) return;
+    this.enviandoGarcom = true;
+    try {
+      const eu = { id: this.perfilService.pessoaId, nome: this.perfil.nome, mesa: this.perfil.mesa } as Participante;
+      await this.backend.chamarGarcom(String(this.idEvento), eu, this.pedidoGarcom);
+      this.chamandoGarcom = false;
+      if (this.meuChamado) this.avisar(`Garçom chamado na Mesa ${this.perfil.mesa}! Já já ele chega.`);
+    } catch (e: any) {
+      this.avisar(e?.message || 'Não deu para chamar agora.');
+    } finally {
+      this.enviandoGarcom = false;
+    }
+  }
+
+  async cancelarGarcom(c: ChamadoGarcom): Promise<void> {
+    try {
+      await this.backend.mudarChamado(String(this.idEvento), c.id, 'cancelado');
+      this.avisar('Chamado cancelado.');
+    } catch (e: any) {
+      this.avisar(e?.message || 'Não deu para cancelar.');
+    }
+  }
+
+  private async avisar(message: string): Promise<void> {
+    (await this.toast.create({ message, duration: 2600 })).present();
   }
 
   trackMesa(_: number, m: Mesa) {

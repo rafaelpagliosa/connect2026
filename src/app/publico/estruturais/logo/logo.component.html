@@ -1,18 +1,30 @@
 <!--
   Redesenhado a partir do connectFestLogo.png original (coordenadas = pixels do logo).
-  CONNECT + complemento do modo (FEST/TALK/LOL) em traço fino "vazado", degradê por letra.
+  Marca: só CONNECT. Com [reflexo]="true", uma faixa de brilho passa pelas letras de tempos em tempos.
 -->
 <svg class="logo" [class.animado]="animado" [class.claro]="claro" [attr.viewBox]="'0 0 ' + largura + ' 50'" role="img"
-  [attr.aria-label]="'CONNECT' + (modo ? ' ' + modo : '')">
+  [attr.aria-label]="'CONNECT'">
   <defs>
     <linearGradient *ngFor="let l of letras; trackBy: trackLetra" [attr.id]="l.id" gradientUnits="userSpaceOnUse"
       [attr.x1]="l.x1" y1="0" [attr.x2]="l.x2" y2="0">
       <stop offset="0" class="s1" /><stop offset="1" class="s2" />
     </linearGradient>
+    <!-- reflexo: faixa clara em diagonal que atravessa as letras e espera um pouco -->
+    <linearGradient *ngIf="reflexo" [attr.id]="idReflexo" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="50">
+      <!-- cores da faixa = cor de destaque escolhida em Aparência (padrão ciano → verde) -->
+      <stop offset="0" class="r1" stop-opacity="0" />
+      <stop offset=".45" class="r1" stop-opacity=".95" />
+      <stop offset=".55" class="r2" stop-opacity=".95" />
+      <stop offset="1" class="r2" stop-opacity="0" />
+      <animateTransform attributeName="gradientTransform" type="translate" dur="4.5s" repeatCount="indefinite"
+        values="-70 0; 230 0; 230 0" keyTimes="0; .45; 1" />
+    </linearGradient>
   </defs>
 
   <!-- CONNECT -->
   <text class="connect" x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs">CONNECT</text>
+  <text *ngIf="reflexo" class="connect reflexo" x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs"
+    aria-hidden="true" [style.fill]="'url(#' + idReflexo + ')'" [style.stroke]="'url(#' + idReflexo + ')'">CONNECT</text>
 
   <!-- complemento do modo -->
   <g class="fest" fill="none" stroke-width="2" stroke-linecap="square">

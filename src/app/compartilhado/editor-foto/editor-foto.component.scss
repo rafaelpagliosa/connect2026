@@ -1,0 +1,446 @@
+// Editor de foto em tela cheia (escuro, estilo story). Celular: foto em cima,
+// ferramentas embaixo. PC: foto à esquerda, ferramentas à direita.
+
+:host {
+  position: fixed;
+  inset: 0;
+  z-index: 3000;
+  display: block;
+}
+
+.ef {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background: #07070B;
+  color: #fff;
+  font-family: var(--cf-font-body);
+  padding-top: env(safe-area-inset-top);
+  animation: efEntra .25s ease both;
+}
+
+@keyframes efEntra { from { opacity: 0; transform: translateY(16px); } }
+
+// ---------------------------------------------------------------- topo
+.ef-topo {
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+}
+
+.ef-x {
+  appearance: none;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .08);
+  color: #fff;
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.ef-titulo { flex: 1; font-size: 16px; }
+
+.ef-ok {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 16px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cf-grad, linear-gradient(90deg, #00C6FF, #7CFF5B));
+  color: #0B0B0F;
+  font: 800 14px var(--cf-font-body);
+  cursor: pointer;
+
+  &:disabled { opacity: .5; cursor: default; }
+}
+
+// ---------------------------------------------------------------- corpo
+.ef-corpo {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.ef-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  background:
+    radial-gradient(60% 60% at 50% 40%, rgba(255, 255, 255, .05), transparent 70%);
+}
+
+.ef-tela {
+  display: block;
+  border-radius: 6px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, .6);
+  touch-action: none;
+  cursor: grab;
+
+  &:active { cursor: grabbing; }
+  &.escondida { visibility: hidden; position: absolute; }
+}
+
+.ef-dica, .ef-abrindo {
+  position: absolute;
+  left: 50%;
+  top: 10px;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: rgba(0, 0, 0, .55);
+  color: #ddd;
+  font-size: 12px;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.ef-abrindo { top: 50%; transform: translate(-50%, -50%); font-size: 14px; }
+
+// ---------------------------------------------------------------- painel
+.ef-painel {
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  background: #101016;
+  border-top: 1px solid rgba(255, 255, 255, .08);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.ef-abas {
+  order: 2;
+  display: flex;
+  overflow-x: auto;
+  scrollbar-width: none;
+  border-top: 1px solid rgba(255, 255, 255, .06);
+
+  &::-webkit-scrollbar { display: none; }
+
+  button {
+    appearance: none;
+    flex: 1 0 auto;
+    min-width: 64px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 3px;
+    padding: 8px 6px;
+    border: 0;
+    background: none;
+    color: #8b8b95;
+    font: 700 11px var(--cf-font-body);
+    cursor: pointer;
+
+    ion-icon { font-size: 21px; }
+
+    &.on { color: #fff; }
+    &.on ion-icon { color: #22C3EE; }
+  }
+}
+
+.ef-op {
+  order: 1;
+  height: 176px;
+  overflow-y: auto;
+  padding: 12px;
+}
+
+.ef-sel {
+  order: 1;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  padding: 0 12px 10px;
+  color: #aaa;
+  font-size: 12px;
+
+  button {
+    appearance: none;
+    padding: 5px 10px;
+    border: 1px solid rgba(255, 255, 255, .15);
+    border-radius: 999px;
+    background: none;
+    color: #fff;
+    font: 700 12px var(--cf-font-body);
+    cursor: pointer;
+  }
+
+  button:first-of-type { margin-left: auto; }
+  .perigo { color: #ff6b81; }
+}
+
+// rolo horizontal de opções
+.ef-rolo {
+  display: flex;
+  gap: 8px;
+  overflow-x: auto;
+  padding-bottom: 8px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.ef-chip {
+  appearance: none;
+  flex-shrink: 0;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 36px;
+  padding: 0 14px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 999px;
+  background: rgba(255, 255, 255, .05);
+  color: #fff;
+  font: 700 13px var(--cf-font-body);
+  white-space: nowrap;
+  cursor: pointer;
+
+  &.on { background: #fff; color: #0B0B0F; border-color: #fff; }
+  &.fonte { font-size: 15px; }
+  &.perigo { color: #ff6b81; }
+}
+
+// filtros com miniatura
+.ef-filtros {
+  display: flex;
+  gap: 10px;
+  overflow-x: auto;
+  padding-bottom: 4px;
+  scrollbar-width: none;
+
+  &::-webkit-scrollbar { display: none; }
+}
+
+.ef-filtro {
+  appearance: none;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #aaa;
+  font: 700 12px var(--cf-font-body);
+  cursor: pointer;
+
+  img {
+    width: 74px;
+    height: 96px;
+    object-fit: cover;
+    border-radius: 12px;
+    border: 2px solid transparent;
+    transition: transform .15s;
+  }
+
+  &.on { color: #fff; }
+  &.on img { border-color: #22C3EE; transform: translateY(-3px); }
+}
+
+// sliders
+.ef-ajustes, .ef-sliders {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+
+  label {
+    display: grid;
+    grid-template-columns: 120px 1fr;
+    align-items: center;
+    gap: 10px;
+    font-size: 13px;
+    color: #ccc;
+
+    span { display: inline-flex; align-items: center; gap: 6px; }
+  }
+
+  input[type=range] { width: 100%; accent-color: #22C3EE; }
+  .ef-chip { align-self: flex-start; }
+}
+
+.ef-sliders { margin-top: 4px; }
+
+// texto
+.ef-add {
+  appearance: none;
+  width: 100%;
+  min-height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1.5px dashed rgba(255, 255, 255, .25);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, .03);
+  color: #fff;
+  font: 800 15px var(--cf-font-body);
+  cursor: pointer;
+
+  ion-icon { font-size: 22px; }
+}
+
+.ef-linha {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+
+  textarea {
+    flex: 1;
+    min-width: 0;
+    resize: none;
+    padding: 8px 12px;
+    border: 1px solid rgba(255, 255, 255, .14);
+    border-radius: 12px;
+    background: rgba(255, 255, 255, .06);
+    color: #fff;
+    font-size: 16px;
+    outline: none;
+
+    &:focus { border-color: #22C3EE; }
+  }
+}
+
+.ef-ic {
+  appearance: none;
+  flex-shrink: 0;
+  width: 44px;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, .05);
+  color: #fff;
+  font-size: 20px;
+  cursor: pointer;
+
+  &.perigo { color: #ff6b81; }
+}
+
+.ef-cor {
+  appearance: none;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 2px solid rgba(255, 255, 255, .25);
+  border-radius: 50%;
+  cursor: pointer;
+
+  &.on { border-color: #fff; box-shadow: 0 0 0 2px #22C3EE; transform: scale(1.1); }
+}
+
+// adesivos
+.ef-sticker {
+  appearance: none;
+  flex-shrink: 0;
+  padding: 8px 12px;
+  border: 0;
+  border-radius: 10px;
+  background: #fff;
+  color: #0B0B0F;
+  font: 800 13px var(--cf-font-body);
+  white-space: nowrap;
+  transform: rotate(-2deg);
+  cursor: pointer;
+
+  &:nth-child(even) { transform: rotate(2deg); }
+}
+
+.ef-emojis {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(44px, 1fr));
+  gap: 4px;
+
+  button {
+    appearance: none;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: none;
+    font-size: 28px;
+    cursor: pointer;
+
+    &:active { background: rgba(255, 255, 255, .08); transform: scale(.9); }
+  }
+}
+
+// moldura / formato
+.ef-grade {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(84px, 1fr));
+  gap: 8px;
+}
+
+.ef-bloco {
+  appearance: none;
+  min-height: 70px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  border: 1px solid rgba(255, 255, 255, .12);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, .04);
+  color: #ccc;
+  font: 700 12px var(--cf-font-body);
+  cursor: pointer;
+
+  ion-icon { font-size: 22px; }
+
+  &.on { border-color: #22C3EE; background: rgba(34, 195, 238, .12); color: #fff; }
+}
+
+.ef-prop {
+  display: block;
+  border: 2px solid currentColor;
+  border-radius: 3px;
+  width: 18px;
+  height: 24px;
+
+  &[data-f='original'] { border-style: dashed; }
+  &[data-f='1:1'] { width: 22px; height: 22px; }
+  &[data-f='4:5'] { width: 20px; height: 25px; }
+  &[data-f='9:16'] { width: 15px; height: 27px; }
+  &[data-f='16:9'] { width: 28px; height: 16px; }
+}
+
+.ef-formato .ef-sliders { margin-top: 12px; }
+
+// ---------------------------------------------------------------- PC
+@media (min-width: 1024px) {
+  .ef-corpo { flex-direction: row; }
+
+  .ef-painel {
+    width: 400px;
+    border-top: 0;
+    border-left: 1px solid rgba(255, 255, 255, .08);
+  }
+
+  .ef-abas { order: 0; border-top: 0; border-bottom: 1px solid rgba(255, 255, 255, .06); }
+  .ef-op { flex: 1; height: auto; padding: 16px; }
+
+  .ef-filtros {
+    flex-wrap: wrap;
+
+    img { width: 104px; height: 130px; }
+  }
+
+  .ef-rolo { flex-wrap: wrap; }
+}

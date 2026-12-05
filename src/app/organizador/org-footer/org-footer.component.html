@@ -6,6 +6,11 @@
     <span class="tab-rotulo">Meus eventos</span>
   </button>
 
+  <button *ngIf="!ehParceiro" type="button" class="tab" [class.active]="ativo('/conta/dashboard')" (click)="ir('/conta/dashboard')" aria-label="Dashboard">
+    <ion-icon [name]="ativo('/conta/dashboard') ? 'stats-chart' : 'stats-chart-outline'"></ion-icon>
+    <span class="tab-rotulo">Dashboard</span>
+  </button>
+
   <button type="button" class="tab" [class.active]="ativo(rotaMais)" (click)="ir(rotaMais)"
     [attr.aria-label]="ehParceiro ? 'Nova promoção' : 'Criar evento'">
     <ion-icon [name]="ativo(rotaMais) ? 'add-circle' : 'add-circle-outline'"></ion-icon>

@@ -9,61 +9,77 @@
 // =============================================================================
 
 :root {
-  // Marca
-  --cf-brand-1: #00C6FF;
+  // ---------------------------------------------------------------- Marca
+  // Ação (botões, chips e abas ativas) = degradê da marca ciano → verde.
+  // Se a pessoa escolhe outra cor em Configurações, vira um degradê dessa cor
+  // (AparenciaService troca --cf-grad / --cf-on-grad).
+  --cf-brand-1: #22C3EE;
   --cf-brand-2: #7CFF5B;
-  --cf-hot: #FF3D7F;
-  --cf-grad: linear-gradient(120deg, var(--cf-brand-1) 0%, var(--cf-brand-2) 100%);
-  --cf-grad-hot: linear-gradient(120deg, #FF3D7F 0%, #FF9A3D 100%);
-  --cf-on-grad: #06120B;
+  --cf-primary: #22C3EE;
+  --cf-on-primary: #041219;
+  --cf-hot: #F43F5E;            // curtir, perigo, ao vivo
+  --cf-warn: #F59E0B;
+  --cf-ok: #22C55E;
+  --cf-grad: linear-gradient(120deg, #00C6FF 0%, #7CFF5B 100%);
+  --cf-grad-hot: linear-gradient(0deg, var(--cf-hot), var(--cf-hot));
+  --cf-on-grad: #06121A;
+  --cf-grad-marca: linear-gradient(120deg, #00C6FF 0%, #7CFF5B 100%);
 
-  // Tipografia
-  --cf-font-display: 'Unbounded', 'Plus Jakarta Sans', system-ui, sans-serif;
-  --cf-font-body: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  // ----------------------------------------------------------- Tipografia
+  --cf-font-display: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --cf-font-body: 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
 
-  // Forma e movimento
-  --cf-radius-lg: 26px;
-  --cf-radius: 18px;
-  --cf-radius-sm: 12px;
-  --cf-app-w: 480px;   // mobile-first: largura máxima da "tela de celular"
-  --cf-outside: #0B0B0F; // fundo fora da coluna, no computador
-  --cf-header-h: 60px;
+  // -------------------------------------------------- Forma e movimento
+  --cf-radius-lg: 16px;   // cards, gavetas, modais
+  --cf-radius: 12px;      // blocos internos, imagens
+  --cf-radius-sm: 8px;    // chips quadrados, miniaturas
+  --cf-radius-ctl: 10px;  // botões e campos
+  --cf-app-w: 480px;      // mobile-first: largura da coluna de celular
+  --cf-outside: #09090B;
+  --cf-header-h: 56px;
   --cf-dock-h: 54px;
   --cf-ease: cubic-bezier(.2, .8, .2, 1);
 
-  // Tema escuro (padrão)
-  --cf-bg: #000000;
-  --cf-surface: #121212;
-  --cf-surface-2: #262626;
-  --cf-border: rgba(255, 255, 255, .12);
-  --cf-text: #F5F5F5;
-  --cf-muted: #A8A8A8;
-  --cf-glass: rgba(0, 0, 0, .92);
-  --cf-shadow: none;
-  --cf-grad-text: var(--cf-grad);
-  --cf-accent-text: #7CFF5B;
-  --cf-glow-1: rgba(0, 198, 255, .22);
-  --cf-glow-2: rgba(124, 255, 91, .12);
-  --cf-glow-3: rgba(255, 61, 127, .16);
+  // ------------------------------------------------ Tema escuro (padrão)
+  --cf-bg: #09090B;
+  --cf-surface: #121215;
+  --cf-surface-2: #1C1C21;
+  --cf-border: rgba(255, 255, 255, .08);
+  --cf-border-strong: rgba(255, 255, 255, .14);
+  --cf-text: #FAFAFA;
+  --cf-muted: #A1A1AA;
+  --cf-glass: rgba(9, 9, 11, .82);
+  --cf-shadow: 0 1px 2px rgba(0, 0, 0, .4);
+  --cf-shadow-lg: 0 16px 40px rgba(0, 0, 0, .45), 0 2px 6px rgba(0, 0, 0, .3);
+  --cf-ring: 0 0 0 3px rgba(34, 195, 238, .28);
+  --cf-grad-text: linear-gradient(0deg, var(--cf-text), var(--cf-text));
+  --cf-accent-text: #5DD5F2;
+  --cf-glow-1: transparent;
+  --cf-glow-2: transparent;
+  --cf-glow-3: transparent;
 }
 
 body.light {
-  --cf-outside: #F2F2F4;
+  --cf-outside: #F4F4F5;
   --cf-logo-1: #0088A1; // FEST do logo mais escuro pra ler no branco
   --cf-logo-2: #3FAE2E;
+  --cf-primary: #0E7490;
+  --cf-on-primary: #FFFFFF;
+  --cf-hot: #E11D48;
   --cf-bg: #FFFFFF;
   --cf-surface: #FFFFFF;
-  --cf-surface-2: #EFEFEF;
-  --cf-border: #DBDBDB;
-  --cf-text: #0C1014;
-  --cf-muted: #737373;
-  --cf-glass: rgba(255, 255, 255, .94);
-  --cf-shadow: none;
-  --cf-grad-text: linear-gradient(120deg, #0093D0 0%, #22A83F 100%);
-  --cf-accent-text: #007FB0;
-  --cf-glow-1: rgba(0, 198, 255, .20);
-  --cf-glow-2: rgba(124, 255, 91, .22);
-  --cf-glow-3: rgba(255, 61, 127, .10);
+  --cf-surface-2: #F4F4F5;
+  --cf-border: #E4E4E7;
+  --cf-border-strong: #D4D4D8;
+  --cf-text: #09090B;
+  --cf-muted: #71717A;
+  --cf-glass: rgba(255, 255, 255, .86);
+  --cf-shadow: 0 1px 2px rgba(9, 9, 11, .05);
+  --cf-shadow-lg: 0 16px 40px rgba(9, 9, 11, .12), 0 2px 6px rgba(9, 9, 11, .06);
+  --cf-ring: 0 0 0 3px rgba(14, 116, 144, .22);
+  --cf-accent-text: #0E7490;
+  // o var(--cf-text) do :root já vem resolvido (branco) → redefine aqui
+  --cf-grad-text: linear-gradient(0deg, #09090B, #09090B);
 }
 
 // -----------------------------------------------------------------------------
@@ -76,6 +92,14 @@ body {
   font-family: var(--cf-font-body);
   -webkit-font-smoothing: antialiased;
   -webkit-tap-highlight-color: transparent;
+  font-feature-settings: 'cv11', 'ss01';  // Inter: dígitos e letras mais limpos
+  text-rendering: optimizeLegibility;
+}
+
+// foco visível e padronizado (teclado)
+:focus-visible {
+  outline: 2px solid var(--cf-primary);
+  outline-offset: 2px;
 }
 
 ion-app {
@@ -87,8 +111,8 @@ button {
 }
 
 ::selection {
-  background: var(--cf-brand-1);
-  color: var(--cf-on-grad);
+  background: var(--cf-primary);
+  color: var(--cf-on-primary);
 }
 
 // -----------------------------------------------------------------------------
@@ -122,6 +146,17 @@ button {
   > * {
     flex-shrink: 0; // em coluna flex com rolagem, nada pode encolher
   }
+}
+
+// Blocos que só organizam as colunas do PC ficam "invisíveis" no celular
+// (display: contents) — os filhos deles viram itens da coluna e também não
+// podem encolher, senão os posts do feed somem espremidos.
+.cf-page > main .col-feed > *,
+.cf-page > main .col-lateral > *,
+.cf-page > main .g-lado > *,
+.cf-page > main .g-principal > *,
+.cf-page > main > .grade > * {
+  flex-shrink: 0;
 }
 
 // No computador: a coluna de celular fica no meio, com o resto mais apagado
@@ -184,9 +219,9 @@ button {
   margin: 0;
   font-family: var(--cf-font-display);
   font-weight: 700;
-  font-size: 30px;
-  line-height: 1.05;
-  letter-spacing: -.02em;
+  font-size: 28px;
+  line-height: 1.15;
+  letter-spacing: -.025em;
   color: var(--cf-text);
 }
 
@@ -194,8 +229,8 @@ button {
   margin: 0;
   font-family: var(--cf-font-display);
   font-weight: 600;
-  font-size: 17px;
-  letter-spacing: -.01em;
+  font-size: 16px;
+  letter-spacing: -.011em;
   color: var(--cf-text);
 }
 
@@ -209,12 +244,11 @@ button {
 .cf-eyebrow {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .14em;
-  text-transform: uppercase;
-  color: var(--cf-muted);
+  gap: 6px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: .02em;
+  color: var(--cf-accent-text);
 }
 
 .cf-grad-text {
@@ -245,12 +279,12 @@ button {
 
 .cf-label {
   display: block;
-  margin: 0 0 8px 4px;
-  font-size: 11px;
-  font-weight: 800;
-  letter-spacing: .12em;
-  text-transform: uppercase;
-  color: var(--cf-muted);
+  margin: 0 0 6px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--cf-text);
 }
 
 // -----------------------------------------------------------------------------
@@ -260,7 +294,7 @@ button {
   background: var(--cf-surface);
   border: 1px solid var(--cf-border);
   border-radius: var(--cf-radius-lg);
-  padding: 18px;
+  padding: 16px;
   box-shadow: var(--cf-shadow);
 }
 
@@ -276,10 +310,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 12px;
+  padding: 4px 10px;
   border-radius: 999px;
   font-size: 12px;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.2;
   color: var(--cf-text);
   background: var(--cf-surface-2);
@@ -335,9 +369,9 @@ button {
   width: 40px;
   height: 40px;
   flex-shrink: 0;
-  padding: 2px;
+  padding: 1px;
   border-radius: 50%;
-  background: conic-gradient(from 210deg, var(--cf-brand-1), var(--cf-brand-2), var(--cf-hot), var(--cf-brand-1));
+  background: var(--cf-border-strong);
 
   img,
   .cf-avatar-ini {
@@ -347,14 +381,14 @@ button {
     place-items: center;
     border-radius: 50%;
     object-fit: cover;
-    border: 2px solid var(--cf-bg);
+    border: 1.5px solid var(--cf-bg);
   }
 
   .cf-avatar-ini {
     background: var(--cf-surface-2);
     color: var(--cf-text);
     font-family: var(--cf-font-display);
-    font-weight: 700;
+    font-weight: 600;
     font-size: 14px;
     text-transform: uppercase;
   }
@@ -375,7 +409,7 @@ button {
   overflow: hidden;
   white-space: nowrap;
   text-overflow: ellipsis;
-  font-weight: 700;
+  font-weight: 600;
   font-size: 14px;
   color: var(--cf-text);
 }
@@ -586,19 +620,17 @@ button {
   justify-content: center;
   gap: 6px;
   padding: 12px 0;
-  font-size: 12px;
-  font-weight: 800;
-  letter-spacing: .08em;
-  text-transform: uppercase;
+  font-size: 13px;
+  font-weight: 600;
+  letter-spacing: 0;
+  text-transform: none;
   color: var(--cf-muted);
   border-bottom: 2px solid transparent;
   margin-bottom: -1px;
 
   &.on {
     color: var(--cf-text);
-    border-image: var(--cf-grad) 1;
-    border-bottom-width: 2px;
-    border-bottom-style: solid;
+    border-bottom-color: var(--cf-text);
   }
 }
 
@@ -653,26 +685,31 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  height: 54px;
-  padding: 0 26px;
-  border-radius: 999px;
-  font-family: var(--cf-font-display);
+  gap: 8px;
+  height: 46px;
+  padding: 0 20px;
+  border-radius: var(--cf-radius-ctl);
+  font-family: var(--cf-font-body);
   font-weight: 600;
-  font-size: 14px;
-  letter-spacing: .01em;
+  font-size: 14.5px;
+  letter-spacing: -.005em;
   background: var(--cf-grad);
   color: var(--cf-on-grad);
-  box-shadow: 0 10px 28px rgba(0, 198, 255, .28);
+  box-shadow: var(--cf-shadow);
+  text-decoration: none;
   cursor: pointer;
-  transition: transform .15s var(--cf-ease), box-shadow .2s, opacity .2s;
+  transition: transform .12s var(--cf-ease), background-color .15s, filter .15s, opacity .2s;
 
   ion-icon {
-    font-size: 18px;
+    font-size: 17px;
+  }
+
+  &:hover {
+    filter: brightness(1.07);
   }
 
   &:active {
-    transform: scale(.97);
+    transform: scale(.98);
   }
 
   &:disabled {
@@ -686,16 +723,21 @@ button {
 }
 
 .cf-btn--sm {
-  height: 40px;
-  padding: 0 18px;
-  font-size: 12px;
+  height: 36px;
+  padding: 0 14px;
+  font-size: 13px;
 }
 
 .cf-btn--ghost {
-  background: var(--cf-surface-2);
+  background: var(--cf-surface);
   color: var(--cf-text);
-  border: 1px solid var(--cf-border);
-  box-shadow: none;
+  border: 1px solid var(--cf-border-strong);
+  box-shadow: var(--cf-shadow);
+
+  &:hover {
+    filter: none;
+    background: var(--cf-surface-2);
+  }
 }
 
 .cf-icon-btn {
@@ -703,15 +745,19 @@ button {
   width: 44px;
   height: 44px;
   flex-shrink: 0;
-  border-radius: 50%;
+  border-radius: var(--cf-radius-ctl);
   display: grid;
   place-items: center;
   font-size: 20px;
   color: var(--cf-text);
-  background: var(--cf-surface-2);
+  background: var(--cf-surface);
   border: 1px solid var(--cf-border);
   cursor: pointer;
   transition: transform .15s var(--cf-ease), background .2s;
+
+  &:hover {
+    background: var(--cf-surface-2);
+  }
 
   &:active {
     transform: scale(.92);
@@ -727,10 +773,15 @@ button {
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--cf-accent-text);
   cursor: pointer;
   white-space: nowrap;
+
+  &:hover {
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
 }
 
 // -----------------------------------------------------------------------------
@@ -739,34 +790,41 @@ button {
 .cf-field {
   width: 100%;
   display: block;
-  background: var(--cf-surface-2);
+  background: var(--cf-surface);
   color: var(--cf-text);
-  border: 1.5px solid transparent;
-  border-radius: var(--cf-radius);
-  padding: 15px 16px;
-  font: 500 16px/1.4 var(--cf-font-body);
+  border: 1px solid var(--cf-border-strong);
+  border-radius: var(--cf-radius-ctl);
+  padding: 11px 14px;
+  font: 400 16px/1.45 var(--cf-font-body);   // 16px: o iPhone não dá zoom no campo
+  box-shadow: var(--cf-shadow);
   outline: none;
-  transition: border-color .2s, box-shadow .2s, background .2s;
+  transition: border-color .15s, box-shadow .15s, background .15s;
 
   &::placeholder {
     color: var(--cf-muted);
-    opacity: 1;
+    opacity: .8;
   }
 
-  &:focus {
-    border-color: var(--cf-brand-1);
-    box-shadow: 0 0 0 4px rgba(0, 198, 255, .16);
+  &:hover {
+    border-color: var(--cf-muted);
+  }
+
+  &:focus,
+  &:focus-visible {
+    outline: none;
+    border-color: var(--cf-primary);
+    box-shadow: var(--cf-ring);
   }
 
   &.is-error {
     border-color: var(--cf-hot);
-    box-shadow: 0 0 0 4px rgba(255, 61, 127, .16);
+    box-shadow: 0 0 0 3px rgba(244, 63, 94, .18);
   }
 }
 
 textarea.cf-field {
   resize: none;
-  min-height: 150px;
+  min-height: 120px;
   line-height: 1.5;
 }
 
@@ -1134,3 +1192,461 @@ body.light .cf-skel::after {
     background: transparent;
   }
 }
+
+// ===========================================================================
+// AVISOS (toasts) — cartão com ícone e faixa colorida por tipo
+// (o tipo é escolhido pelo AvisosToastController: sucesso / erro / aviso)
+// ===========================================================================
+ion-toast.cf-toast {
+  --background: var(--cf-surface);
+  --color: var(--cf-text);
+  --border-radius: 12px;
+  --border-width: 1px;
+  --border-style: solid;
+  --border-color: var(--cf-border-strong);
+  --box-shadow: var(--cf-shadow-lg);
+  --min-width: 0;
+  --max-width: 440px;
+  --width: calc(100% - 24px);
+  --start: 12px;
+  --end: 12px;
+  --cf-toast-cor: var(--cf-accent-text);
+  font-family: var(--cf-font-body);
+
+  &::part(container) {
+    min-height: 52px;
+    padding: 6px 10px 6px 4px;
+    border-left: 3px solid var(--cf-toast-cor);
+    border-radius: 12px;
+  }
+
+  &::part(icon) {
+    margin-inline-start: 8px;
+    font-size: 24px;
+    color: var(--cf-toast-cor);
+  }
+
+  &::part(message) {
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.4;
+    padding-block: 4px;
+  }
+
+  &::part(button) {
+    color: var(--cf-muted);
+    font-weight: 700;
+  }
+}
+
+// PC: cartão fixo no canto inferior direito (longe do menu lateral e do conteúdo)
+@media (min-width: 1024px) {
+  ion-toast.cf-toast {
+    --width: 380px;
+    --start: auto;
+    --end: 24px;
+  }
+
+  ion-toast.cf-toast::part(container) {
+    min-height: 58px;
+  }
+}
+
+ion-toast.cf-toast--sucesso { --cf-toast-cor: var(--cf-accent-text); }
+ion-toast.cf-toast--erro { --cf-toast-cor: var(--cf-hot); }
+ion-toast.cf-toast--aviso { --cf-toast-cor: #F5A524; }
+
+// ===========================================================================
+// CONFIRMAÇÕES (DialogoService) — no lugar do confirm() do navegador
+// ===========================================================================
+ion-alert.cf-alerta {
+  --background: var(--cf-surface);
+  --max-width: 400px;
+  --width: calc(100% - 32px);
+  --backdrop-opacity: .62;
+  font-family: var(--cf-font-body);
+
+  .alert-wrapper {
+    border-radius: var(--cf-radius-lg);
+    border: 1px solid var(--cf-border-strong);
+    box-shadow: var(--cf-shadow-lg);
+  }
+
+  .alert-head {
+    padding: 22px 22px 6px;
+    text-align: left;
+  }
+
+  .alert-title {
+    margin: 0;
+    font: 600 17px/1.35 var(--cf-font-body);
+    letter-spacing: -.01em;
+    color: var(--cf-text);
+  }
+
+  .alert-message {
+    padding: 0 22px 20px;
+    max-height: none;
+    font-size: 14.5px;
+    line-height: 1.55;
+    color: var(--cf-muted);
+    text-align: left;
+    white-space: pre-line;
+  }
+
+  .alert-head + .alert-message:empty {
+    padding-bottom: 12px;
+  }
+
+  .alert-button-group {
+    display: flex;
+    flex-direction: row;
+    flex-wrap: nowrap;
+    gap: 8px;
+    padding: 0 16px 16px;
+    border: 0;
+  }
+
+  .alert-button {
+    flex: 1;
+    min-width: 0;
+    height: 42px;
+    margin: 0;
+    padding: 0 12px;
+    border: 0 !important;
+    border-radius: var(--cf-radius-ctl);
+    font: 600 14px var(--cf-font-body);
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .alert-button-inner {
+    justify-content: center;
+  }
+
+  .cf-alerta-cancelar {
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+  }
+
+  .cf-alerta-ok {
+    background: var(--cf-grad);
+    color: var(--cf-on-grad);
+  }
+
+  .cf-alerta-cancelar {
+    border: 1px solid var(--cf-border-strong) !important;
+    background: var(--cf-surface);
+  }
+
+  &.cf-alerta--perigo .cf-alerta-ok {
+    background: var(--cf-hot);
+    color: #fff;
+  }
+}
+
+// ===========================================================================
+// PUXAR PRA RECARREGAR (core/puxar-recarregar.ts)
+// ===========================================================================
+.cf-puxar {
+  position: fixed;
+  top: calc(env(safe-area-inset-top) + 8px);
+  left: 50%;
+  z-index: 99999;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: var(--cf-surface);
+  border: 1px solid var(--cf-border);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, .35);
+  opacity: 0;
+  transform: translate(-50%, -48px);
+  pointer-events: none;
+
+  svg {
+    width: 22px;
+    height: 22px;
+    fill: none;
+    stroke: var(--cf-muted);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: stroke .15s;
+  }
+
+  &.pronta svg,
+  &.girando svg {
+    stroke: var(--cf-accent-text);
+  }
+
+  &.voltando {
+    transition: transform .25s var(--cf-ease), opacity .25s;
+  }
+
+  &.girando svg {
+    animation: cfPuxarGira .7s linear infinite;
+  }
+}
+
+@keyframes cfPuxarGira {
+  to { transform: rotate(360deg); }
+}
+
+// nome/foto de alguém do evento que abre o perfil rápido (app-perfil-pessoa)
+.pessoa-nome {
+  cursor: pointer;
+}
+
+.pessoa-btn {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  cursor: pointer;
+  font: inherit;
+  color: inherit;
+}
+
+.pessoa-linha {
+  cursor: pointer;
+}
+
+// Configurações › Aparência › "Animações" desligado (também respeita o sistema)
+body.cf-sem-animacao *,
+body.cf-sem-animacao *::before,
+body.cf-sem-animacao *::after {
+  animation-duration: .001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: .001ms !important;
+  scroll-behavior: auto !important;
+}
+
+// ------------------------------------------------- botão de ação grande (ícone + título + subtítulo + seta)
+// .cf-acao = principal (degradê da marca); .cf-acao.sec = mesmo modelo, discreto
+.cf-acao {
+  appearance: none;
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 68px;
+  padding: 12px 18px 12px 12px;
+  border: 0;
+  border-radius: 18px;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  text-align: left;
+  cursor: pointer;
+  box-shadow: 0 10px 28px -12px rgba(0, 0, 0, .55);
+  transition: transform .15s var(--cf-ease), box-shadow .2s;
+
+  &:hover { transform: translateY(-1px); filter: brightness(1.05); }
+  &:active { transform: scale(.98); }
+}
+
+.cf-acao-ic {
+  flex-shrink: 0;
+  width: 44px;
+  height: 44px;
+  display: grid;
+  place-items: center;
+  border-radius: 13px;
+  background: rgba(6, 18, 26, .14);
+  font-size: 23px;
+}
+
+.cf-acao-txt {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b { font: 800 17px var(--cf-font-body); letter-spacing: -.01em; }
+  small { font-size: 12.5px; font-weight: 500; opacity: .72; }
+}
+
+.cf-acao-seta {
+  flex-shrink: 0;
+  font-size: 20px;
+  transition: transform .2s var(--cf-ease);
+}
+
+.cf-acao:hover .cf-acao-seta { transform: translateX(3px); }
+
+// os outros: mesmo modelo, sem cor nem brilho
+.cf-acao.sec {
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  border: 1px solid var(--cf-border);
+  box-shadow: none;
+
+  &:hover { border-color: var(--cf-accent-text); box-shadow: none; }
+
+  .cf-acao-txt small { color: var(--cf-muted); opacity: 1; }
+  .cf-acao-seta { color: var(--cf-muted); }
+}
+
+.cf-acao-ic.mapa { background: rgba(124, 255, 91, .14); color: #7CFF5B; }
+.cf-acao-ic.conhecer { background: rgba(34, 195, 238, .14); color: #22C3EE; }
+.cf-acao-ic img { width: 100%; height: 100%; border-radius: inherit; display: block; }
+
+body.light {
+  .cf-acao-ic.mapa { color: #15803D; background: rgba(21, 128, 61, .12); }
+  .cf-acao-ic.conhecer { color: #0E7490; background: rgba(14, 116, 144, .12); }
+}
+
+
+// PC: nas telas do artista com barra lateral, o logo fica só na barra (some do topo)
+@media (min-width: 1024px) {
+  .cf-page:has(app-org-footer) .org-header .h-logo { visibility: hidden; pointer-events: none; }
+}
+
+// Selos: folha "o que é esse selo" (vai pro <body>, por isso é global)
+.cf-selo-folha {
+
+  .bronze { --m1: #F0B27A; --m2: #A0522D; --mt: #2B1406; }
+  .prata { --m1: #F4F4F5; --m2: #9CA3AF; --mt: #18181B; }
+  .ouro { --m1: #FDE68A; --m2: #D97706; --mt: #2A1702; }
+  .platina { --m1: #E0F2FE; --m2: #7DD3FC; --mt: #082F49; }
+  .diamante { --m1: #A5F3FC; --m2: #C084FC; --mt: #1E0B3A; }
+  .nenhum { --m1: var(--cf-surface-2); --m2: var(--cf-border-strong); --mt: var(--cf-muted); }
+
+  .medalha {
+    flex-shrink: 0;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--m1), var(--m2));
+    color: var(--mt);
+    box-shadow: inset 0 2px 0 rgba(255, 255, 255, .5), 0 6px 18px color-mix(in srgb, var(--m2) 45%, transparent);
+  }
+
+  &.exp {
+    position: fixed;
+    inset: 0;
+    z-index: 3000;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    background: rgba(0, 0, 0, .55);
+    animation: expFundo .2s ease both;
+  }
+
+  .exp-painel {
+    position: relative;
+    width: 100%;
+    max-width: 480px;
+    max-height: 88vh;
+    overflow-y: auto;
+    padding: 10px 20px calc(22px + env(safe-area-inset-bottom));
+    border: 1px solid var(--cf-border);
+    border-radius: 24px 24px 0 0;
+    background: var(--cf-surface);
+    color: var(--cf-text);
+    text-align: left;
+    font: 400 14px var(--cf-font-body);
+    white-space: normal;
+    animation: expSobe .3s cubic-bezier(.2, .9, .25, 1.05) both;
+
+    h3 { margin: 18px 0 8px; font-size: 12px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--cf-muted); }
+  }
+
+  .exp-grip { display: block; width: 40px; height: 4px; margin: 0 auto 6px; border-radius: 4px; background: var(--cf-border-strong); }
+
+  .exp-x {
+    appearance: none;
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    width: 34px;
+    height: 34px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+    font-size: 18px;
+    cursor: pointer;
+  }
+
+  .exp-topo {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+    padding-top: 8px;
+    text-align: center;
+
+    .medalha { width: 64px; height: 64px; font-size: 32px; }
+    h2 { margin: 4px 0 0; font-size: 20px; }
+  }
+
+  .exp-porque {
+    margin: 0;
+    font-size: 14px;
+    line-height: 1.5;
+    color: var(--cf-muted);
+
+    b { color: var(--cf-text); }
+  }
+
+  .exp-niveis, .exp-conta {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+  }
+
+  .exp-niveis li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 10px;
+    border: 1px solid transparent;
+    border-radius: 12px;
+    opacity: .55;
+
+    b { font-size: 14px; }
+    small { margin-left: auto; font-size: 12px; color: var(--cf-muted); }
+    .exp-ok { font-size: 18px; color: var(--cf-accent-text); }
+
+    &.on { opacity: 1; }
+    &.atual { border-color: var(--cf-border-strong); background: var(--cf-surface-2); }
+  }
+
+  .exp-med {
+    width: 30px;
+    height: 30px;
+    display: grid;
+    place-items: center;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--m1), var(--m2));
+    color: var(--mt);
+    font-size: 16px;
+  }
+
+  .exp-conta li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-size: 13.5px;
+
+    ion-icon { flex-shrink: 0; font-size: 18px; color: var(--cf-accent-text); }
+  }
+
+  .exp-nota { margin: 14px 0 0; font-size: 12px; line-height: 1.45; color: var(--cf-muted); }
+
+  @media (min-width: 1024px) {
+    &.exp { align-items: center; }
+    .exp-painel { border-radius: 24px; }
+  }
+}
+
+@keyframes expFundo { from { opacity: 0; } }
+@keyframes expSobe { from { transform: translateY(40px); opacity: 0; } }
+

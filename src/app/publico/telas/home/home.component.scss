@@ -131,7 +131,7 @@
   background: var(--cf-hot);
   color: #fff;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
 
   .cf-live-dot {
@@ -153,7 +153,7 @@
   margin: 8px 0 12px;
   padding: 10px 12px;
   border: 0;
-  border-radius: 14px;
+  border-radius: var(--cf-radius);
   background: var(--cf-surface-2);
   color: var(--cf-text);
   text-align: left;
@@ -174,7 +174,7 @@
   background: var(--cf-grad);
   color: var(--cf-on-grad);
   font-family: var(--cf-font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 16px;
 }
 
@@ -214,7 +214,7 @@
   background: var(--cf-bg);
   color: var(--cf-text);
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
 
   &:first-child {
@@ -442,7 +442,7 @@
   flex-shrink: 0;
   text-align: center;
   font-family: var(--cf-font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 18px;
   color: var(--cf-muted);
 
@@ -618,7 +618,7 @@
 
 .eh-tipo {
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .08em;
   text-transform: uppercase;
   color: var(--cf-muted);
@@ -670,7 +670,7 @@
   gap: 10px;
   margin: 0 0 12px;
   padding: 14px;
-  border-radius: 18px;
+  border-radius: var(--cf-radius-lg);
   background: var(--cf-surface-2);
   color: var(--cf-text);
 }
@@ -708,7 +708,7 @@
   align-items: center;
   gap: 6px;
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .05em;
   text-transform: uppercase;
   color: var(--cf-muted);
@@ -716,7 +716,7 @@
 
 .bloco-titulo {
   font-family: var(--cf-font-body);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 17px;
   line-height: 1.3;
 }
@@ -726,7 +726,7 @@
   align-items: center;
   gap: 4px;
   font-size: 13px;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--cf-accent-text);
 }
 
@@ -786,13 +786,13 @@ span.top-cover {
   background: var(--cf-hot);
   color: #fff;
   font-size: 10px;
-  font-weight: 800;
+  font-weight: 700;
   vertical-align: 2px;
 }
 
 .like small {
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .like {
@@ -861,7 +861,7 @@ span.top-cover {
   border-radius: 999px;
   background: rgba(255, 255, 255, .14);
   font-size: 12px;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: .06em;
   text-transform: uppercase;
 }
@@ -914,7 +914,7 @@ span.top-cover {
   small {
     display: block;
     font-size: 11px;
-    font-weight: 800;
+    font-weight: 700;
     letter-spacing: .08em;
     text-transform: uppercase;
     color: var(--cf-muted);
@@ -965,7 +965,7 @@ span.top-cover {
   align-items: center;
   gap: 10px;
   padding: 28px 22px 22px;
-  border-radius: 28px;
+  border-radius: var(--cf-radius-lg);
   background: var(--cf-surface);
   border: 2px solid #FFC400;
   text-align: center;
@@ -974,7 +974,7 @@ span.top-cover {
   h2 {
     margin: 0;
     font-family: var(--cf-font-display);
-    font-weight: 800;
+    font-weight: 700;
     font-size: 30px;
   }
 
@@ -1014,7 +1014,7 @@ span.top-cover {
   position: relative;
   overflow: hidden;
   aspect-ratio: 16 / 7;
-  border-radius: 14px;
+  border-radius: var(--cf-radius);
   background: linear-gradient(135deg, #0b2530, #0a0a0f);
   cursor: pointer;
 
@@ -1154,7 +1154,7 @@ label.story {
   gap: 12px;
   margin: 4px 16px 8px;
   padding: 14px 16px;
-  border-radius: 18px;
+  border-radius: var(--cf-radius-lg);
   background: var(--cf-grad);
   color: var(--cf-on-grad);
   font-size: 14px;
@@ -1177,13 +1177,17 @@ label.story {
     grid-template-columns: minmax(0, 1fr) 380px;
     column-gap: 32px;
     align-items: start;
+    // o <main> rola e tem altura fixa: sem isso as linhas encolhem e os posts se sobrepõem
+    grid-auto-rows: max-content;
+    row-gap: 16px;
   }
 
   .stories {
     grid-column: 1 / -1;
   }
 
-  .evento-card {
+  .evento-card,
+  .post-evento {
     grid-column: 1;
   }
 
@@ -1206,8 +1210,9 @@ label.story {
   }
 
   .col-feed .cf-post {
+    margin: 0; // no PC são cartões lado a lado: sem a margem negativa do celular
     border: 1px solid var(--cf-border);
-    border-radius: 18px;
+    border-radius: var(--cf-radius-lg);
     overflow: hidden;
   }
 
@@ -1215,4 +1220,845 @@ label.story {
   .feed-vazio {
     grid-column: 1 / -1;
   }
+}
+
+// ===========================================================================
+// HOME EM POSTS: capa, mesa, presentes, top pedidas, sorteio, palestra e humor
+// tudo no formato de publicação (cabeçalho · destaque · ações · texto)
+// ===========================================================================
+.post-evento .ec-capa {
+  aspect-ratio: 4 / 3;   // capa grande, como foto de post
+  border-radius: 0;
+}
+
+@media (min-width: 1024px) {
+  .post-evento .ec-capa {
+    aspect-ratio: 16 / 8;
+  }
+}
+
+.post-evento .cf-post-author {
+  cursor: pointer;
+}
+
+.ao-vivo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-left: auto;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 61, 127, .14);
+  color: var(--cf-hot);
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  white-space: nowrap;
+}
+
+.acoes-espaco {
+  flex: 1;
+}
+
+.post-numeros {
+  padding-right: 10px;
+  font-size: 12.5px;
+  color: var(--cf-muted);
+  white-space: nowrap;
+
+  b {
+    color: var(--cf-text);
+  }
+}
+
+.post-desc {
+  color: var(--cf-muted);
+  white-space: pre-line;
+}
+
+.mais {
+  appearance: none;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--cf-muted);
+  font: inherit;
+  cursor: pointer;
+}
+
+// mesa: post compacto (só o cabeçalho)
+.post-compacto {
+  cursor: pointer;
+  padding-bottom: 0;
+
+  .cf-post-head {
+    padding-top: 10px;
+    padding-bottom: 10px;
+  }
+
+  .seta {
+    color: var(--cf-muted);
+    font-size: 18px;
+  }
+
+  .pilha {
+    margin-left: auto;
+  }
+}
+
+.mesa-av {
+  display: grid;
+  place-items: center;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font: 700 16px var(--cf-font-display);
+}
+
+.icone-av {
+  display: grid;
+  place-items: center;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font-size: 18px;
+}
+
+.post-clicavel {
+  cursor: pointer;
+}
+
+// presentes: os emojis viram o "conteúdo" do post
+.post-presentes {
+  aspect-ratio: auto;
+  gap: 18px;
+  padding: 26px 18px;
+}
+
+.gift-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 12px;
+  width: 100%;
+  max-width: 340px;
+
+  .gift-btn {
+    width: 100%;
+    height: auto;
+    aspect-ratio: 1;
+    font-size: 32px;
+    background: rgba(255, 255, 255, .1);
+    border: 1px solid rgba(255, 255, 255, .16);
+  }
+}
+
+.vazio-linha {
+  color: var(--cf-muted);
+}
+
+// sorteio: o prêmio é o destaque do post
+.post-sorteio {
+  aspect-ratio: auto;
+  min-height: 220px;
+  background:
+    radial-gradient(60% 60% at 15% 10%, rgba(255, 196, 0, .5), transparent 70%),
+    radial-gradient(60% 60% at 90% 95%, rgba(255, 61, 127, .45), transparent 70%),
+    #0B0708;
+}
+
+.cartaz-icone {
+  font-size: 46px;
+  color: #FFC400;
+}
+
+.cartaz-vencedor {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 8px 18px;
+  border-radius: var(--cf-radius);
+  background: rgba(255, 255, 255, .12);
+
+  small {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .08em;
+    opacity: .8;
+  }
+
+  b {
+    font-size: 18px;
+  }
+}
+
+.sorteio-acao:empty {
+  display: none;
+}
+
+.ganhou .post-sorteio {
+  box-shadow: inset 0 0 0 3px #FFC400;
+}
+
+// humor: termômetro grande
+.post-termo {
+  aspect-ratio: auto;
+  min-height: 180px;
+  gap: 16px;
+
+  .mini-termo {
+    width: 80%;
+    height: 12px;
+  }
+}
+
+.termo-num {
+  font: 700 48px var(--cf-font-display);
+}
+
+.chat-previa {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+
+  .pedir {
+    margin-top: 8px;
+  }
+}
+
+// no PC a coluna lateral é estreita: os posts viram cartões com borda
+@media (min-width: 1024px) {
+  .col-lateral .cf-post,
+  .post-evento {
+    margin: 0;
+    border: 1px solid var(--cf-border);
+    border-radius: var(--cf-radius);
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Ocultar publicação: menu "⋯" e aviso de ocultas
+// ---------------------------------------------------------------------------
+.ocultas-aviso {
+  appearance: none;
+  align-self: center;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin: 12px auto;
+  padding: 6px 12px;
+  border: 1px solid var(--cf-border);
+  border-radius: 999px;
+  background: var(--cf-surface);
+  color: var(--cf-muted);
+  font: 500 13px var(--cf-font-body);
+  cursor: pointer;
+
+  &:hover {
+    color: var(--cf-text);
+  }
+}
+
+.pub-menu {
+  position: fixed;
+  inset: 0;
+  z-index: 1100;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.pub-menu-fundo {
+  position: absolute;
+  inset: 0;
+  background: rgba(0, 0, 0, .5);
+  animation: pubFundo .18s ease both;
+}
+
+.pub-menu-painel {
+  position: relative;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 8px 16px calc(16px + env(safe-area-inset-bottom));
+  border-radius: var(--cf-radius-lg) var(--cf-radius-lg) 0 0;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface);
+  box-shadow: var(--cf-shadow-lg);
+  animation: pubSobe .24s var(--cf-ease) both;
+
+  .cf-btn {
+    margin-top: 8px;
+  }
+}
+
+@keyframes pubFundo { from { opacity: 0; } }
+@keyframes pubSobe { from { transform: translateY(32px); opacity: 0; } }
+
+.pub-menu-grip {
+  align-self: center;
+  width: 36px;
+  height: 4px;
+  margin-bottom: 8px;
+  border-radius: 4px;
+  background: var(--cf-border-strong);
+}
+
+.pub-menu-item {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 8px;
+  border: 0;
+  border-radius: var(--cf-radius-ctl);
+  background: none;
+  color: var(--cf-text);
+  font-family: var(--cf-font-body);
+  text-align: left;
+  cursor: pointer;
+
+  &:hover {
+    background: var(--cf-surface-2);
+  }
+
+  > ion-icon {
+    flex-shrink: 0;
+    font-size: 22px;
+    color: var(--cf-muted);
+  }
+
+  span {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+
+  b {
+    font-size: 15px;
+    font-weight: 600;
+  }
+
+  small {
+    font-size: 12.5px;
+    color: var(--cf-muted);
+  }
+}
+
+.pub-menu-aviso {
+  display: flex;
+  gap: 10px;
+  margin: 8px 0 0;
+  padding: 12px;
+  border-radius: var(--cf-radius-ctl);
+  background: var(--cf-surface-2);
+  font-size: 12.5px;
+  line-height: 1.5;
+  color: var(--cf-muted);
+
+  ion-icon {
+    flex-shrink: 0;
+    font-size: 18px;
+    color: var(--cf-accent-text);
+  }
+
+  a {
+    color: var(--cf-accent-text);
+    font-weight: 600;
+    text-decoration: none;
+  }
+}
+
+@media (min-width: 1024px) {
+  .pub-menu {
+    align-items: center;
+  }
+
+  .pub-menu-painel {
+    max-width: 420px;
+    border-radius: var(--cf-radius-lg);
+  }
+
+  .pub-menu-grip {
+    display: none;
+  }
+}
+
+// ---------------------------------------------------------------------------
+// Capa: setas nas bordas (toque passa/volta)
+// ---------------------------------------------------------------------------
+.ec-lado {
+  position: absolute;
+  top: 50%;
+  z-index: 3;
+  display: grid;
+  place-items: center;
+  width: 34px;
+  height: 34px;
+  margin-top: -17px;
+  border-radius: 50%;
+  background: rgba(0, 0, 0, .38);
+  backdrop-filter: blur(6px);
+  color: #fff;
+  font-size: 18px;
+  opacity: .75;
+  pointer-events: none;   // o toque é na capa inteira (bordas)
+
+  &--esq { left: 10px; }
+  &--dir { right: 10px; }
+}
+
+// legenda e curtidas (celular: igual Instagram)
+.post-curtidas {
+  display: block;
+}
+
+.post-media {
+  aspect-ratio: auto;
+  min-height: 160px;
+}
+
+// ===========================================================================
+// PC: feed no estilo do X (Twitter) — uma coluna, avatar à esquerda,
+// texto antes da imagem, imagem com cantos arredondados, ações embaixo
+// ===========================================================================
+@media (min-width: 1024px) {
+  .post-evento {
+    justify-self: center;
+    width: 100%;
+    max-width: 640px;
+  }
+
+  .col-feed {
+    justify-self: center;
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 0;
+    max-width: 640px;
+    border: 1px solid var(--cf-border);
+    border-radius: var(--cf-radius-lg);
+    background: var(--cf-surface);
+    overflow: hidden;
+  }
+
+  .col-feed .cf-post {
+    display: flex;
+    flex-direction: column;
+    margin: 0;
+    padding: 14px 16px 6px;
+    border: 0;
+    border-bottom: 1px solid var(--cf-border);
+    border-radius: 0;
+    background: transparent;
+    transition: background .15s;
+
+    &:last-of-type { border-bottom: 0; }
+    &:hover { background: var(--cf-surface-2); }
+
+    .cf-post-head { padding: 0; align-items: flex-start; }
+    .cf-post-head .cf-avatar { width: 42px; height: 42px; }
+
+    // legenda primeiro (como no X), recuada sob o nome
+    .cf-post-body {
+      order: 1;
+      padding: 2px 0 10px 52px;
+      font-size: 15px;
+      line-height: 1.45;
+    }
+
+    .post-curtidas { display: none; }
+    .leg-autor { display: none; }
+
+    .post-media,
+    .post-cartaz {
+      order: 2;
+      margin-left: 52px;
+      border: 1px solid var(--cf-border);
+      border-radius: var(--cf-radius-lg);
+      overflow: hidden;
+    }
+
+    // post só de texto: vira texto normal, sem o "cartaz"
+    .post-cartaz {
+      aspect-ratio: auto;
+      align-items: flex-start;
+      justify-content: flex-start;
+      padding: 0;
+      border: 0;
+      background: none;
+      color: var(--cf-text);
+      text-align: left;
+
+      p { font: 400 15px/1.5 var(--cf-font-body); }
+    }
+
+    .cf-post-actions {
+      order: 3;
+      margin-left: 44px;
+      gap: 40px;
+      justify-content: flex-start;
+      padding: 6px 0 0;
+
+      ion-icon { font-size: 19px; }
+    }
+  }
+
+  .feed-vazio,
+  .feed-skel,
+  .ocultas-aviso { margin: 12px auto; }
+}
+
+// ------------------------------------------------------------ card "Sua mesa"
+.mesa-card {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin: 0 0 12px;
+  padding: 14px 16px;
+  overflow: hidden;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius-lg);
+  background:
+    radial-gradient(120% 140% at 0% 50%, color-mix(in srgb, var(--cf-primary) 14%, transparent) 0%, transparent 55%),
+    var(--cf-surface);
+  cursor: pointer;
+  transition: border-color .15s, transform .15s;
+
+  &:hover { border-color: var(--cf-border-strong); }
+  &:active { transform: scale(.99); }
+}
+
+// mesinha redonda com os lugares em volta
+.mc-mesa {
+  --r: 40px;
+  position: relative;
+  width: 100px;
+  height: 100px;
+  margin: -4px -4px -4px -6px;
+  flex-shrink: 0;
+}
+
+.mc-tampo {
+  position: absolute;
+  inset: 24px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background: var(--cf-primary);
+  color: var(--cf-on-primary);
+  box-shadow: 0 6px 18px color-mix(in srgb, var(--cf-primary) 35%, transparent), inset 0 -3px 0 rgba(0, 0, 0, .15);
+  line-height: 1;
+
+  small {
+    font-size: 8.5px;
+    font-weight: 700;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    opacity: .75;
+  }
+
+  b {
+    font: 800 20px var(--cf-font-body);
+    letter-spacing: -.02em;
+  }
+}
+
+.mc-assento {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 22px;
+  height: 22px;
+  margin: -11px 0 0 -11px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  border: 2px solid var(--cf-surface);
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  transform: rotate(var(--ang)) translate(var(--r)) rotate(calc(-1 * var(--ang)));
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+
+  &.eu {
+    width: 26px;
+    height: 26px;
+    margin: -13px 0 0 -13px;
+    box-shadow: 0 0 0 2px var(--cf-primary);
+  }
+
+  &.vazio {
+    border: 1.5px dashed var(--cf-border-strong);
+    background: transparent;
+  }
+}
+
+.mc-info {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  flex: 1;
+  min-width: 0;
+}
+
+.mc-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .04em;
+  text-transform: uppercase;
+  color: var(--cf-accent-text);
+}
+
+.mc-titulo {
+  font-size: 19px;
+  font-weight: 700;
+  letter-spacing: -.02em;
+  color: var(--cf-text);
+}
+
+.mc-meta {
+  font-size: 13px;
+  line-height: 1.35;
+  color: var(--cf-muted);
+}
+
+.mc-seta {
+  flex-shrink: 0;
+  font-size: 18px;
+  color: var(--cf-muted);
+}
+
+.mc-garcom {
+  appearance: none;
+  flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 8px 10px;
+  border: 1px solid var(--cf-border);
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font: 600 11px var(--cf-font-body);
+  cursor: pointer;
+
+  ion-icon { font-size: 20px; color: var(--cf-primary); }
+}
+
+// ------------------------------------------------------------ compartilhar o evento
+.share {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+
+  .sheet-overlay {
+    position: absolute;
+    inset: 0;
+    background: rgba(0, 0, 0, .55);
+    backdrop-filter: blur(4px);
+    -webkit-backdrop-filter: blur(4px);
+    animation: shareFundo .2s ease both;
+  }
+
+  .sheet-panel {
+    position: relative;
+    width: 100%;
+    max-width: var(--cf-app-w);
+    max-height: 82vh;
+    overflow-y: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 18px;
+    padding: 10px 18px calc(22px + env(safe-area-inset-bottom));
+    border-radius: var(--cf-radius-lg) var(--cf-radius-lg) 0 0;
+    background: var(--cf-surface);
+    border: 1px solid var(--cf-border);
+    border-bottom: 0;
+    color: var(--cf-text);
+    animation: shareSobe .28s var(--cf-ease) both;
+  }
+
+  .sheet-grip {
+    align-self: center;
+    width: 40px;
+    height: 5px;
+    border-radius: 3px;
+    background: var(--cf-border);
+  }
+
+  @media (min-width: 1024px) {
+    align-items: center;
+    .sheet-panel { max-width: 440px; border-radius: var(--cf-radius-lg); border-bottom: 1px solid var(--cf-border); }
+    .sheet-grip { display: none; }
+  }
+}
+
+@keyframes shareFundo { from { opacity: 0; } }
+@keyframes shareSobe { from { transform: translateY(40px); opacity: 0; } }
+
+.share-topo {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.share-capa {
+  width: 48px;
+  height: 48px;
+  flex-shrink: 0;
+  border-radius: 10px;
+  object-fit: cover;
+}
+
+.share-quem {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  b { font-size: 16px; font-weight: 700; }
+  small { font-size: 13px; color: var(--cf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.share-grade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+
+.share-op {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 0;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font: 500 12.5px var(--cf-font-body);
+  cursor: pointer;
+
+  &:disabled { opacity: .6; }
+  &:active .share-ic { transform: scale(.94); }
+}
+
+.share-ic {
+  display: grid;
+  place-items: center;
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+  border: 1px solid var(--cf-border);
+  background: var(--cf-surface-2);
+  font-size: 24px;
+  transition: transform .12s;
+
+  &.wa { border: 0; background: #25D366; color: #fff; }
+  &.ig { border: 0; background: radial-gradient(circle at 30% 107%, #fdf497 0%, #fd5949 45%, #d6249f 60%, #285AEB 90%); color: #fff; }
+}
+
+.share-qr {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 14px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: none;
+  color: var(--cf-text);
+  text-align: left;
+  cursor: pointer;
+
+  > ion-icon:first-child { font-size: 24px; color: var(--cf-primary); }
+  span { display: flex; flex-direction: column; flex: 1; }
+  b { font-size: 14.5px; font-weight: 600; }
+  small { font-size: 12.5px; color: var(--cf-muted); }
+  .seta { color: var(--cf-muted); }
+}
+
+// selo no story: microfone (artista) ou lugar (parceiro do evento)
+.story-tag {
+  position: absolute;
+  right: -2px;
+  bottom: -2px;
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border: 2.5px solid var(--cf-bg);
+  border-radius: 50%;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad, #0B0B0F);
+  font-size: 12px;
+
+  &.lugar { background: linear-gradient(135deg, #FF9A3D, #FF3D7F); color: #fff; }
+}
+
+// "Seu story": anel (abre os seus) + o "+" por cima, no canto
+.story-meu {
+  position: relative;
+
+  > button.story-ring { appearance: none; border: 0; cursor: pointer; }
+  > label.story-ring { cursor: pointer; }
+
+  > .story-plus {
+    top: 48px;
+    left: 48px;
+    right: auto;
+    bottom: auto;
+    z-index: 1;
+    cursor: pointer;
+  }
+}
+
+// ---------------------------------------------------------------- joguinhos
+.jogos-av {
+  display: grid;
+  place-items: center;
+  background: linear-gradient(135deg, #0EA5E9, #7C3AED);
+  font-size: 20px;
+}
+
+.jogos-lista {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 4px 14px 14px;
+}
+
+.jogo-btn {
+  appearance: none;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 6px;
+  border: 1px solid var(--cf-border);
+  border-radius: 16px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  cursor: pointer;
+  transition: transform .15s;
+
+  span { font-size: 30px; line-height: 1; }
+  b { font-size: 12.5px; line-height: 1.2; text-align: center; }
+  &:active { transform: scale(.95); }
 }

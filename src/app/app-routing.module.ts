@@ -13,6 +13,11 @@ const routes: Routes = [
     path: 'mapa',
     loadChildren: () => import('./site/site-mapa.module').then(m => m.SiteMapaModule)
   },
+  // Perfil da conta do público (fora de evento) + histórico de eventos
+  {
+    path: 'eu',
+    loadChildren: () => import('./site/site-meu-perfil.module').then(m => m.SiteMeuPerfilModule)
+  },
   // Termos de uso e Política de privacidade
   {
     path: 'termos',
@@ -45,7 +50,11 @@ const routes: Routes = [
 
 @NgModule({
   imports: [
-    RouterModule.forRoot(routes, { preloadingStrategy: PreloadAllModules })
+    RouterModule.forRoot(routes, {
+      preloadingStrategy: PreloadAllModules,
+      // voltar bloqueado (ex.: sair do evento) devolve o histórico pro lugar certo
+      canceledNavigationResolution: 'computed',
+    })
   ],
   exports: [RouterModule]
 })

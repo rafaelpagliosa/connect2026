@@ -16,19 +16,50 @@
   <main class="tela">
 
     <div class="centro">
-      <app-logo [animado]="true" class="logo" (click)="toqueNoLogo()"></app-logo>
+      <app-logo [animado]="true" [reflexo]="true" class="logo" (click)="toqueNoLogo()"></app-logo>
       <p class="frase">Sua plateia no centro do evento.</p>
 
-      <button type="button" class="cf-btn cf-btn--block" (click)="entrarNoEventoBotao()">
-        Entrar no evento
+      <button type="button" class="cf-acao" (click)="entrarNoEventoBotao()">
+        <span class="cf-acao-ic"><ion-icon name="qr-code-outline"></ion-icon></span>
+        <span class="cf-acao-txt"><b>Entrar no evento</b><small>Digite o número ou leia o QR code</small></span>
+        <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
-      <button type="button" class="btn-sec" routerLink="/mapa">
-        <ion-icon name="map-outline"></ion-icon> Eventos no mapa
+
+      <button type="button" class="cf-acao sec" routerLink="/mapa">
+        <span class="cf-acao-ic mapa"><ion-icon name="map"></ion-icon></span>
+        <span class="cf-acao-txt"><b>Eventos no mapa</b><small>O que rola perto de você</small></span>
+        <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
-      <button type="button" class="btn-sec" (click)="abrir()">
-        Conhecer o CONNECT
+      <button type="button" class="cf-acao sec" (click)="abrir()">
+        <span class="cf-acao-ic conhecer"><img src="assets/brand/icon.svg" alt="" draggable="false"></span>
+        <span class="cf-acao-txt"><b>Conhecer o CONNECT</b><small>Como funciona e pra quem é</small></span>
+        <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
     </div>
+
+    <!-- conta do público: logado (foto + @ + sair) ou entrar/criar, no mesmo padrão da caixa do artista -->
+    <div *ngIf="contaPublico; else entrarPub" class="conta-pub">
+      <a class="pub-link" routerLink="/eu" aria-label="Abrir meu perfil">
+        <span class="pub-avatar">
+          <img *ngIf="meuPerfil?.foto" [src]="meuPerfil?.foto" alt="">
+          <span *ngIf="!meuPerfil?.foto">{{ meuPerfil?.emoji || iniciais }}</span>
+          <i class="logado-ponto" aria-hidden="true"></i>
+        </span>
+        <span class="pub-quem">
+          <b>{{ meuPerfil?.handle ? '@' + meuPerfil?.handle : (meuPerfil?.nome || contaPublico) }}</b>
+          <small>Ver meu perfil e eventos</small>
+        </span>
+      </a>
+      <button type="button" class="conta-pub-sair" (click)="sairPublico()">Sair</button>
+    </div>
+    <ng-template #entrarPub>
+      <div *ngIf="!logado" class="caixa caixa-pub">
+        Vai curtir um evento?
+        <button type="button" (click)="entrarPublico()">Entrar</button>
+        <span class="ponto">·</span>
+        <button type="button" (click)="criarPublico()">Criar conta</button>
+      </div>
+    </ng-template>
 
     <!-- caixa de baixo, igual ao "Não tem uma conta? Cadastre-se" do Instagram -->
     <div class="caixa">

@@ -47,21 +47,36 @@
 }
 
 .event-id {
+  position: relative;
   display: inline-flex;
   align-items: center;
-  gap: 6px;
-  padding: 6px 12px;
+  gap: 7px;
+  height: 30px;
+  padding: 0 13px 0 11px;
+  border: 1px solid transparent;
   border-radius: 999px;
-  background: var(--cf-surface-2);
-  font-size: 13px;
-  font-weight: 800;
-  letter-spacing: .04em;
+  // borda em degradê (cor da aparência) + fundo de vidro
+  background:
+    linear-gradient(var(--cf-surface), var(--cf-surface)) padding-box,
+    var(--cf-grad) border-box;
+  box-shadow: 0 4px 18px -6px color-mix(in srgb, var(--cf-accent-text) 45%, transparent);
+  font: 800 13.5px var(--cf-font-body);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: .03em;
   line-height: 1;
   color: var(--cf-text);
 
   .cf-live-dot {
     width: 7px;
     height: 7px;
+  }
+
+  .ev-hash {
+    margin-right: -5px;
+    background: var(--cf-grad);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
   }
 }
 
@@ -125,4 +140,36 @@
   ion-icon {
     color: var(--cf-hot);
   }
+}
+
+// mensagens + presente lado a lado, à direita
+.header-acoes {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+.header-btn {
+  position: relative;
+}
+
+.header-badge {
+  position: absolute;
+  top: 5px;
+  right: 3px;
+  min-width: 18px;
+  height: 18px;
+  padding: 0 5px;
+  display: grid;
+  place-items: center;
+  border-radius: 999px;
+  border: 2px solid var(--cf-bg);
+  background: var(--cf-hot);
+  color: #fff;
+  font: 700 10px var(--cf-font-body);
+}
+
+// PC: o logo já está na barra lateral — no topo fica só o número do evento e as ações
+@media (min-width: 1024px) {
+  .brand { visibility: hidden; pointer-events: none; }
 }

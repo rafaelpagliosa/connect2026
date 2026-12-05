@@ -1,32 +1,55 @@
 <div class="cf-page mapa-pagina">
-  <header class="topo">
-    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
-    <span class="topo-titulo">Eventos no mapa</span>
-    <button type="button" class="topo-btn" (click)="pertoDeMim()" aria-label="Perto de mim"><ion-icon name="locate-outline"></ion-icon></button>
-  </header>
-
   <div class="area">
     <div #mapa class="mapa" aria-label="Mapa dos próximos eventos"></div>
 
-    <!-- filtro de datas -->
-    <nav class="filtros" appSetas aria-label="Filtrar por data">
-      <button type="button" *ngFor="let f of filtros" class="filtro" [class.on]="filtro === f.id" (click)="escolherFiltro(f.id)"
-        [attr.aria-pressed]="filtro === f.id">{{ f.rotulo }}</button>
-      <label class="filtro filtro-data" [class.on]="filtro === 'data'">
-        <ion-icon name="calendar-outline"></ion-icon> {{ rotuloData }}
-        <input type="date" [(ngModel)]="dataEscolhida" (ngModelChange)="escolheuData()" [min]="hojeIso" aria-label="Escolher data">
-      </label>
-    </nav>
+    <!-- topo de vidro flutuando sobre o mapa -->
+    <header class="topo">
+      <button type="button" class="vidro-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+      <div class="topo-centro">
+        <b>Eventos no mapa</b>
+        <small>
+          <span *ngIf="qtdAoVivo" class="cf-live-dot"></span>
+          {{ eventos.length ? eventos.length + (eventos.length === 1 ? ' evento' : ' eventos') : 'Nenhum evento' }}{{ qtdAoVivo ? ' · ' + qtdAoVivo + ' ao vivo' : '' }}
+        </small>
+      </div>
+      <button type="button" class="vidro-btn" [class.on]="!!eu" (click)="pertoDeMim()" aria-label="Perto de mim"><ion-icon name="location"></ion-icon></button>
+    </header>
 
-    <span class="contador">
-      {{ eventos.length ? eventos.length + (eventos.length === 1 ? ' evento' : ' eventos') : (filtro === 'todos' ? 'Nenhum evento no mapa ainda' : 'Nenhum evento nessa data') }}
-    </span>
+    <!-- filtros: tipo de evento em cima, datas embaixo (no PC, lado a lado) -->
+    <div class="filtros" aria-label="Filtros">
+      <nav class="fileira" appSetas aria-label="Tipo de evento">
+        <button type="button" *ngFor="let t of tipos" class="filtro tipo-chip" [class.on]="tipo === t.id" (click)="escolherTipo(t.id)"
+          [attr.aria-pressed]="tipo === t.id"><ion-icon [name]="t.icone"></ion-icon>{{ t.rotulo }}</button>
+      </nav>
+      <nav class="fileira" appSetas aria-label="Quando">
+        <button type="button" *ngFor="let f of filtros" class="filtro" [class.on]="filtro === f.id" (click)="escolherFiltro(f.id)"
+          [attr.aria-pressed]="filtro === f.id">
+          <span *ngIf="f.id === 'aovivo'" class="cf-live-dot"></span>
+          <ion-icon *ngIf="f.icone" [name]="f.icone"></ion-icon>{{ f.rotulo }}
+        </button>
+        <label class="filtro filtro-data" [class.on]="filtro === 'data'">
+          <ion-icon name="calendar-outline"></ion-icon> {{ rotuloData }}
+          <input type="date" [(ngModel)]="dataEscolhida" (ngModelChange)="escolheuData()" [min]="hojeIso" aria-label="Escolher data">
+        </label>
+      </nav>
+    </div>
 
-    <p *ngIf="aviso" class="aviso">{{ aviso }}</p>
+    <p *ngIf="aviso" class="aviso"><ion-icon name="alert-circle-outline"></ion-icon> {{ aviso }}</p>
 
-    <!-- cartão do evento escolhido -->
-    <article *ngIf="escolhido as e" class="cartao">
-      <button type="button" class="cartao-x" (click)="escolhido = undefined" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    <!-- nada nesse filtro -->
+    <div *ngIf="pronto && !eventos.length" class="vazio">
+      <span class="vazio-ic"><ion-icon name="map-outline"></ion-icon></span>
+      <b>{{ filtro === 'todos' && tipo === 'todos' ? 'Nenhum evento no mapa ainda' : 'Nada por aqui com esses filtros' }}</b>
+      <small>{{ filtro === 'todos' && tipo === 'todos' ? 'Quando os artistas marcarem o local, os eventos aparecem aqui.' : 'Tente outra data ou outro tipo de evento.' }}</small>
+      <button *ngIf="filtro !== 'todos' || tipo !== 'todos'" type="button" class="cf-btn cf-btn--sm" (click)="limparFiltros()">Ver todos os eventos</button>
+    </div>
+
+    <!-- dica: toque num pino -->
+    <span *ngIf="pronto && eventos.length && !escolhido" class="dica"><ion-icon name="hand-left-outline"></ion-icon> Toque num pino pra ver o evento</span>
+
+    <!-- cartão do evento: só quando toca no pino -->
+    <article *ngIf="escolhido as e" class="cartao" role="dialog" aria-label="Evento escolhido">
+      <button type="button" class="cartao-x" (click)="fecharCartao()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
       <div class="cartao-topo">
         <span class="capa">
           <img *ngIf="e.capa; else semCapa" [src]="e.capa" alt="">
@@ -34,15 +57,18 @@
         </span>
         <span class="info">
           <span class="tipo">
-            <span *ngIf="e.aoVivo" class="cf-live-dot"></span>
-            {{ nomesTipo[e.tipo] }}{{ e.aoVivo ? ' · ao vivo' : '' }}
+            <span *ngIf="noAr(e)" class="vivo"><span class="cf-live-dot"></span> Ao vivo</span>
+            <ng-container *ngIf="!noAr(e)"><ion-icon [name]="icone(e)"></ion-icon> {{ nomesTipo[e.tipo] }}</ng-container>
           </span>
           <b>{{ e.titulo }}</b>
-          <small>{{ quando(e) }}{{ e.local ? ' · ' + e.local : '' }}</small>
           <small *ngIf="dono(e) as d" class="dono">com {{ d.nome }}</small>
         </span>
       </div>
-      <button type="button" class="cf-btn cf-btn--block" (click)="entrar(e)">Entrar no evento #{{ e.codigo }}</button>
+      <div class="detalhes">
+        <span><ion-icon name="calendar-outline"></ion-icon> {{ quando(e) || 'Data a confirmar' }}</span>
+        <span *ngIf="e.local"><ion-icon name="location-outline"></ion-icon> {{ e.local }}</span>
+      </div>
+      <button type="button" class="cf-btn cf-btn--block" (click)="entrar(e)">Entrar no evento <ion-icon name="arrow-forward"></ion-icon></button>
     </article>
   </div>
 </div>

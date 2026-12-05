@@ -1,0 +1,75 @@
+<!-- selinho ao lado do nome -->
+<button *ngIf="!completo && !soExplicacao && nivel as n" type="button" class="selo" [ngClass]="n.id" (click)="abrirExplicacao($event)"
+  [attr.title]="'Selo ' + n.nome + ' · ' + total + ' interações'" [attr.aria-label]="'Selo ' + n.nome + ': o que é'">
+  <ion-icon name="medal"></ion-icon>{{ n.nome }}
+</button>
+
+<!-- cartão completo (perfil) -->
+<section *ngIf="completo && !soExplicacao" class="cartao" [ngClass]="nivel?.id || 'nenhum'">
+  <div class="topo">
+    <button type="button" class="info-btn" (click)="abrirExplicacao($event)" aria-label="Como funcionam os selos"><ion-icon name="information-circle-outline"></ion-icon></button>
+    <span class="medalha" [ngClass]="nivel?.id || 'nenhum'"><ion-icon name="medal"></ion-icon></span>
+    <span class="txt">
+      <small>{{ eu ? 'Seu selo no CONNECT' : 'Selo no CONNECT' }}</small>
+      <b>{{ nivel ? nivel.nome : 'Sem selo ainda' }}</b>
+      <span class="conta">{{ total }} {{ total === 1 ? 'interação' : 'interações' }}</span>
+    </span>
+  </div>
+
+  <div class="barra" role="progressbar" [attr.aria-valuenow]="progresso" aria-valuemin="0" aria-valuemax="100">
+    <i [style.width.%]="progresso" [ngClass]="proximo?.nivel?.id || 'diamante'"></i>
+  </div>
+  <p class="falta">
+    <ng-container *ngIf="proximo as p; else topo">
+      Faltam <b>{{ p.faltam }}</b> {{ p.faltam === 1 ? 'interação' : 'interações' }} pro <b>{{ p.nivel.nome }}</b>
+    </ng-container>
+    <ng-template #topo>{{ eu ? 'Você chegou' : 'Chegou' }} no topo: <b>Diamante</b>! 💎</ng-template>
+  </p>
+
+  <div class="trilha">
+    <span *ngFor="let n of niveis" class="degrau" [class.on]="alcancou(n)" [ngClass]="n.id">
+      <i><ion-icon name="medal"></ion-icon></i>
+      <small>{{ n.min }}</small>
+    </span>
+  </div>
+  <p *ngIf="eu" class="como">Peça músicas, mande recados, curta, vote e participe do chat pra subir de selo.</p>
+</section>
+
+<!-- explicação: categorias + por que a pessoa está nesse nível -->
+<div *ngIf="explicando" #folha class="exp cf-selo-folha" (click)="fecharExplicacao($event)">
+  <section class="exp-painel" role="dialog" aria-modal="true" aria-label="Como funcionam os selos" (click)="$event.stopPropagation()">
+    <span class="exp-grip" aria-hidden="true"></span>
+    <button type="button" class="exp-x" (click)="fecharExplicacao($event)" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+
+    <div class="exp-topo">
+      <span class="medalha" [ngClass]="nivel?.id || 'nenhum'"><ion-icon name="medal"></ion-icon></span>
+      <h2>{{ nivel ? 'Selo ' + nivel.nome : 'Selos do CONNECT' }}</h2>
+      <p class="exp-porque">
+        <ng-container *ngIf="nivel; else semNivel">
+          {{ eu ? 'Você já fez' : nomePessoa + ' já fez' }} <b>{{ total }} {{ total === 1 ? 'interação' : 'interações' }}</b> no CONNECT
+          — por isso está no nível <b>{{ nivel.nome }}</b> ({{ nivel.min }}+).
+        </ng-container>
+        <ng-template #semNivel>
+          {{ eu ? 'Você tem' : nomePessoa + ' tem' }} <b>{{ total }} {{ total === 1 ? 'interação' : 'interações' }}</b> no CONNECT. O primeiro selo vem com 10.
+        </ng-template>
+        <ng-container *ngIf="proximo as p"><br>Faltam <b>{{ p.faltam }}</b> pro <b>{{ p.nivel.nome }}</b>.</ng-container>
+      </p>
+    </div>
+
+    <h3>Categorias</h3>
+    <ul class="exp-niveis">
+      <li *ngFor="let n of niveis" [class.atual]="nivel?.id === n.id" [class.on]="alcancou(n)">
+        <span class="exp-med" [ngClass]="n.id"><ion-icon name="medal"></ion-icon></span>
+        <b>{{ n.nome }}</b>
+        <small>{{ n.min }}+ interações</small>
+        <ion-icon *ngIf="alcancou(n)" class="exp-ok" name="checkmark-circle"></ion-icon>
+      </li>
+    </ul>
+
+    <h3>O que conta como interação</h3>
+    <ul class="exp-conta">
+      <li *ngFor="let c of comoConta"><ion-icon [name]="c.icone"></ion-icon> {{ c.txt }}</li>
+    </ul>
+    <p class="exp-nota">O selo é do CONNECT: soma as interações de todos os eventos que a pessoa participou — shows, palestras e humor.</p>
+  </section>
+</div>

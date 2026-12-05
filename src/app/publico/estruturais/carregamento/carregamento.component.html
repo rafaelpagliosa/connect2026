@@ -1,6 +1,6 @@
 <div class="loading" role="status" aria-live="polite" [attr.aria-label]="message">
-  <span class="cf-skel sk-titulo"></span>
-  <span class="cf-skel sk-sub"></span>
-  <span class="cf-skel sk-cartao"></span>
-  <span class="cf-skel sk-botao"></span>
+  <!-- logo com o reflexo passando -->
+  <app-logo class="loading-logo"></app-logo>
+  <span class="loading-barra" aria-hidden="true"><i></i></span>
+  <p class="loading-msg">{{ message }}</p>
 </div>

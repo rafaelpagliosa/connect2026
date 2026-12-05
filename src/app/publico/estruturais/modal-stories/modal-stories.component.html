@@ -3,11 +3,18 @@
   (pointerleave)="pausado = false">
 
   <!-- foto que não é vertical: aparece inteira, sobre um fundo desfocado dela mesma -->
-  <img *ngIf="inteira" class="sv-fundo" [src]="atual?.img" alt="" aria-hidden="true" draggable="false">
-  <img class="sv-img" [class.inteira]="inteira" [src]="atual?.img" [alt]="'Story de ' + atual?.title" draggable="false"
-    (load)="mediu($event)">
+  <ng-container *ngIf="atual?.img">
+    <img *ngIf="inteira" class="sv-fundo" [src]="atual?.img" alt="" aria-hidden="true" draggable="false">
+    <img class="sv-img" [class.inteira]="inteira" [src]="atual?.img" [alt]="'Story de ' + atual?.title" draggable="false"
+      [style.filter]="filtro" (load)="mediu($event)">
+  </ng-container>
 
-  <p *ngIf="atual?.texto" class="sv-texto">{{ atual?.texto }}</p>
+  <!-- story personalizado (fonte, cor, adesivos) ou só texto no fundo colorido -->
+  <app-story-arte *ngIf="atual?.estilo || !atual?.img; else textoSimples" class="sv-arte" [camadas]="!!atual?.img"
+    [texto]="atual?.texto" [estilo]="atual?.estilo || { fundo: 'noite' }" [evento]="evento"></app-story-arte>
+  <ng-template #textoSimples>
+    <p *ngIf="atual?.texto" class="sv-texto">{{ atual?.texto }}</p>
+  </ng-template>
 
   <div class="sv-top">
     <div class="sv-bars">
@@ -19,7 +26,7 @@
 
     <div class="sv-head">
       <span class="sv-avatar">
-        <img *ngIf="atual?.avatar || !atual?.emoji" [src]="atual?.avatar || atual?.img" alt="">
+        <img *ngIf="atual?.avatar || !atual?.emoji" [src]="atual?.avatar || atual?.img || 'assets/brand/icon.svg'" alt="">
         <span *ngIf="!atual?.avatar && atual?.emoji" class="sv-emoji">{{ atual?.emoji }}</span>
       </span>
       <span class="sv-name">{{ atual?.title }}</span>
@@ -41,8 +48,31 @@
     {{ salvando ? 'Gerando…' : 'Salvar pro Instagram' }}
   </button>
 
+  <!-- reagir (quem está vendo) -->
+  <div *ngIf="podeReagir && reagirAberto" class="sv-reagir" (pointerdown)="$event.stopPropagation()" role="group" aria-label="Reagir ao story">
+    <button *ngFor="let e of emojis; let i = index" type="button" class="sv-emoji-btn" [class.on]="minha() === e"
+      [style.animation-delay.ms]="i * 30" (click)="reagir(e, $event)" [attr.aria-label]="'Reagir com ' + e"
+      [attr.aria-pressed]="minha() === e">{{ e }}</button>
+  </div>
+
+  <!-- quem postou: vê as reações que recebeu -->
+  <div *ngIf="mostraResumo && resumo().length" class="sv-resumo" (pointerdown)="$event.stopPropagation()">
+    <span *ngFor="let r of resumo()">{{ r.emoji }} <b>{{ r.qtd }}</b></span>
+  </div>
+
+  <span *ngFor="let v of voando" class="sv-voando" [style.left.%]="v.x" aria-hidden="true">{{ v.emoji }}</span>
+
+  <!-- rodapé: CONNECT na esquerda, símbolo na direita -->
   <div class="sv-marca">
     <app-logo [claro]="true" [modo]="modo" class="sv-logo"></app-logo>
     <span *ngIf="idEvento" class="sv-evento">#{{ idEvento }}</span>
   </div>
+  <!-- bola de reações (quem vê) no canto; pra quem postou, o símbolo -->
+  <button *ngIf="podeReagir; else simbolo" type="button" class="sv-bola" [class.aberta]="reagirAberto" [class.tem]="!!minha()"
+    (click)="alternarReacoes($event)" (pointerdown)="$event.stopPropagation()"
+    [attr.aria-label]="minha() ? 'Sua reação: ' + minha() + '. Trocar' : 'Reagir ao story'" [attr.aria-expanded]="reagirAberto">
+    <span *ngIf="minha() && !reagirAberto; else iconeBola" class="sv-bola-emoji">{{ minha() }}</span>
+    <ng-template #iconeBola><ion-icon [name]="reagirAberto ? 'close' : 'happy-outline'"></ion-icon></ng-template>
+  </button>
+  <ng-template #simbolo><img class="sv-simbolo" src="assets/brand/icon.svg" alt="" aria-hidden="true" draggable="false"></ng-template>
 </div>

@@ -81,13 +81,13 @@
     background: var(--cf-grad);
     border-color: transparent;
     color: var(--cf-on-grad);
-    box-shadow: 0 0 0 4px rgba(0, 198, 255, .2), 0 10px 30px rgba(0, 198, 255, .45);
+    box-shadow: var(--cf-shadow);
   }
 }
 
 .mesa-num {
   font-family: var(--cf-font-display);
-  font-weight: 800;
+  font-weight: 700;
   font-size: 20px;
   line-height: 1;
 }
@@ -105,7 +105,7 @@
   background: var(--cf-surface-2);
   color: var(--cf-text);
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 700;
   text-transform: uppercase;
   box-shadow: 0 2px 8px rgba(0, 0, 0, .3);
 
@@ -184,7 +184,7 @@
   flex-direction: column;
   gap: 14px;
   padding: 10px 18px calc(20px + env(safe-area-inset-bottom));
-  border-radius: 28px 28px 0 0;
+  border-radius: var(--cf-radius-lg) 28px 0 0;
   background: var(--cf-surface);
   border: 1px solid var(--cf-border);
   border-bottom: 0;
@@ -255,3 +255,61 @@
   from { opacity: 0; }
   to { opacity: 1; }
 }
+
+// ---------------------------------------------------------------- garçom
+.garcom {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius-lg);
+  background: var(--cf-surface);
+}
+
+.garcom-ic {
+  display: grid;
+  place-items: center;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cf-surface-2);
+  color: var(--cf-primary);
+  font-size: 20px;
+
+  &.vindo {
+    background: var(--cf-primary);
+    color: var(--cf-on-primary);
+    animation: garcomPulso 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes garcomPulso {
+  50% { box-shadow: 0 0 0 8px transparent, 0 0 0 4px var(--cf-border-strong); }
+}
+
+.garcom-txt {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+
+  b { font-size: 14.5px; font-weight: 600; color: var(--cf-text); }
+  small { font-size: 12.5px; color: var(--cf-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.garcom .cf-btn { flex-shrink: 0; gap: 6px; }
+
+.garcom-motivos {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 4px 0 14px;
+
+  .cf-chip { cursor: pointer; border: 1px solid var(--cf-border); }
+}
+
+.opcional { font-weight: 400; color: var(--cf-muted); }
+
+.garcom-enviar { margin-top: 14px; gap: 8px; }

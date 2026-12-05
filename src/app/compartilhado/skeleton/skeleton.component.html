@@ -1,40 +1,28 @@
-<div class="sk" [class]="'sk sk--' + tipo" role="status" aria-label="Carregando">
-  <ng-container [ngSwitch]="tipo">
-
-    <!-- lista: avatar + 2 linhas -->
-    <ng-container *ngSwitchCase="'lista'">
-      <div *ngFor="let i of lista" class="sk-linha-item">
-        <span class="cf-skel sk-avatar"></span>
-        <span class="sk-textos">
-          <span class="cf-skel sk-txt" [style.width]="largura(i, 45)"></span>
-          <span class="cf-skel sk-txt sk-txt--fino" [style.width]="largura(i + 2, 30)"></span>
-        </span>
-      </div>
-    </ng-container>
-
-    <!-- grade: quadrados (fotos) -->
-    <div *ngSwitchCase="'grade'" class="sk-grade">
-      <span *ngFor="let i of lista" class="cf-skel sk-quadrado"></span>
-    </div>
-
-    <!-- post: cabeçalho + imagem + legenda -->
-    <ng-container *ngSwitchCase="'post'">
-      <div *ngFor="let i of lista" class="sk-post">
-        <div class="sk-post-topo">
-          <span class="cf-skel sk-avatar sk-avatar--p"></span>
-          <span class="cf-skel sk-txt" style="width: 40%"></span>
-        </div>
-        <span class="cf-skel sk-imagem"></span>
-        <span class="cf-skel sk-txt" [style.width]="largura(i, 55)"></span>
-        <span class="cf-skel sk-txt sk-txt--fino" style="width: 35%"></span>
-      </div>
-    </ng-container>
-
-    <!-- chat: balões -->
-    <ng-container *ngSwitchCase="'chat'">
-      <div *ngFor="let i of lista" class="sk-balao-linha" [class.dir]="i % 3 === 2">
-        <span class="cf-skel sk-balao" [style.width]="largura(i, 40)"></span>
-      </div>
-    </ng-container>
-  </ng-container>
+<!-- Carregando: as correntes do CONNECT (uma cor só) se soltando e se encaixando, com a faixa de brilho passando -->
+<div class="spin" [class.spin--compacto]="tipo === 'lista' && itens <= 3" role="status" aria-live="polite">
+  <svg class="spin-simbolo" viewBox="-130 -130 260 260" aria-hidden="true">
+    <defs>
+      <!-- faixa de brilho (mesmas cores do logo; seguem a cor da aparência) -->
+      <linearGradient [attr.id]="idGrad" x1="-130" y1="0" x2="130" y2="0" gradientUnits="userSpaceOnUse">
+        <stop offset="0" stop-color="#fff" stop-opacity="0" />
+        <stop offset=".38" class="r1" stop-opacity="0" />
+        <stop offset=".46" class="r1" />
+        <stop offset=".54" class="r2" />
+        <stop offset=".62" class="r2" stop-opacity="0" />
+        <stop offset="1" stop-color="#fff" stop-opacity="0" />
+        <animateTransform attributeName="gradientTransform" type="translate" values="-260 0; 260 0" dur="1.8s" repeatCount="indefinite" />
+      </linearGradient>
+    </defs>
+    <g fill="none" stroke-width="30" stroke-linecap="round">
+      <g class="ga">
+        <rect class="elo" x="-156" y="-46" width="196" height="92" rx="46" transform="rotate(-45 -58 0)" />
+        <rect x="-156" y="-46" width="196" height="92" rx="46" transform="rotate(-45 -58 0)" [attr.stroke]="'url(#' + idGrad + ')'" />
+      </g>
+      <g class="gb">
+        <rect class="elo" x="-40" y="-46" width="196" height="92" rx="46" transform="rotate(-45 58 0)" />
+        <rect x="-40" y="-46" width="196" height="92" rx="46" transform="rotate(-45 58 0)" [attr.stroke]="'url(#' + idGrad + ')'" />
+      </g>
+    </g>
+  </svg>
+  <span class="spin-texto">Carregando…</span>
 </div>

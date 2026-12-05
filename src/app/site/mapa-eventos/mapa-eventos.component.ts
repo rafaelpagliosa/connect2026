@@ -5,10 +5,11 @@ import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 
 import { BackendService } from '../../core/backend.service';
-import { Conta, Evento, NOMES_TIPO, dataEvento, diaCurto, situacaoEvento } from '../../core/modelos';
+import { Conta, Evento, NOMES_TIPO, TipoEvento, dataEvento, diaCurto, situacaoEvento } from '../../core/modelos';
 import { CENTRO_BRASIL, camadaMapa, iconeTipo, minhaPosicao, pino } from '../../compartilhado/mapa';
 
-type Filtro = 'todos' | 'hoje' | 'amanha' | 'fds' | 'semana' | 'data';
+type Filtro = 'todos' | 'aovivo' | 'hoje' | 'amanha' | 'fds' | 'semana' | 'data';
+type FiltroTipo = 'todos' | TipoEvento;
 
 function iso(d: Date): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -27,6 +28,9 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
 
   @ViewChild('mapa') mapaEl!: ElementRef<HTMLDivElement>;
 
+  /** Já recebeu a primeira lista (pra não mostrar "vazio" piscando). */
+  pronto = false;
+
   readonly nomesTipo = NOMES_TIPO;
   eventos: Evento[] = [];
   escolhido?: Evento;
@@ -34,7 +38,7 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
 
   private mapa?: L.Map;
   private camadaPinos = L.layerGroup();
-  private eu?: L.CircleMarker;
+  eu?: L.CircleMarker;
   private sub?: Subscription;
   private ajuste: any;
   private tamanho?: ResizeObserver;
@@ -48,7 +52,7 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
       camadaMapa(this.mapa).addTo(this.mapa);
       L.control.zoom({ position: 'bottomright' }).addTo(this.mapa);
       this.camadaPinos.addTo(this.mapa);
-      this.mapa.on('click', () => this.zone.run(() => this.escolhido = undefined));
+      this.mapa.on('click', () => this.zone.run(() => this.fecharCartao()));
       // o mapa nasce dentro de telas que ainda estão montando/animando:
       // sempre que o tamanho do mapa mudar, ele se reajusta
       this.tamanho = new ResizeObserver(() => this.mapa?.invalidateSize());
@@ -59,6 +63,8 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
     let primeira = true;
     this.sub = this.backend.aoVivo(() => this.proximos()).subscribe(lista => {
       this.eventos = lista;
+      this.pronto = true;
+      if (this.escolhido && !lista.some(e => e.codigo === this.escolhido!.codigo)) this.escolhido = undefined;
       this.desenhar(primeira);
       if (lista.length) primeira = false;
     });
@@ -74,13 +80,41 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
   }
 
   // ------------------------------------------------------- filtro de datas
-  readonly filtros: { id: Filtro; rotulo: string }[] = [
-    { id: 'todos', rotulo: 'Todos' },
-    { id: 'hoje', rotulo: 'Hoje' },
+  readonly filtros: { id: Filtro; rotulo: string; icone?: string }[] = [
+    { id: 'todos', rotulo: 'Todos', icone: 'apps-outline' },
+    { id: 'aovivo', rotulo: 'Ao vivo' },
+    { id: 'hoje', rotulo: 'Hoje', icone: 'sunny-outline' },
     { id: 'amanha', rotulo: 'Amanhã' },
-    { id: 'fds', rotulo: 'Fim de semana' },
+    { id: 'fds', rotulo: 'Fim de semana', icone: 'sparkles-outline' },
     { id: 'semana', rotulo: 'Próximos 7 dias' },
   ];
+  readonly tipos: { id: FiltroTipo; rotulo: string; icone: string }[] = [
+    { id: 'todos', rotulo: 'Tudo', icone: 'grid-outline' },
+    { id: 'show', rotulo: 'Shows', icone: 'musical-notes' },
+    { id: 'palestra', rotulo: 'Palestras', icone: 'mic' },
+    { id: 'humor', rotulo: 'Humor', icone: 'happy' },
+  ];
+  tipo: FiltroTipo = 'todos';
+
+  escolherTipo(t: FiltroTipo): void {
+    this.tipo = t;
+    this.aplicarFiltro();
+  }
+
+  limparFiltros(): void {
+    this.tipo = 'todos';
+    this.escolherFiltro('todos');
+  }
+
+  /** Ao vivo agora (aberto hoje e com o "no ar" ligado). */
+  noAr(e: Evento): boolean {
+    return e.aoVivo && situacaoEvento(e) === 'aberto';
+  }
+
+  get qtdAoVivo(): number {
+    return this.eventos.filter(e => this.noAr(e)).length;
+  }
+
   filtro: Filtro = 'todos';
   /** 'AAAA-MM-DD' quando a pessoa escolhe um dia */
   dataEscolhida = '';
@@ -137,6 +171,8 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
         return s === 'aberto' || s === 'antes';
       })
       .filter(e => !faixa || (!!e.data && e.data >= faixa[0] && e.data <= faixa[1]))
+      .filter(e => this.filtro !== 'aovivo' || this.noAr(e))
+      .filter(e => this.tipo === 'todos' || e.tipo === this.tipo)
       .sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
   }
 
@@ -157,10 +193,16 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
     }
   }
 
+  /** Tocou no pino: destaca, centraliza e abre o cartão. */
   escolher(e: Evento): void {
     this.escolhido = e;
     this.desenhar(false);
-    this.mapa?.panTo([e.lat!, e.lng!]);
+    this.mapa?.flyTo([e.lat!, e.lng!], Math.max(this.mapa.getZoom(), 13), { duration: .6 });
+  }
+
+  fecharCartao(): void {
+    this.escolhido = undefined;
+    this.desenhar(false);
   }
 
   dono(e: Evento): Conta | undefined {
@@ -181,7 +223,7 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
       const p = await minhaPosicao();
       if (!this.mapa) return;
       this.eu?.remove();
-      this.eu = L.circleMarker([p.lat, p.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#00c6ff', fillOpacity: 1 }).addTo(this.mapa);
+      this.eu = L.circleMarker([p.lat, p.lng], { radius: 8, color: '#fff', weight: 3, fillColor: '#00c6ff', fillOpacity: 1, className: 'cf-eu-ponto' }).addTo(this.mapa);
       this.mapa.setView([p.lat, p.lng], 13);
     } catch (e: any) {
       this.aviso = e.message;

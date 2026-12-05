@@ -1,11 +1,46 @@
 .loading {
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  padding-top: 12px;
+  align-items: center;
+  gap: 18px;
+  padding: 22vh 24px 0;
 }
 
-.sk-titulo { width: 70%; height: 30px; border-radius: 10px; }
-.sk-sub { width: 90%; height: 14px; border-radius: 7px; }
-.sk-cartao { width: 100%; height: 150px; border-radius: 22px; margin-top: 8px; }
-.sk-botao { width: 100%; height: 48px; border-radius: 14px; }
+.loading-logo {
+  height: 54px;
+  animation: carrSurge .6s cubic-bezier(.2, .8, .2, 1) both;
+}
+
+.loading-barra {
+  position: relative;
+  width: 120px;
+  height: 3px;
+  overflow: hidden;
+  border-radius: 3px;
+  background: var(--cf-surface-2);
+
+  i {
+    position: absolute;
+    inset: 0;
+    width: 45%;
+    border-radius: 3px;
+    background: var(--cf-grad);
+    animation: carrBarra 1.3s cubic-bezier(.65, 0, .35, 1) infinite;
+  }
+}
+
+.loading-msg {
+  margin: 0;
+  font-size: 14px;
+  color: var(--cf-muted);
+  text-align: center;
+}
+
+@keyframes carrSurge {
+  from { opacity: 0; transform: translateY(10px) scale(.97); }
+}
+
+@keyframes carrBarra {
+  0% { transform: translateX(-100%); }
+  100% { transform: translateX(225%); }
+}

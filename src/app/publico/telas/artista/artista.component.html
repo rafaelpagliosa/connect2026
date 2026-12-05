@@ -78,10 +78,57 @@
   <app-footer></app-footer>
 </div>
 
-<app-modal-stories *ngIf="storyAberto !== null && storyAberto >= 0" appFechaNoVoltar (voltar)="storyAberto = null" [stories]="fotosComoStories" [startIndex]="storyAberto"
-  [idEvento]="id" (fechar)="storyAberto = null"></app-modal-stories>
+<!-- Publicações abertas: lista no estilo do feed do Instagram, começando pela tocada -->
+<div *ngIf="postsAbertos && dono" class="posts-tela" appFechaNoVoltar (voltar)="postsAbertos = false" role="dialog" aria-modal="true" aria-label="Publicações">
+  <header class="posts-topo">
+    <button type="button" class="posts-voltar" (click)="postsAbertos = false" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="posts-titulo">
+      <small>{{ dono.handle }}</small>
+      <b>Publicações</b>
+    </div>
+    <span></span>
+  </header>
+
+  <div class="posts-lista" #listaPosts>
+    <article *ngFor="let pub of publicacoes" class="cf-post" [id]="'post-' + pub.id">
+      <header class="cf-post-head">
+        <span class="cf-avatar">
+          <img *ngIf="dono.foto" [src]="dono.foto" alt="">
+          <span *ngIf="!dono.foto" class="cf-avatar-ini">{{ dono.emoji || inicial(dono.nome) }}</span>
+        </span>
+        <div class="cf-post-author">
+          <span class="cf-post-name">{{ dono.nome }} <ion-icon class="cf-verified" name="checkmark-circle"></ion-icon></span>
+          <span class="cf-post-meta">{{ papel }} · {{ pub.criadoEm | tempo }}</span>
+        </div>
+      </header>
+
+      <div *ngIf="pub.imagem" class="post-media" (dblclick)="curtirDuplo(pub)">
+        <img appProporcao [src]="pub.imagem" alt="">
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+      <div *ngIf="!pub.imagem" class="post-cartaz" (dblclick)="curtirDuplo(pub)">
+        <p>{{ pub.texto }}</p>
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+
+      <div class="cf-post-actions">
+        <button type="button" class="cf-action" [class.on]="curti(pub)" (click)="curtir(pub)" [attr.aria-pressed]="curti(pub)" aria-label="Curtir">
+          <ion-icon [name]="curti(pub) ? 'heart' : 'heart-outline'"></ion-icon>
+        </button>
+        <button *ngIf="evento?.tipo === 'show'" type="button" class="cf-action" (click)="presenteAberto = true" aria-label="Mandar presente">
+          <ion-icon name="gift-outline"></ion-icon>
+        </button>
+      </div>
+
+      <div class="cf-post-body">
+        <b>{{ pub.curtidas.length }} {{ pub.curtidas.length === 1 ? 'curtida' : 'curtidas' }}</b><br>
+        <ng-container *ngIf="pub.imagem && pub.texto"><b>{{ dono.nome }}</b> {{ pub.texto }}</ng-container>
+      </div>
+    </article>
+  </div>
+</div>
 
 <app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories"
-  [idEvento]="id" [modo]="evento?.tipo || ''" (visto)="marcarVisto($event)" (fechar)="storiesAbertos = null"></app-modal-stories>
+  [idEvento]="id" [modo]="evento?.tipo || ''" alvo="story" (visto)="marcarVisto($event)" (fechar)="storiesAbertos = null"></app-modal-stories>
 
 <app-presentes *ngIf="presenteAberto" [idEvento]="id" (fechar)="fecharPresente()"></app-presentes>
