@@ -33,6 +33,8 @@ import { CarregamentoComponent } from './estruturais/carregamento/carregamento.c
 import { FooterComponent } from './estruturais/footer/footer.component';
 import { HeaderComponent } from './estruturais/header/header.component';
 import { PresentesComponent } from './estruturais/presentes/presentes.component';
+import { PresenteFlutuanteComponent } from './estruturais/presente-flutuante/presente-flutuante.component';
+import { ReacoesAoVivoComponent } from './estruturais/reacoes-ao-vivo/reacoes-ao-vivo.component';
 import { RespostaRapidaComponent } from './estruturais/resposta-rapida/resposta-rapida.component';
 
 import { JoguinhosComponent } from './estruturais/joguinhos/joguinhos.component';
@@ -62,6 +64,8 @@ import { JoguinhosComponent } from './estruturais/joguinhos/joguinhos.component'
     FooterComponent,
     HeaderComponent,
     PresentesComponent,
+    PresenteFlutuanteComponent,
+    ReacoesAoVivoComponent,
     RespostaRapidaComponent,
     PerfilPessoaComponent,
     MensagensComponent,

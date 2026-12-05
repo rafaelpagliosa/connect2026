@@ -214,6 +214,15 @@ export class GerenciarComponent implements OnInit, OnDestroy {
       });
       this.totaisPresentes = [...tot.values()].sort((a, b) => b.qtd - a.qtd);
     }
+    if (this.evento.tipo === 'palestra' || this.evento.tipo === 'show') {
+      // reações (chat da palestra / recados do show) sobem na tela do artista
+      for (const r of this.backend.reacoesRecentes(c, 20)) {
+        if (this.reacoesVistas.has(r.id)) continue;
+        this.reacoesVistas.add(r.id);
+        if (!this.primeiraLevaReacoes) this.soltarReacao(r.emoji);
+      }
+      this.primeiraLevaReacoes = false;
+    }
     if (this.evento.tipo === 'palestra') {
       this.mensagens = this.backend.mensagens(c);
       this.enquetes = this.backend.enquetes(c);
@@ -532,6 +541,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   // ----------------------------------------------------------- evento
   // ---------------------------------------------------- finalizar evento
   finalizando = false;
+  /** Relatório completo aberto (tela cheia). */
+  relatorioAberto = false;
 
   get resumo() {
     return this.backend.resumoEvento(this.codigo);
@@ -703,6 +714,24 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   enviarAtalho(t: string): void {
     if (!this.conta) return;
     this.backend.enviarEquipe(this.codigo, this.conta, t);
+  }
+
+  // ------------------------------------------------- reações do chat (palestra)
+  reacoesVoando: { id: number; emoji: string; x: number; dur: number }[] = [];
+  private reacoesVistas = new Set<string>();
+  private primeiraLevaReacoes = true;
+  private seqReacao = 0;
+
+  private soltarReacao(emoji: string): void {
+    if (this.reacoesVoando.length > 40) return;
+    const v = { id: ++this.seqReacao, emoji, x: 8 + Math.random() * 84, dur: 2400 + Math.random() * 1200 };
+    this.reacoesVoando.push(v);
+    setTimeout(() => this.reacoesVoando = this.reacoesVoando.filter(x => x.id !== v.id), v.dur + 50);
+  }
+
+  /** Reações dos últimos 60 s (contador no topo do chat). */
+  get reacoesMinuto(): number {
+    return this.codigo ? this.backend.reacoesRecentes(this.codigo, 60).length : 0;
   }
 
   // ------------------------------------------------- recados: em forma de conversa

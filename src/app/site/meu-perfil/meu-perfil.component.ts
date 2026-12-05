@@ -187,18 +187,25 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
       if (h.length < 3) { this.erroHandle = 'Use pelo menos 3 letras ou números.'; return; }
       if (!await this.backend.handleDisponivel(h)) { this.erroHandle = `O @${h} já está em uso.`; return; }
     }
+    const dados = {
+      nome,
+      handle: h || undefined,
+      bio: this.rascunho.bio.trim(),
+      ...(this.fotoMudou ? { foto: this.rascunho.foto || '' } : {}),
+    };
+    // a tela já mostra o perfil novo; o banco grava por trás (a foto sobe sem travar)
+    const antes = this.perfil;
+    this.perfil = { ...(this.perfil || {}), ...dados } as PerfilSalvo;
+    this.editando = false;
+    this.envio.enviado('Perfil atualizado', { icone: 'person-circle' });
     this.salvando = true;
     try {
-      await this.backend.salvarPerfilSalvo({
-        nome,
-        handle: h || undefined,
-        bio: this.rascunho.bio.trim(),
-        ...(this.fotoMudou ? { foto: this.rascunho.foto || '' } : {}),
-      });
-      this.perfil = await this.backend.meuPerfilSalvo();
-      this.editando = false;
-      this.envio.enviado('Perfil atualizado', { icone: 'person-circle' });
+      await this.backend.salvarPerfilSalvo(dados);
+      const doBanco = await this.backend.meuPerfilSalvo();
+      if (doBanco) this.perfil = doBanco;
     } catch (e: any) {
+      this.perfil = antes;
+      this.editando = true;
       if (/@/.test(e?.message || '')) this.erroHandle = e.message;
       else (await this.toast.create({ message: e?.message || 'Não deu pra salvar.', duration: 2400, position: 'top' })).present();
     } finally {
@@ -248,6 +255,7 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
 
   // ------------------------------------------------------------ aparência
   ap: Aparencia = this.aparencia.valor;
+  get celularBasico(): boolean { return this.aparencia.celularBasico; }
   readonly cores = Object.entries(CORES).map(([id, c]) => ({ id: id as CorDestaque, nome: c.nome, cor: `linear-gradient(135deg, ${c.grad[0]}, ${c.grad[1]})` }));
   readonly temas: { id: TemaEscolha; nome: string; icone: string }[] = [
     { id: 'dark', nome: 'Escuro', icone: 'moon-outline' },

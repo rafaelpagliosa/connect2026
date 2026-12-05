@@ -341,7 +341,7 @@
     <article *ngFor="let pub of publicacoes" class="cf-post">
       <header class="cf-post-head">
         <button type="button" class="cf-avatar avatar-btn" (click)="abrirAutor(pub)" [attr.aria-label]="'Perfil de ' + autor(pub)?.nome">
-          <img *ngIf="autor(pub)?.foto" [src]="autor(pub)?.foto" alt="">
+          <img *ngIf="autor(pub)?.foto" [src]="autor(pub)?.foto" alt="" loading="lazy">
           <span *ngIf="!autor(pub)?.foto" class="cf-avatar-ini">{{ autor(pub)?.emoji || inicial(autor(pub)?.nome) }}</span>
         </button>
         <div class="cf-post-author">
@@ -358,7 +358,7 @@
 
       <!-- com imagem -->
       <div *ngIf="pub.imagem" class="post-media" (dblclick)="curtirDuplo(pub)">
-        <img appProporcao [src]="pub.imagem" alt="">
+        <img appProporcao [src]="pub.imagem" alt="" loading="lazy" decoding="async">
         <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
       </div>
 

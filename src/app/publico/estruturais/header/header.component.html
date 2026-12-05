@@ -18,10 +18,12 @@
   </ng-template>
   <ng-template #vazio><span></span></ng-template>
 
-  <!-- Dentro do evento: mensagens privadas + presente pro artista. Na entrada: modo escuro/claro. -->
+  <!-- Dentro do evento: notificações + mensagens privadas. Na entrada: modo escuro/claro. -->
   <span *ngIf="!isInicioRoute && idEvento; else temaBtn" class="header-acoes">
-    <button *ngIf="ehShow && temPresentes" type="button" class="header-btn" (click)="presenteAberto = true" aria-label="Mandar presente pro artista">
-      <ion-icon name="gift-outline"></ion-icon>
+    <button type="button" class="header-btn" (click)="abrirNotificacoes()"
+      [attr.aria-label]="notifNaoLidas ? 'Notificações, ' + notifNaoLidas + ' novas' : 'Notificações'">
+      <ion-icon [name]="notifNaoLidas ? 'notifications' : 'notifications-outline'"></ion-icon>
+      <span *ngIf="notifNaoLidas" class="header-badge">{{ notifNaoLidas > 9 ? '9+' : notifNaoLidas }}</span>
     </button>
     <button *ngIf="temPrivado || temDoArtista" type="button" class="header-btn" (click)="irParaMensagens()"
       [attr.aria-label]="naoLidas ? 'Mensagens, ' + naoLidas + ' novas' : 'Mensagens'">
@@ -49,6 +51,32 @@
 </div>
 
 <app-presentes *ngIf="presenteAberto" [idEvento]="idEvento" (fechar)="presenteAberto = false"></app-presentes>
+
+<!-- presente pro artista: botão flutuante (arrasta pra mudar de lugar) -->
+<app-presente-flutuante *ngIf="!isInicioRoute && idEvento && ehShow && temPresentes && !finalizado"
+  (abrir)="presenteAberto = true"></app-presente-flutuante>
+
+<!-- notificações -->
+<div *ngIf="notifAberta" class="nt-fundo" (click)="notifAberta = false" appFechaNoVoltar (voltar)="notifAberta = false">
+  <section class="nt" role="dialog" aria-modal="true" aria-label="Notificações" (click)="$event.stopPropagation()">
+    <header class="nt-topo">
+      <b>Notificações</b>
+      <button type="button" class="nt-x" (click)="notifAberta = false" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    </header>
+    <div class="nt-lista">
+      <button *ngFor="let n of notificacoes" type="button" class="nt-item" [class.nova]="!n.lida" (click)="abrirNotificacao(n)">
+        <span class="nt-ic" [class]="'nt-ic c-' + n.cor"><ion-icon [name]="n.icone"></ion-icon></span>
+        <span class="nt-txt"><span>{{ n.texto }}</span><small>{{ n.quando | tempo }}</small></span>
+        <i *ngIf="!n.lida" class="nt-ponto" aria-label="nova"></i>
+      </button>
+      <div *ngIf="!notificacoes.length" class="nt-vazio">
+        <span class="nt-vazio-ic"><ion-icon name="notifications-outline"></ion-icon></span>
+        <b>Nada por aqui ainda</b>
+        <span>Quando tocarem seu pedido, curtirem seu recado ou o artista postar, aparece aqui.</span>
+      </div>
+    </div>
+  </section>
+</div>
 
 <!-- Resposta rápida (Sim/Não) abre sozinha em qualquer tela da palestra/humor -->
 <app-resposta-rapida *ngIf="!isInicioRoute && idEvento && tipo && tipo !== 'show'" [codigo]="idEvento"></app-resposta-rapida>

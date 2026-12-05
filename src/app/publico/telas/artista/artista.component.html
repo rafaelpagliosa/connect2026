@@ -12,7 +12,7 @@
         </span>
         <div class="cf-profile-stats">
           <div><b>{{ publicacoes.length }}</b><span>posts</span></div>
-          <div><b>{{ curtidasTotais }}</b><span>curtidas</span></div>
+          <div><b>{{ seguidores }}</b><span>{{ seguidores === 1 ? 'seguidor' : 'seguidores' }}</span></div>
           <div><b>{{ numeroDestaque }}</b><span>{{ rotuloDestaque }}</span></div>
         </div>
       </div>
@@ -30,6 +30,12 @@
           <ion-icon [name]="r.icone"></ion-icon>
         </a>
       </div>
+
+      <!-- seguir: aparece quando ele marcar o próximo evento -->
+      <button *ngIf="!souDono" type="button" class="cf-btn cf-btn--block seguir-btn" [class.seguindo]="sigo" (click)="alternarSeguir()">
+        <ion-icon [name]="sigo ? 'checkmark' : 'person-add'"></ion-icon> {{ sigo ? 'Seguindo' : 'Seguir' }}
+      </button>
+      <p *ngIf="!souDono && !sigo" class="seguir-dica">Siga pra ver os próximos eventos de {{ dono.nome }} no mapa.</p>
 
       <div class="cf-profile-actions">
         <ng-container *ngIf="evento?.tipo === 'show'">

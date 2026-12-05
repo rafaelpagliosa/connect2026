@@ -357,3 +357,17 @@
     span { transform: translateX(18px); }
   }
 }
+
+.cfg-sugestao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  color: var(--cf-accent-text);
+  font-size: 11.5px;
+  font-weight: 700;
+}

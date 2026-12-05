@@ -55,7 +55,7 @@ export class PresentesComponent implements OnInit, OnDestroy {
       return;
     }
 
-    this.chuva = Array.from({ length: 18 }, () => ({
+    this.chuva = document.body.classList.contains('cf-leve') ? [] : Array.from({ length: 18 }, () => ({
       x: 4 + Math.random() * 88,
       delay: Math.random() * 700,
       dur: 1600 + Math.random() * 900,

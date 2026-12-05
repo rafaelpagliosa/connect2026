@@ -82,7 +82,7 @@ const R: Record<Recurso, InfoRecurso> = {
 /** Recursos de cada tipo de evento (na ordem em que aparecem pro dono). */
 export const RECURSOS_POR_TIPO: Record<TipoEvento, InfoRecurso[]> = {
   show: [R.pedidos, R.recados, R.presentes, R.fotos, R.mesas, R.sorteio, R.privado, R.semaforo],
-  palestra: [R.chat, R.enquetes, R.rapida, R.sorteio, R.privado, R.semaforo],
+  palestra: [R.chat, R.enquetes, R.rapida, R.sorteio, R.privado],
   humor: [R.reacoes, R.temas, R.rapida, R.sorteio, R.privado, R.semaforo],
 };
 
@@ -95,7 +95,8 @@ export const RECURSO_DA_ROTA: Record<string, Recurso> = {
 /** O recurso está ligado nesse evento? (padrão: ligado) */
 export function recursoLigado(ev: Evento | undefined | null, r: Recurso): boolean {
   // o semáforo é o único que vem DESLIGADO: só aparece se o artista ligar
-  if (r === 'semaforo') return ev?.recursos?.semaforo === true;
+  // (e não existe na palestra)
+  if (r === 'semaforo') return ev?.tipo !== 'palestra' && ev?.recursos?.semaforo === true;
   return ev?.recursos?.[r] !== false;
 }
 

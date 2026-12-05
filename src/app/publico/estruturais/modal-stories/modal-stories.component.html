@@ -19,7 +19,7 @@
   <div class="sv-top">
     <div class="sv-bars">
       <span *ngFor="let s of stories; let i = index" class="sv-bar" [class.done]="i < currentIndex">
-        <span *ngIf="i === currentIndex" class="sv-fill" [class.paused]="pausado"
+        <span *ngIf="i === currentIndex" class="sv-fill" [class.paused]="pausado || denunciando"
           [style.animation-duration.ms]="duracaoMs" (animationend)="nextImage()"></span>
       </span>
     </div>
@@ -31,6 +31,10 @@
       </span>
       <span class="sv-name">{{ atual?.title }}</span>
       <span class="sv-time">{{ atual?.criadoEm ? (atual?.criadoEm | tempo) : 'agora' }}</span>
+      <button *ngIf="alvo === 'foto' && atual?.autorId && !atual?.meu" type="button" class="sv-close sv-denunciar"
+        (click)="pausado = true; denunciando = true" (pointerdown)="$event.stopPropagation()" aria-label="Denunciar foto">
+        <ion-icon name="flag-outline"></ion-icon>
+      </button>
       <button type="button" class="sv-close" (click)="closeDialog()" (pointerdown)="$event.stopPropagation()"
         aria-label="Fechar">
         <ion-icon name="close"></ion-icon>
@@ -76,3 +80,6 @@
   </button>
   <ng-template #simbolo><img class="sv-simbolo" src="assets/brand/icon.svg" alt="" aria-hidden="true" draggable="false"></ng-template>
 </div>
+
+<app-denunciar *ngIf="denunciando && atual" [codigo]="idEvento" tipo="foto" [denunciado]="atual.autorId || ''" [denunciadoNome]="atual.title"
+  [alvoId]="'' + atual.id" [alvoTexto]="atual.img" (bloqueou)="closeDialog()" (fechar)="denunciando = false; pausado = false"></app-denunciar>

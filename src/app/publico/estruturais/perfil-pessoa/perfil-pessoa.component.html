@@ -15,7 +15,7 @@
       <span class="cf-avatar pp-avatar">
         <img *ngIf="pessoa?.foto" [src]="pessoa?.foto" [alt]="'Foto de ' + nomeExibido">
         <span *ngIf="!pessoa?.foto" class="cf-avatar-ini" [class.emoji]="pessoa?.emoji">{{ pessoa?.emoji || inicial }}</span>
-        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo>
+        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo><app-online [codigo]="codigo" [pessoa]="pessoaId"></app-online>
       </span>
       <h2>{{ nomeExibido }} <span *ngIf="souEu" class="cf-chip cf-chip--grad">você</span></h2>
       <span *ngIf="pessoa?.handle" class="pp-handle">&#64;{{ pessoa?.handle }}</span>
@@ -33,7 +33,7 @@
       <ion-icon name="paper-plane"></ion-icon> Mandar mensagem
     </button>
     <p *ngIf="!souEu && bloqueada" class="pp-bloqueada">
-      <ion-icon name="ban-outline"></ion-icon> Você bloqueou essa pessoa no privado.
+      <ion-icon name="ban-outline"></ion-icon> Você bloqueou essa pessoa: recados, fotos e mensagens dela não aparecem pra você.
       <button type="button" class="pp-link" (click)="conversar()">Ver conversa</button>
     </p>
 
@@ -49,5 +49,18 @@
       <ng-container *ngIf="souEu">Coloque suas redes em <b>Perfil → Editar perfil</b> pra galera te achar.</ng-container>
       <ng-container *ngIf="!souEu">{{ nomeExibido }} ainda não colocou redes sociais.</ng-container>
     </p>
+
+    <!-- segurança: bloquear e denunciar -->
+    <div *ngIf="!souEu" class="pp-seguranca">
+      <button type="button" class="pp-seg" (click)="alternarBloqueio()">
+        <ion-icon [name]="bloqueada ? 'lock-open-outline' : 'ban-outline'"></ion-icon> {{ bloqueada ? 'Desbloquear' : 'Bloquear' }}
+      </button>
+      <button type="button" class="pp-seg perigo" (click)="denunciando = true">
+        <ion-icon name="flag-outline"></ion-icon> Denunciar
+      </button>
+    </div>
   </section>
 </div>
+
+<app-denunciar *ngIf="denunciando" [codigo]="codigo" tipo="pessoa" [denunciado]="pessoaId" [denunciadoNome]="nomeExibido"
+  [podeBloquear]="!bloqueada" (fechar)="denunciando = false"></app-denunciar>

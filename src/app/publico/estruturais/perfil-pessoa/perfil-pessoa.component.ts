@@ -5,6 +5,7 @@ import { REDES } from '../../../core/exemplos';
 import { Participante, recursoLigado } from '../../../core/modelos';
 import { Router } from '@angular/router';
 import { SessaoService } from '../../../core/sessao.service';
+import { EnvioService } from '../../../core/envio.service';
 
 /**
  * Perfil rápido de alguém do evento (abre ao tocar no nome ou na foto da pessoa):
@@ -25,7 +26,22 @@ export class PerfilPessoaComponent implements OnChanges {
   @Input() nome = '';
   @Output() fechar = new EventEmitter<void>();
 
-  constructor(private backend: BackendService, private sessao: SessaoService, private router: Router) { }
+  constructor(private backend: BackendService, private sessao: SessaoService, private router: Router, private envio: EnvioService) { }
+
+  denunciando = false;
+
+  /** Bloqueia (some tudo da pessoa pra você e ela não te manda mensagem) ou desbloqueia. */
+  async alternarBloqueio(): Promise<void> {
+    const bloquear = !this.bloqueada;
+    try {
+      await this.backend.bloquearNoPrivado(String(this.codigo), this.pessoaId, bloquear);
+      this.envio.aviso(bloquear ? `${this.nomeExibido} foi bloqueado(a)` : `${this.nomeExibido} foi desbloqueado(a)`, 'sucesso', {
+        acao: { texto: 'Desfazer', fazer: () => this.backend.bloquearNoPrivado(String(this.codigo), this.pessoaId, !bloquear).catch(() => undefined) },
+      });
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu agora. Tente de novo.', 'erro');
+    }
+  }
 
   pessoa?: Participante;
   redes: { id: string; nome: string; icone: string; valor: string; link: string }[] = [];

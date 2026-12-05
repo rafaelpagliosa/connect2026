@@ -27,6 +27,8 @@
           <span *ngIf="f.id === 'aovivo'" class="cf-live-dot"></span>
           <ion-icon *ngIf="f.icone" [name]="f.icone"></ion-icon>{{ f.rotulo }}
         </button>
+        <button *ngIf="sigoAlguem" type="button" class="filtro" [class.on]="filtro === 'seguindo'" (click)="escolherFiltro('seguindo')"
+          [attr.aria-pressed]="filtro === 'seguindo'"><ion-icon name="heart"></ion-icon>Seguindo</button>
         <label class="filtro filtro-data" [class.on]="filtro === 'data'">
           <ion-icon name="calendar-outline"></ion-icon> {{ rotuloData }}
           <input type="date" [(ngModel)]="dataEscolhida" (ngModelChange)="escolheuData()" [min]="hojeIso" aria-label="Escolher data">
@@ -61,14 +63,36 @@
             <ng-container *ngIf="!noAr(e)"><ion-icon [name]="icone(e)"></ion-icon> {{ nomesTipo[e.tipo] }}</ng-container>
           </span>
           <b>{{ e.titulo }}</b>
-          <small *ngIf="dono(e) as d" class="dono">com {{ d.nome }}</small>
+
         </span>
       </div>
       <div class="detalhes">
         <span><ion-icon name="calendar-outline"></ion-icon> {{ quando(e) || 'Data a confirmar' }}</span>
         <span *ngIf="e.local"><ion-icon name="location-outline"></ion-icon> {{ e.local }}</span>
       </div>
-      <button type="button" class="cf-btn cf-btn--block" (click)="entrar(e)">Entrar no evento <ion-icon name="arrow-forward"></ion-icon></button>
+      <!-- quem faz o evento -->
+      <div *ngIf="dono(e) as d" class="artista">
+        <span class="artista-foto">
+          <img *ngIf="d.foto; else semFoto" [src]="d.foto" alt="">
+          <ng-template #semFoto>{{ d.emoji || d.nome.charAt(0) }}</ng-template>
+        </span>
+        <span class="artista-txt">
+          <small>Quem comanda</small>
+          <b>{{ d.nome }} <ion-icon name="checkmark-circle" class="cf-verified"></ion-icon></b>
+          <span *ngIf="d.bio" class="artista-bio">{{ d.bio }}</span>
+        </span>
+        <button *ngIf="!ehMinhaConta(d.id)" type="button" class="seguir" [class.on]="sigo(d.id)" (click)="alternarSeguir(d)"
+          [attr.aria-pressed]="sigo(d.id)">{{ sigo(d.id) ? 'Seguindo' : 'Seguir' }}</button>
+      </div>
+
+      <!-- entrar só com o número que fica no local -->
+      <p class="chave"><ion-icon name="key-outline"></ion-icon>
+        <span>Pra entrar no evento você precisa do <b>número do evento</b>: ele fica no local (no telão, no QR code ou com o artista).</span></p>
+
+      <div class="acoes">
+        <a class="cf-btn como-chegar" [href]="rota(e)" target="_blank" rel="noopener"><ion-icon name="navigate"></ion-icon> Como chegar</a>
+        <button type="button" class="cf-btn cf-btn--ghost ja-tenho" (click)="jaTenhoNumero()"><ion-icon name="key"></ion-icon> Tenho o número</button>
+      </div>
     </article>
   </div>
 </div>

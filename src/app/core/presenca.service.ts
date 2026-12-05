@@ -7,6 +7,8 @@ import { SupabaseService } from './supabase.service';
 interface Sala {
   canal: RealtimeChannel;
   online$: BehaviorSubject<number>;
+  /** quem está online (id de cada pessoa) */
+  ids$: BehaviorSubject<Set<string>>;
   /** quantas telas do público estão "presentes" (o Ionic mantém várias vivas) */
   presentes: number;
   /** quantos estão olhando o contador (painel, telão, home) */
@@ -35,12 +37,15 @@ export class PresencaService {
     if (s) return s;
     const chave = this.supabase.usuarioId || 'anon-' + Math.random().toString(36).slice(2);
     const canal = this.supabase.cliente.channel('online-' + codigo, { config: { presence: { key: chave } } });
-    s = { canal, online$: new BehaviorSubject<number>(0), presentes: 0, olhando: 0, rastreando: false, nome: '' };
+    s = { canal, online$: new BehaviorSubject<number>(0), ids$: new BehaviorSubject<Set<string>>(new Set()), presentes: 0, olhando: 0, rastreando: false, nome: '' };
     const sala = s;
     canal.on('presence', { event: 'sync' }, () => {
       // cada chave = uma pessoa (mesmo com o app aberto em 2 abas)
-      const n = Object.keys(canal.presenceState()).length;
-      this.zone.run(() => sala.online$.next(n));
+      const ids = Object.keys(canal.presenceState());
+      this.zone.run(() => {
+        sala.online$.next(ids.length);
+        sala.ids$.next(new Set(ids));
+      });
     }).subscribe(status => {
       if (status === 'SUBSCRIBED' && sala.presentes > 0 && !sala.rastreando) this.rastrear(sala);
     });
@@ -81,6 +86,21 @@ export class PresencaService {
     return new Observable<number>(obs => {
       s.olhando++;
       const sub = s.online$.subscribe(obs);
+      return () => {
+        sub.unsubscribe();
+        s.olhando = Math.max(0, s.olhando - 1);
+        this.limpar(codigo, s);
+      };
+    });
+  }
+
+  /** Essa pessoa está com o evento aberto agora? (bolinha verde no avatar) */
+  estaOnline$(codigo: string, pessoaId: string): Observable<boolean> {
+    const s = this.sala(codigo);
+    if (!s || !pessoaId) return new BehaviorSubject(false);
+    return new Observable<boolean>(obs => {
+      s.olhando++;
+      const sub = s.ids$.subscribe(ids => obs.next(ids.has(pessoaId)));
       return () => {
         sub.unsubscribe();
         s.olhando = Math.max(0, s.olhando - 1);

@@ -265,3 +265,22 @@
   80% { opacity: 1; }
   100% { opacity: 0; transform: translate(-50%, -50%) scale(1); }
 }
+
+// ------------------------------------------------ seguir
+.seguir-btn {
+  margin-top: 12px;
+
+  &.seguindo {
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+    border: 1px solid var(--cf-border);
+    box-shadow: none;
+  }
+}
+
+.seguir-dica {
+  margin: 6px 0 0;
+  color: var(--cf-muted);
+  font-size: 12.5px;
+  text-align: center;
+}

@@ -1151,3 +1151,69 @@ textarea.cf-field {
     max-width: 480px;
   }
 }
+
+// ------------------------------------------------------------------ denúncias
+.menu-badge {
+  margin-left: auto;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 999px;
+  background: #f43f5e;
+  color: #fff;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.den-qtd {
+  position: relative;
+  color: #f59e0b;
+
+  b {
+    position: absolute;
+    right: -4px;
+    bottom: -4px;
+    min-width: 18px;
+    height: 18px;
+    padding: 0 4px;
+    display: grid;
+    place-items: center;
+    border-radius: 999px;
+    background: var(--cf-surface, #1a1a1a);
+    border: 1px solid currentColor;
+    font-size: 10.5px;
+  }
+
+  &.muitas { color: #f43f5e; }
+}
+
+.den-img {
+  display: block;
+  width: 96px;
+  height: 128px;
+  margin-top: 8px;
+  border-radius: 10px;
+  object-fit: cover;
+  cursor: zoom-in;
+}
+
+.den-texto {
+  margin: 8px 0 0;
+  padding: 8px 10px;
+  border-left: 3px solid #f43f5e;
+  border-radius: 6px;
+  background: rgba(244, 63, 94, .08);
+  font-size: 13.5px;
+  white-space: pre-wrap;
+  word-break: break-word;
+}
+
+.den-detalhe {
+  display: flex;
+  gap: 6px;
+  margin: 6px 0 0;
+  opacity: .8;
+  font-size: 12.5px;
+}

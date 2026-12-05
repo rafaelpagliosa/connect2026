@@ -2,6 +2,7 @@ import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import { EnvioService } from '../../../core/envio.service';
 import { BackendService } from '../../../core/backend.service';
 import { REDES } from '../../../core/exemplos';
 import { Conta, Evento, NOMES_PAPEL, Publicacao, Redes, Story } from '../../../core/modelos';
@@ -26,6 +27,7 @@ export class ArtistaComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private backend: BackendService,
+    private envioSeguir: EnvioService,
     private presenteService: PresenteService,
     private sessao: SessaoService
   ) { }
@@ -60,6 +62,31 @@ export class ArtistaComponent implements OnInit, OnDestroy {
   publicacoes: Publicacao[] = [];
   presentes: PresenteEnviado[] = [];
   numeroDestaque = 0; // pedidos / mensagens / risadas, conforme o tipo
+
+  // ------------------------------------------------ seguir
+  get sigo(): boolean {
+    return this.backend.sigo(this.dono?.id);
+  }
+
+  get seguidores(): number {
+    return this.backend.totalSeguidores(this.dono?.id);
+  }
+
+  /** É a conta do próprio artista olhando (não se segue). */
+  get souDono(): boolean {
+    return !!this.dono && this.dono.id === this.sessao.contaId;
+  }
+
+  async alternarSeguir(): Promise<void> {
+    if (!this.dono) return;
+    const seguir = !this.sigo;
+    try {
+      await this.backend.seguir(this.dono.id, seguir);
+      if (seguir) this.envioSeguir.aviso(`Seguindo ${this.dono.nome}`, 'sucesso');
+    } catch (e: any) {
+      this.envioSeguir.aviso(e?.message || 'Não deu agora. Tente de novo.', 'erro');
+    }
+  }
   curtidasTotais = 0;
   presenteAberto = false;
   /** Lista de publicações aberta (estilo feed do Instagram). */

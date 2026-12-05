@@ -4,11 +4,13 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 
+import { SessaoService } from '../../core/sessao.service';
+import { EnvioService } from '../../core/envio.service';
 import { BackendService } from '../../core/backend.service';
 import { Conta, Evento, NOMES_TIPO, TipoEvento, dataEvento, diaCurto, situacaoEvento } from '../../core/modelos';
 import { CENTRO_BRASIL, camadaMapa, iconeTipo, minhaPosicao, pino } from '../../compartilhado/mapa';
 
-type Filtro = 'todos' | 'aovivo' | 'hoje' | 'amanha' | 'fds' | 'semana' | 'data';
+type Filtro = 'todos' | 'aovivo' | 'hoje' | 'amanha' | 'fds' | 'semana' | 'data' | 'seguindo';
 type FiltroTipo = 'todos' | TipoEvento;
 
 function iso(d: Date): string {
@@ -44,7 +46,7 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
   private tamanho?: ResizeObserver;
 
   constructor(private backend: BackendService, private router: Router,
-    private nav: NavegacaoService, private zone: NgZone) { }
+    private nav: NavegacaoService, private zone: NgZone, private sessao: SessaoService, private envio: EnvioService) { }
 
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => {
@@ -173,6 +175,7 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
       .filter(e => !faixa || (!!e.data && e.data >= faixa[0] && e.data <= faixa[1]))
       .filter(e => this.filtro !== 'aovivo' || this.noAr(e))
       .filter(e => this.tipo === 'todos' || e.tipo === this.tipo)
+      .filter(e => this.filtro !== 'seguindo' || this.backend.sigo(e.donoId) || e.parceiros.some(p => this.backend.sigo(p)))
       .sort((a, b) => (a.data || '9999').localeCompare(b.data || '9999'));
   }
 
@@ -205,6 +208,30 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
     this.desenhar(false);
   }
 
+  // ------------------------------------------------ seguir
+  sigo(contaId: string): boolean {
+    return this.backend.sigo(contaId);
+  }
+
+  get sigoAlguem(): boolean {
+    return this.backend.contasQueSigo().length > 0;
+  }
+
+  ehMinhaConta(contaId: string): boolean {
+    return this.sessao.contaId === contaId;
+  }
+
+  async alternarSeguir(d: Conta): Promise<void> {
+    const seguir = !this.sigo(d.id);
+    try {
+      await this.backend.seguir(d.id, seguir);
+      if (seguir) this.envio.aviso(`Seguindo ${d.nome}: os próximos eventos aparecem em "Seguindo"`, 'sucesso');
+      if (!seguir && this.filtro === 'seguindo') this.aplicarFiltro();
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu agora. Tente de novo.', 'erro');
+    }
+  }
+
   dono(e: Evento): Conta | undefined {
     return this.backend.conta(e.donoId);
   }
@@ -231,8 +258,18 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  entrar(e: Evento): void {
-    this.router.navigate(['/evento/inicio'], { queryParams: { codigo: e.codigo } });
+  /** Não entra direto pelo mapa: a pessoa digita o número que pega no local. */
+  jaTenhoNumero(): void {
+    this.router.navigate(['/evento/inicio']);
+  }
+
+  /** Abre o app de mapas do celular com a rota até o lugar (iPhone: Mapas da Apple). */
+  rota(e: Evento): string {
+    const destino = `${e.lat},${e.lng}`;
+    const ios = /iPad|iPhone|iPod/.test(navigator.userAgent);
+    return ios
+      ? `https://maps.apple.com/?daddr=${destino}&dirflg=d`
+      : `https://www.google.com/maps/dir/?api=1&destination=${destino}`;
   }
 
   voltar(): void {

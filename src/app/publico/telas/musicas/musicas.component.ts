@@ -7,6 +7,7 @@ import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../../core/backend.service';
 import { StatusPedido, tempoRelativo } from '../../../core/modelos';
+import { EnvioService } from '../../../core/envio.service';
 import { PerfilService } from '../../services/perfil.service';
 import { ServicoMusicService } from '../../services/servico-music.service';
 
@@ -43,6 +44,7 @@ export class MusicasComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private musicService: ServicoMusicService,
     private toastController: ToastController,
+    private envio: EnvioService,
     private backend: BackendService,
     private perfilService: PerfilService
   ) { }
@@ -161,7 +163,7 @@ export class MusicasComponent implements OnInit, OnDestroy {
     if (this.jaPedi(faixa)) return;
     this.backend.pedir(this.codigo, p, faixa.title, this.nomeArtistaDe(faixa));
     this.pedidas.add(this.chave(faixa));
-    (await this.toastController.create({ message: `“${faixa.title}” foi pro ${this.artista}!`, duration: 2200 })).present();
+    this.envio.enviado('Pedido enviado!', { sub: `“${faixa.title}” foi pro ${this.artista}`, icone: 'musical-notes', img: faixa.capa });
   }
 
   /** Busca enquanto digita (com uma pausinha, pra não buscar a cada letra). */
@@ -186,12 +188,7 @@ export class MusicasComponent implements OnInit, OnDestroy {
     const n = this.listaSelecionada.length;
     this.listaSelecionada = [];
     this.modalAberto = false;
-    const toast = await this.toastController.create({
-      message: n === 1 ? 'Pedido enviado pro artista!' : `${n} pedidos enviados pro artista!`,
-      duration: 2200,
-      position: 'top',
-    });
-    toast.present();
+    this.envio.enviado(n === 1 ? 'Pedido enviado!' : `${n} pedidos enviados!`, { sub: `Já estão na fila do ${this.artista}`, icone: 'musical-notes' });
   }
 
   selecionarTipoBusca(tipo: string): void {

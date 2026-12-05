@@ -8,6 +8,7 @@ import {
   MensagemArtista, MensagemEquipe,
 } from './modelos';
 import { VERSAO_DB, criarSeed } from './seed';
+import { EnvioService } from './envio.service';
 import { SupabaseService } from './supabase.service';
 
 /**
@@ -71,8 +72,9 @@ export class BackendService {
     if (error?.code === 'P0001' && error.message) this.zone.run(() => this.recusa$.next(error.message));
   }
 
-  constructor(private zone: NgZone, private supabase: SupabaseService) {
+  constructor(private zone: NgZone, private supabase: SupabaseService, private envio: EnvioService) {
     this.db = this.ler() || criarSeed();
+    this.iniciarFila();
     this.gravar();
 
     // Tempo real entre abas
@@ -364,7 +366,9 @@ export class BackendService {
         envio.catch(() => this.envios.delete(imagem));
         if (this.envios.size > 20) this.envios.delete(this.envios.keys().next().value!);
       }
-      return await envio;
+      const link = await envio;
+      await preCarregar(link);
+      return link;
     } catch (e: any) {
       console.warn('[Supabase] imagem não subiu pro Storage (rodou o script 006?):', e?.message || e);
       return imagem;
@@ -768,7 +772,30 @@ export class BackendService {
     if (i >= 0) this.db.participantes[i] = { ...this.db.participantes[i], ...p };
     else this.db.participantes.push(p);
     this.salvar();
-    if (this.participantesNoSupabase) this.enviarParticipante(p);
+    if (!this.participantesNoSupabase) return;
+    // mostra já (foto, nome, bio…) em todas as telas, sem esperar a foto subir
+    const chave = p.codigo + '|' + p.id;
+    this.meusPendentes.set(chave, p);
+    const lista = this.participantesRemotos.get(p.codigo);
+    if (lista) this.participantesRemotos.set(p.codigo, this.comPendente(p.codigo, lista));
+    this.mudou$.next();
+    this.enviarParticipante(p).finally(() => {
+      if (this.meusPendentes.get(chave) === p) this.meusPendentes.delete(chave);
+    });
+  }
+
+  /** Alterações minhas que ainda estão subindo (a busca do banco não pode desfazer elas). */
+  private meusPendentes = new Map<string, Participante>();
+
+  private comPendente(codigo: string, lista: Participante[]): Participante[] {
+    const meus = [...this.meusPendentes.values()].filter(x => x.codigo === codigo);
+    if (!meus.length) return lista;
+    const out = lista.map(x => {
+      const m = meus.find(y => y.id === x.id);
+      return m ? { ...x, ...m } : x;
+    });
+    for (const m of meus) if (!out.some(x => x.id === m.id)) out.push(m);
+    return out;
   }
 
   participantes(codigo: string): Participante[] {
@@ -1018,9 +1045,9 @@ export class BackendService {
   recados(codigo: string): Recado[] {
     if (this.recadosNoSupabase) {
       this.garantirShowRemoto(codigo);
-      return ordenarRecados([...(this.recadosRemotos.get(codigo) || [])]);
+      return ordenarRecados(this.semBloqueados(this.recadosRemotos.get(codigo) || [], r => r.participanteId));
     }
-    return ordenarRecados(this.db.recados.filter(r => r.codigo === codigo));
+    return ordenarRecados(this.semBloqueados(this.db.recados.filter(r => r.codigo === codigo), r => r.participanteId));
   }
 
   /** Dono do evento: fixa (ou desafixa) um recado no topo do mural. Um por vez. */
@@ -1100,9 +1127,9 @@ export class BackendService {
   mensagens(codigo: string): Mensagem[] {
     if (this.palestraNoSupabase) {
       this.garantirPalestraRemota(codigo);
-      return [...(this.mensagensRemotas.get(codigo) || [])];
+      return this.semBloqueados(this.mensagensRemotas.get(codigo) || [], m => m.autorId);
     }
-    return this.db.mensagens.filter(m => m.codigo === codigo).sort((a, b) => a.criadoEm - b.criadoEm);
+    return this.semBloqueados(this.db.mensagens.filter(m => m.codigo === codigo), m => m.autorId).sort((a, b) => a.criadoEm - b.criadoEm);
   }
 
   enviarMensagem(codigo: string, autorId: string, nome: string, texto: string, organizador = false): Mensagem {
@@ -1171,9 +1198,9 @@ export class BackendService {
   fotos(codigo: string): FotoEvento[] {
     if (this.fotosNoSupabase) {
       this.garantirFotos(codigo);
-      return [...(this.fotosRemotas.get(codigo) || [])];
+      return this.semBloqueados(this.fotosRemotas.get(codigo) || [], f => f.participanteId);
     }
-    return this.db.fotos.filter(f => f.codigo === codigo).sort((a, b) => b.criadoEm - a.criadoEm);
+    return this.semBloqueados(this.db.fotos.filter(f => f.codigo === codigo), f => f.participanteId).sort((a, b) => b.criadoEm - a.criadoEm);
   }
 
   enviarFoto(codigo: string, p: Participante, imagem: string): FotoEvento {
@@ -1495,12 +1522,10 @@ export class BackendService {
     this.pedidosRemotos.set(codigo, [temporario, ...(this.pedidosRemotos.get(codigo) || [])]);
     this.mudou$.next();
 
-    this.supabase.cliente.from('pedidos')
-      .insert({ codigo, nome: temporario.nome, musica: temporario.musica, artista: temporario.artista })
-      .then(({ error }) => {
-        if (error) { this.avisarRecusa(error); console.warn('[Supabase] pedido recusado:', error.message); }
-        this.agendarBuscaPedidos(codigo, 0);
-      });
+    this.inserirOuEnfileirar('pedidos', codigo, { codigo, nome: temporario.nome, musica: temporario.musica, artista: temporario.artista }, error => {
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] pedido recusado:', error.message); }
+      this.agendarBuscaPedidos(codigo, 0);
+    });
     return temporario;
   }
 
@@ -1624,11 +1649,10 @@ export class BackendService {
     };
     this.recadosRemotos.set(codigo, [r, ...(this.recadosRemotos.get(codigo) || [])]);
     this.mudou$.next();
-    this.supabase.cliente.from('recados').insert({ codigo, nome: r.nome, mesa: r.mesa, texto: r.texto })
-      .then(({ error }) => {
-        if (error) { this.avisarRecusa(error); console.warn('[Supabase] recado recusado:', error.message); }
-        this.agendarBuscaShow(codigo, 0);
-      });
+    this.inserirOuEnfileirar('recados', codigo, { codigo, nome: r.nome, mesa: r.mesa, texto: r.texto }, error => {
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] recado recusado:', error.message); }
+      this.agendarBuscaShow(codigo, 0);
+    });
     return r;
   }
 
@@ -1765,8 +1789,10 @@ export class BackendService {
     };
     this.mensagensRemotas.set(codigo, [...(this.mensagensRemotas.get(codigo) || []), msg]);
     this.mudou$.next();
-    this.gravarPalestra(codigo, 'mensagem',
-      this.supabase.cliente.from('mensagens').insert({ codigo, nome: msg.nome, texto: msg.texto, organizador }));
+    this.inserirOuEnfileirar('mensagens', codigo, { codigo, nome: msg.nome, texto: msg.texto, organizador }, error => {
+      if (error) { this.avisarRecusa(error); console.warn('[Supabase] mensagem recusada:', error.message); }
+      this.agendarBuscaPalestra(codigo, 0);
+    });
     return msg;
   }
 
@@ -2410,7 +2436,7 @@ export class BackendService {
     }));
     this.zone.run(() => {
       this.marcarCarregado('participantes', codigo);
-      this.participantesRemotos.set(codigo, lista);
+      this.participantesRemotos.set(codigo, this.comPendente(codigo, lista));
       this.conferirMinhaParticipacao(codigo, lista);
       this.mudou$.next();
     });
@@ -2539,6 +2565,12 @@ export class BackendService {
   async salvarPerfilSalvo(d: PerfilSalvo): Promise<void> {
     const uid = this.supabase.usuarioId;
     if (!this.supabase.temConta || !uid) return;
+    // já mostra (topo, home do site…) enquanto a foto sobe
+    if (this.perfilSalvoDe === uid || !this.perfilSalvoDe) {
+      this.perfilSalvoDe = uid;
+      this.perfilSalvo = { ...(this.perfilSalvo || {}), ...d } as PerfilSalvo;
+      this.mudou$.next();
+    }
     const foto = d.foto !== undefined ? await this.paraLink(d.foto) : undefined;
     const linha: Record<string, any> = { id: uid, atualizado_em: new Date().toISOString() };
     if (d.nome !== undefined) linha['nome'] = d.nome.trim().slice(0, 40) || null;
@@ -2798,7 +2830,209 @@ export class BackendService {
     });
   }
 
+  // ---------------------------------------------------------- envio sem sinal
+  // Show lotado = internet ruim. Pedido, recado e mensagem que falham por falta de
+  // sinal não somem: ficam guardados no aparelho e vão sozinhos quando a rede volta.
+  private readonly CHAVE_FILA = 'cf-fila-envio';
+  private fila: { tabela: string; codigo: string; linha: any; em: number }[] = [];
+  private enviandoFila = false;
+  private avisouSemSinal = 0;
+
+  /** Quantas coisas estão esperando sinal pra sair. */
+  get naFila(): number {
+    return this.fila.length;
+  }
+
+  private iniciarFila(): void {
+    try { this.fila = JSON.parse(localStorage.getItem(this.CHAVE_FILA) || '[]'); } catch { this.fila = []; }
+    // o que ficou guardado há mais de 6 h já perdeu o sentido (o show acabou)
+    this.fila = this.fila.filter(x => Date.now() - x.em < 6 * 3600_000);
+    window.addEventListener('online', () => this.enviarFila());
+    setInterval(() => { if (this.fila.length) this.enviarFila(); }, 15000);
+    if (this.fila.length) setTimeout(() => this.enviarFila(), 3000);
+  }
+
+  private gravarFila(): void {
+    try { localStorage.setItem(this.CHAVE_FILA, JSON.stringify(this.fila)); } catch { /* cheio */ }
+  }
+
+  /** Erro de rede (sem sinal / caiu) — diferente de o banco recusar. */
+  private ehFaltaDeSinal(error: any): boolean {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return true;
+    return /failed to fetch|networkerror|network request failed|load failed|fetch failed|timeout|err_internet|err_network/i.test(String(error?.message || error || ''));
+  }
+
+  /** Insere; sem sinal, guarda na fila (a tela já mostrou o item na hora). */
+  private inserirOuEnfileirar(tabela: string, codigo: string, linha: any, depois: (error: any) => void): void {
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) { this.enfileirar(tabela, codigo, linha); return; }
+    Promise.resolve(this.supabase.cliente.from(tabela).insert(linha))
+      .then(({ error }) => {
+        if (error && this.ehFaltaDeSinal(error)) { this.enfileirar(tabela, codigo, linha); return; }
+        depois(error);
+      }, (e: any) => {
+        if (this.ehFaltaDeSinal(e)) this.enfileirar(tabela, codigo, linha); else depois(e);
+      });
+  }
+
+  private enfileirar(tabela: string, codigo: string, linha: any): void {
+    this.fila.push({ tabela, codigo, linha, em: Date.now() });
+    this.gravarFila();
+    if (Date.now() - this.avisouSemSinal > 20000) {
+      this.avisouSemSinal = Date.now();
+      this.zone.run(() => this.envio.aviso('Sem sinal: guardamos e mandamos quando a internet voltar', 'aviso', { duracao: 4500 }));
+    }
+  }
+
+  private async enviarFila(): Promise<void> {
+    if (this.enviandoFila || !this.fila.length) return;
+    if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+    this.enviandoFila = true;
+    let foram = 0;
+    try {
+      while (this.fila.length) {
+        const item = this.fila[0];
+        let error: any = null;
+        try { ({ error } = await this.supabase.cliente.from(item.tabela).insert(item.linha)); } catch (e) { error = e; }
+        if (error && this.ehFaltaDeSinal(error)) break;   // ainda sem sinal: tenta depois
+        this.fila.shift();
+        this.gravarFila();
+        if (error) { this.avisarRecusa(error); console.warn(`[Supabase] ${item.tabela} da fila recusado:`, error.message); continue; }
+        foram++;
+        if (item.tabela === 'pedidos') this.agendarBuscaPedidos(item.codigo, 0);
+        else if (item.tabela === 'recados') this.agendarBuscaShow(item.codigo, 0);
+        else if (item.tabela === 'mensagens') this.agendarBuscaPalestra(item.codigo, 0);
+      }
+    } finally {
+      this.enviandoFila = false;
+    }
+    if (foram) this.zone.run(() => this.envio.aviso(foram === 1 ? 'Sinal voltou: enviamos o que estava guardado' : `Sinal voltou: ${foram} envios feitos`, 'sucesso'));
+  }
+
+  // ---------------------------------------------------------- denúncias
+  /** Denuncia uma pessoa ou um conteúdo (vai pra aba Denúncias do /adm). Devolve se foi. */
+  async denunciar(d: {
+    codigo?: string; tipo: 'pessoa' | 'recado' | 'foto' | 'mensagem' | 'privada' | 'publicacao';
+    denunciado: string; denunciadoNome?: string; alvoId?: string; alvoTexto?: string;
+    motivo: 'spam' | 'ofensivo' | 'sexual' | 'violencia' | 'falso' | 'menor' | 'outro'; detalhe?: string;
+  }): Promise<void> {
+    if (!this.contasNoSupabase) return; // simulado: só finge
+    const { error } = await this.supabase.cliente.from('denuncias').insert({
+      denunciado: d.denunciado, denunciado_nome: (d.denunciadoNome || '').slice(0, 80) || null, codigo: d.codigo || null,
+      tipo: d.tipo, alvo_id: d.alvoId && !d.alvoId.startsWith('tmp-') ? d.alvoId : null,
+      alvo_texto: (d.alvoTexto || '').slice(0, 600) || null, motivo: d.motivo, detalhe: (d.detalhe || '').trim().slice(0, 500) || null,
+    });
+    if (!error) return;
+    if (error.code === '23505') return; // já tinha denunciado isso: tudo certo
+    if (/does not exist|schema cache|denuncias/i.test(error.message)) this.erro('Rode o script 033 no Supabase pra poder denunciar.');
+    if (/uuid/i.test(error.message)) this.erro('Não deu pra denunciar essa pessoa.');
+    this.erro(error.message);
+  }
+
+  // ---------------------------------------------------------- seguir artista
+  private seguidos = new Set<string>();
+  private seguidosCarregados = false;
+  private seguidosDe = '';
+  private totaisSeguidores = new Map<string, { n: number; em: number }>();
+
+  /** Eu sigo essa conta (artista / bar)? */
+  sigo(contaId: string | undefined): boolean {
+    this.garantirSeguidos();
+    return !!contaId && this.seguidos.has(contaId);
+  }
+
+  /** Contas que eu sigo. */
+  contasQueSigo(): string[] {
+    this.garantirSeguidos();
+    return [...this.seguidos];
+  }
+
+  private garantirSeguidos(): void {
+    // recarrega quando troca de conta (entrou / saiu)
+    const dono = this.contasNoSupabase ? (this.supabase.usuario?.id || '') : 'local';
+    if (this.seguidosCarregados && this.seguidosDe === dono) return;
+    this.seguidosCarregados = true;
+    this.seguidosDe = dono;
+    this.seguidos = new Set();
+    if (!this.contasNoSupabase) {
+      try { this.seguidos = new Set(JSON.parse(localStorage.getItem('cf-seguindo') || '[]')); } catch { /* nada */ }
+      return;
+    }
+    const u = this.supabase.usuario;
+    if (!u || u.is_anonymous) return;
+    this.supabase.cliente.from('seguindo').select('conta_id').then(({ data, error }) => {
+      if (error) { console.warn('[Supabase] seguindo não carregado (rode o script 034):', error.message); return; }
+      this.zone.run(() => {
+        this.seguidos = new Set((data || []).map((x: any) => x.conta_id));
+        this.mudou$.next();
+      });
+    });
+  }
+
+  /** Recarrega quem eu sigo (trocou de conta). */
+  esquecerSeguidos(): void {
+    this.seguidosCarregados = false;
+    this.seguidos.clear();
+  }
+
+  /** Quantas pessoas seguem a conta (número público). */
+  totalSeguidores(contaId: string | undefined): number {
+    if (!contaId) return 0;
+    const t = this.totaisSeguidores.get(contaId);
+    if (this.contasNoSupabase && (!t || Date.now() - t.em > 60000) && ehUuid(contaId)) {
+      this.totaisSeguidores.set(contaId, { n: t?.n || 0, em: Date.now() });
+      this.supabase.cliente.rpc('total_seguidores', { p_conta: contaId }).then(({ data, error }) => {
+        if (error) return;
+        this.zone.run(() => { this.totaisSeguidores.set(contaId, { n: Number(data) || 0, em: Date.now() }); this.mudou$.next(); });
+      });
+    }
+    return t?.n || 0;
+  }
+
+  /** Seguir / deixar de seguir. */
+  async seguir(contaId: string, seguir: boolean): Promise<void> {
+    if (!this.exigirConta()) return;
+    this.garantirSeguidos();
+    const ajusta = (d: number) => {
+      const t = this.totaisSeguidores.get(contaId);
+      if (t) t.n = Math.max(0, t.n + d);
+    };
+    if (seguir) this.seguidos.add(contaId); else this.seguidos.delete(contaId);
+    ajusta(seguir ? 1 : -1);
+    this.mudou$.next();
+    if (!this.contasNoSupabase) {
+      try { localStorage.setItem('cf-seguindo', JSON.stringify([...this.seguidos])); } catch { /* cheio */ }
+      return;
+    }
+    const { error } = seguir
+      ? await this.supabase.cliente.from('seguindo').upsert({ conta_id: contaId })
+      : await this.supabase.cliente.from('seguindo').delete().eq('conta_id', contaId);
+    if (error) {
+      if (seguir) this.seguidos.delete(contaId); else this.seguidos.add(contaId);
+      ajusta(seguir ? -1 : 1);
+      this.mudou$.next();
+      this.erro(/does not exist|schema cache|seguindo/i.test(error.message) ? 'Rode o script 034 no Supabase pra poder seguir.' : error.message);
+    }
+  }
+
+  /** Próximos eventos (hoje em diante, não finalizados) de quem eu sigo. */
+  proximosDeQuemSigo(): Evento[] {
+    const sigo = new Set(this.contasQueSigo());
+    if (!sigo.size) return [];
+    const hoje = new Date(); hoje.setHours(0, 0, 0, 0);
+    const dia = (e: Evento) => e.data ? new Date(e.data + 'T00:00:00').getTime() : 0;
+    return this.eventosTodos()
+      .filter(e => (sigo.has(e.donoId) || e.parceiros.some(p => sigo.has(p))) && !e.encerradoEm && (!e.data || dia(e) >= hoje.getTime()))
+      .sort((a, b) => (dia(a) - dia(b)) || String(a.hora || '').localeCompare(String(b.hora || '')));
+  }
+
   // ---------------------------------------------------------- bloqueio
+  /** Tira da lista o que veio de quem eu bloqueei (vale no mural, chat e fotos). */
+  private semBloqueados<T>(lista: T[], autor: (x: T) => string): T[] {
+    this.garantirBloqueios();
+    if (!this.bloqueados.size) return [...lista];
+    return lista.filter(x => !this.bloqueados.has(autor(x)));
+  }
+
   /** Pessoas que eu bloqueei no privado (vale em todos os eventos). */
   private bloqueados = new Set<string>();
   private bloqueiosCarregados = false;
@@ -3223,4 +3457,17 @@ function limparRedes(r: Record<string, any>): Record<string, string> {
 /** Recado fixado primeiro; o resto do mais novo pro mais antigo. */
 function ordenarRecados(lista: Recado[]): Recado[] {
   return lista.sort((a, b) => (b.fixadoEm || 0) - (a.fixadoEm || 0) || b.criadoEm - a.criadoEm);
+}
+
+/** Baixa a imagem antes de trocar na tela (assim a foto nova não pisca em branco). Desiste em 5 s. */
+function preCarregar(url: string | undefined): Promise<void> {
+  if (!url || url.startsWith('data:')) return Promise.resolve();
+  return new Promise(res => {
+    const img = new Image();
+    const fim = () => res();
+    img.onload = fim;
+    img.onerror = fim;
+    setTimeout(fim, 5000);
+    img.src = url;
+  });
 }

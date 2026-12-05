@@ -409,3 +409,89 @@
 
   :host ::ng-deep .leaflet-bottom.leaflet-right { bottom: 16px; }
 }
+
+// quem faz o evento
+.artista {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border-radius: 14px;
+  background: var(--cf-surface-2);
+}
+
+.artista-foto {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font-size: 18px;
+  font-weight: 800;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.artista-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  small { color: var(--cf-muted); font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .05em; }
+  b { font-size: 15px; display: inline-flex; align-items: center; gap: 4px; }
+  .cf-verified { font-size: 15px; }
+}
+
+.artista-bio {
+  color: var(--cf-muted);
+  font-size: 12.5px;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.chave {
+  display: flex;
+  gap: 8px;
+  margin: 0;
+  color: var(--cf-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+
+  ion-icon { flex-shrink: 0; margin-top: 1px; font-size: 16px; color: var(--cf-accent-text); }
+  b { color: var(--cf-text); }
+}
+
+.acoes {
+  display: flex;
+  gap: 8px;
+
+  .cf-btn { flex: 1; justify-content: center; gap: 6px; text-decoration: none; }
+}
+
+.acoes .cf-btn { white-space: nowrap; }
+
+// ------------------------------------------------ seguir o artista
+.artista .seguir {
+  appearance: none;
+  flex-shrink: 0;
+  align-self: center;
+  padding: 7px 14px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font: 700 13px var(--cf-font-body);
+  cursor: pointer;
+
+  &.on {
+    background: var(--cf-surface-2);
+    color: var(--cf-text);
+    border: 1px solid var(--cf-border);
+  }
+}

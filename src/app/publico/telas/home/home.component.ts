@@ -516,7 +516,10 @@ export class HomeComponent implements OnInit, OnDestroy {
   private reiniciarCarrossel(): void {
     clearInterval(this.timerSlides);
     if (this.slides.length < 2) return;
-    this.timerSlides = setInterval(() => this.slideAtual = (this.slideAtual + 1) % this.slides.length, 4000);
+    this.timerSlides = setInterval(() => {
+      if (document.body.classList.contains('cf-leve')) return; // modo leve: a capa só troca no toque
+      this.slideAtual = (this.slideAtual + 1) % this.slides.length;
+    }, 4000);
   }
 
   trackSlide(_: number, s: { img: string }) {
@@ -555,7 +558,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   abrirFotosDe(g: { participanteId: string; nome: string; voce: boolean; fotos: FotoEvento[] }, noFim = false): void {
     if (this.arrastou) return;
-    this.storiesAbertos = g.fotos.map(f => ({ id: f.id, title: g.voce ? 'Você' : g.nome, img: f.imagem, criadoEm: f.criadoEm, meu: f.participanteId === this.eu }));
+    this.storiesAbertos = g.fotos.map(f => ({ id: f.id, title: g.voce ? 'Você' : g.nome, img: f.imagem, criadoEm: f.criadoEm, meu: f.participanteId === this.eu, autorId: f.participanteId }));
     const i = g.fotos.findIndex(f => !f.vistos.includes(this.eu));
     this.inicioStories = noFim ? g.fotos.length - 1 : i >= 0 ? i : 0;
     this.alvoAberto = 'foto';

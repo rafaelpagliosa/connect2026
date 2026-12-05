@@ -21,7 +21,7 @@
         <span class="cf-avatar dm-av">
           <img *ngIf="outra?.foto" [src]="outra?.foto" alt="">
           <span *ngIf="!outra?.foto" class="cf-avatar-ini">{{ outra?.emoji || inicial(outraNome) }}</span>
-          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo>
+          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo><app-online [codigo]="codigo" [pessoa]="pessoaId"></app-online>
         </span>
         <span class="dm-quem-texto">
           <b>{{ outraNome }}</b>
@@ -58,7 +58,7 @@
       <span class="cf-avatar">
         <img *ngIf="c.foto" [src]="c.foto" alt="">
         <span *ngIf="!c.foto" class="cf-avatar-ini">{{ c.emoji || inicial(c.nome) }}</span>
-        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="c.pessoaId"></app-semaforo>
+        <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="c.pessoaId"></app-semaforo><app-online [codigo]="codigo" [pessoa]="c.pessoaId"></app-online>
       </span>
       <span class="conversa-texto">
         <b>{{ c.nome }}</b>
@@ -149,7 +149,7 @@
         <span class="cf-avatar">
           <img *ngIf="p.foto" [src]="p.foto" alt="">
           <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
-          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.id"></app-semaforo>
+          <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.id"></app-semaforo><app-online [codigo]="codigo" [pessoa]="p.id"></app-online>
         </span>
         <span class="conversa-texto"><b>{{ p.nome }}</b><small *ngIf="p.mesa">Mesa {{ p.mesa }}</small></span>
         <ion-icon name="chevron-forward"></ion-icon>

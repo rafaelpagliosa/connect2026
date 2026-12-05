@@ -5,6 +5,7 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../../core/backend.service';
+import { Notificacao, NotificacoesService } from '../../services/notificacoes.service';
 import { TipoEvento, diaCurto, situacaoEvento, recursoLigado } from '../../../core/modelos';
 
 /**
@@ -23,8 +24,30 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private nav: NavegacaoService,
     private route: ActivatedRoute,
     private backend: BackendService,
-    private presenca: PresencaService
+    private presenca: PresencaService,
+    private notif: NotificacoesService
   ) { }
+
+  // ------------------------------------------------------------ notificações
+  notifAberta = false;
+  /** Lista congelada ao abrir (pra a bolinha "nova" não sumir na hora). */
+  notificacoes: Notificacao[] = [];
+
+  get notifNaoLidas(): number {
+    return this.idEvento ? this.notif.naoLidas(String(this.idEvento)) : 0;
+  }
+
+  abrirNotificacoes(): void {
+    const c = String(this.idEvento);
+    this.notificacoes = this.notif.lista(c);
+    this.notifAberta = true;
+    this.notif.marcarTodasLidas(c);
+  }
+
+  abrirNotificacao(n: Notificacao): void {
+    this.notifAberta = false;
+    this.router.navigate([`evento/${this.idEvento}` + (n.rota ? '/' + n.rota : '')]);
+  }
 
   /** Presente pro artista só existe em show. */
   ehShow = false;

@@ -4,7 +4,8 @@ import { BackendService } from '../../core/backend.service';
 import { SEMAFORO, Semaforo } from '../../core/modelos';
 
 /**
- * Bolinha do semáforo (🟢 solteiro · 🔴 comprometido) ao lado do nome ou no avatar.
+ * Semaforozinho (🟢 solteiro · 🔴 comprometido) ao lado do nome ou no avatar.
+ * É um semáforo de verdade em miniatura (a luz da pessoa acesa), pra não confundir com "online".
  * Só aparece se o artista ligou o recurso no evento e a pessoa escolheu.
  *
  *   <app-semaforo [codigo]="idEvento" [pessoa]="p.id"></app-semaforo>            → bolinha
@@ -14,18 +15,24 @@ import { SEMAFORO, Semaforo } from '../../core/modelos';
 @Component({
   selector: 'app-semaforo',
   template: `<span *ngIf="status as s" class="sem" [class.sem--texto]="texto" [style.--sem-cor]="cor(s)"
-    role="img" [attr.aria-label]="rotulo(s)" [attr.title]="rotulo(s)"><i></i><b *ngIf="texto">{{ rotulo(s) }}</b></span>`,
+    role="img" [attr.aria-label]="rotulo(s)" [attr.title]="rotulo(s)"><span class="poste">
+      <i [class.acesa]="s === 'comprometido'"></i><i [class.acesa]="s === 'solteiro'"></i></span><b *ngIf="texto">{{ rotulo(s) }}</b></span>`,
   styles: [`
     :host { display: inline-flex; vertical-align: middle; }
     .sem { display: inline-flex; align-items: center; gap: 5px; }
-    .sem i { width: 9px; height: 9px; border-radius: 50%; background: var(--sem-cor);
-      box-shadow: 0 0 0 2px var(--cf-bg), 0 0 8px var(--sem-cor); flex-shrink: 0; }
+    /* o poste: caixinha escura com duas luzes (vermelha em cima, verde embaixo) */
+    .poste { display: inline-flex; flex-direction: column; align-items: center; justify-content: space-between; gap: 1.5px;
+      width: 9px; height: 15px; padding: 2px 0; box-sizing: border-box; border-radius: 3px;
+      background: #18181B; box-shadow: 0 0 0 1.5px var(--cf-bg); flex-shrink: 0; }
+    .poste i { width: 4.5px; height: 4.5px; border-radius: 50%; background: #3F3F46; }
+    .poste i.acesa { background: var(--sem-cor); box-shadow: 0 0 4px var(--sem-cor); }
     .sem--texto { padding: 3px 9px 3px 7px; border-radius: 999px; border: 1px solid var(--cf-border);
       background: var(--cf-surface-2); }
-    .sem--texto i { box-shadow: 0 0 6px var(--sem-cor); }
+    .sem--texto .poste { box-shadow: none; }
     .sem b { font: 600 12px var(--cf-font-body); color: var(--cf-text); }
-    :host(.no-avatar) { position: absolute; right: -1px; bottom: -1px; z-index: 2; }
-    :host(.no-avatar) .sem i { width: 12px; height: 12px; box-shadow: 0 0 0 2.5px var(--cf-bg); }
+    :host(.no-avatar) { position: absolute; right: -3px; top: -3px; z-index: 2; }
+    :host(.no-avatar) .poste { width: 11px; height: 19px; padding: 2.5px 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--cf-bg); }
+    :host(.no-avatar) .poste i { width: 5.5px; height: 5.5px; }
   `],
 })
 export class SemaforoComponent {

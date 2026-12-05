@@ -5,7 +5,7 @@ import { ToastController } from '@ionic/angular';
 import { NavegacaoService } from '../core/navegacao.service';
 import { AdmService, ItemConteudo, TipoConteudo } from './adm.service';
 
-type Aba = 'geral' | 'contas' | 'eventos' | 'conteudo' | 'palavras' | 'banidos' | 'registro' | 'config';
+type Aba = 'geral' | 'contas' | 'eventos' | 'conteudo' | 'denuncias' | 'palavras' | 'banidos' | 'registro' | 'config';
 
 /** Pedido de confirmação (o popup do painel). */
 interface Confirmacao {
@@ -48,6 +48,7 @@ export class AdmComponent implements OnInit, OnDestroy {
     { id: 'geral', nome: 'Visão geral', icone: 'speedometer-outline' },
     { id: 'contas', nome: 'Contas', icone: 'people-outline' },
     { id: 'eventos', nome: 'Eventos', icone: 'calendar-outline' },
+    { id: 'denuncias', nome: 'Denúncias', icone: 'flag-outline' },
     { id: 'conteudo', nome: 'Moderação', icone: 'images-outline' },
     { id: 'palavras', nome: 'Palavras proibidas', icone: 'ban-outline' },
     { id: 'banidos', nome: 'Banidos', icone: 'hand-left-outline' },
@@ -89,6 +90,18 @@ export class AdmComponent implements OnInit, OnDestroy {
   textoTeste = '';
   resultadoTeste: boolean | null = null;
   banidos: any[] = [];
+  denuncias: any[] = [];
+  statusDenuncias: 'aberta' | 'resolvida' | 'descartada' = 'aberta';
+  /** Denúncias abertas (número no menu). */
+  denunciasAbertas = 0;
+  readonly nomesMotivo: Record<string, string> = {
+    spam: 'Spam/golpe', ofensivo: 'Ofensa/assédio', sexual: 'Sexual', violencia: 'Violência', falso: 'Perfil falso', menor: 'Menor de idade', outro: 'Outro',
+  };
+  readonly nomesTipoDenuncia: Record<string, string> = {
+    pessoa: 'Perfil', recado: 'Recado', foto: 'Foto', mensagem: 'Chat', privada: 'Mensagem privada', publicacao: 'Publicação',
+  };
+  /** Tabela de onde dá pra apagar o conteúdo denunciado. */
+  private readonly tabelaDenuncia: Record<string, string> = { recado: 'recados', foto: 'fotos_evento', mensagem: 'mensagens', publicacao: 'publicacoes' };
   registro: any[] = [];
   abertoLog: number | null = null;
   admins: any[] = [];
@@ -193,6 +206,7 @@ export class AdmComponent implements OnInit, OnDestroy {
         case 'conteudo': this.conteudo = await this.adm.conteudo(this.tipoConteudo, { codigo: this.codigoConteudo, busca: this.buscaConteudo }); break;
         case 'palavras': this.palavras = await this.adm.rpc('adm_palavras'); break;
         case 'banidos': this.banidos = await this.adm.rpc('adm_banidos'); break;
+        case 'denuncias': this.denuncias = await this.adm.rpc('adm_denuncias', { p_status: this.statusDenuncias }); break;
         case 'registro': this.registro = await this.adm.rpc('adm_log', { p_limite: 300 }); break;
         case 'config': this.admins = await this.adm.rpc('adm_admins'); break;
       }
@@ -202,6 +216,54 @@ export class AdmComponent implements OnInit, OnDestroy {
     } finally {
       this.carregandoAba = false;
     }
+    this.contarDenuncias();
+  }
+
+  private contarDenuncias(): void {
+    this.adm.rpc<number>('adm_denuncias_abertas').then(n => this.denunciasAbertas = Number(n) || 0, () => this.denunciasAbertas = 0);
+  }
+
+  // -------------------------------------------------------- denúncias
+  trocarStatusDenuncias(s: 'aberta' | 'resolvida' | 'descartada'): void {
+    this.statusDenuncias = s;
+    this.abrir('denuncias');
+  }
+
+  podeApagarDenunciado(d: any): boolean {
+    return !!d.alvo_id && !!this.tabelaDenuncia[d.tipo];
+  }
+
+  ehImagem(texto: string | null): boolean {
+    return !!texto && /^(https?:|data:image)/.test(texto);
+  }
+
+  async resolverDenuncia(d: any, status: 'resolvida' | 'descartada' | 'aberta'): Promise<void> {
+    await this.executar(() => this.adm.rpc('adm_resolver_denuncias', { p_ids: d.ids, p_status: status }),
+      status === 'resolvida' ? 'Marcada como resolvida.' : status === 'descartada' ? 'Denúncia descartada.' : 'Reaberta.');
+  }
+
+  /** Apaga o conteúdo denunciado e já resolve. */
+  async apagarDenunciado(d: any): Promise<void> {
+    const r = await this.confirmar({ titulo: 'Apagar esse conteúdo?', texto: 'Some pra todo mundo. Uma cópia fica no registro.', botao: 'Apagar', perigo: true });
+    if (!r.ok) return;
+    await this.executar(async () => {
+      await this.adm.apagar(this.tabelaDenuncia[d.tipo], d.alvo_id, d.tipo === 'foto' && this.ehImagem(d.alvo_texto) ? d.alvo_texto : null);
+      await this.adm.rpc('adm_resolver_denuncias', { p_ids: d.ids, p_status: 'resolvida' });
+    }, 'Conteúdo apagado e denúncia resolvida.');
+  }
+
+  /** Bane quem foi denunciado e já resolve. */
+  async banirDenunciado(d: any): Promise<void> {
+    const r = await this.confirmar({
+      titulo: `Banir ${d.denunciado_nome || 'essa pessoa'}?`,
+      texto: 'Ela não vai conseguir mandar mais nada no CONNECT até você desbanir.',
+      botao: 'Banir', perigo: true, motivo: true,
+    });
+    if (!r.ok) return;
+    await this.executar(async () => {
+      await this.adm.rpc('adm_banir', { p_usuario: d.denunciado, p_nome: d.denunciado_nome || null, p_motivo: r.motivo || 'Denúncia' });
+      await this.adm.rpc('adm_resolver_denuncias', { p_ids: d.ids, p_status: 'resolvida' });
+    }, 'Banido e denúncia resolvida.');
   }
 
   /** Busca com uma pausinha enquanto digita. */

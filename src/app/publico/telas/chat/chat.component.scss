@@ -144,6 +144,7 @@
 // Campo de mensagem
 // ---------------------------------------------------------------------------
 .composer {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -187,4 +188,86 @@
   .msg {
     max-width: min(70%, 720px);
   }
+}
+
+// ------------------------------------------------ reações (estilo live)
+.composer-reagir {
+  appearance: none;
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border: 1px solid var(--cf-border);
+  border-radius: 50%;
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  font-size: 22px;
+  cursor: pointer;
+  transition: transform .15s, background .2s;
+
+  &:active { transform: scale(.9); }
+  &.on { background: var(--cf-surface-2); }
+}
+
+.reacoes-barra {
+  position: absolute;
+  right: 10px;
+  bottom: calc(100% + 8px);
+  z-index: 5;
+  display: flex;
+  gap: 2px;
+  padding: 6px;
+  border: 1px solid var(--cf-border-strong);
+  border-radius: 999px;
+  background: var(--cf-surface);
+  box-shadow: var(--cf-shadow-lg);
+  animation: barraAbre .2s cubic-bezier(.2, .9, .25, 1.2) both;
+  transform-origin: bottom right;
+}
+
+@keyframes barraAbre { from { opacity: 0; transform: scale(.7) translateY(8px); } }
+
+.reacao-btn {
+  appearance: none;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: none;
+  font-size: 26px;
+  cursor: pointer;
+  transition: transform .12s;
+
+  &:hover { transform: scale(1.18); }
+  &:active { transform: scale(1.35); }
+}
+
+.voando {
+  position: fixed;
+  left: 0;
+  right: 0;
+  bottom: 140px;
+  height: 0;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  z-index: 50;
+  pointer-events: none;
+}
+
+.voo {
+  position: absolute;
+  bottom: 0;
+  font-size: 30px;
+  animation: voa 2.8s ease-out both;
+  filter: drop-shadow(0 4px 8px rgba(0, 0, 0, .3));
+}
+
+@keyframes voa {
+  0% { opacity: 0; transform: translate(0, 0) scale(.5); }
+  12% { opacity: 1; transform: translate(-6px, -40px) scale(1.15) rotate(var(--giro, 0deg)); }
+  50% { transform: translate(8px, -190px) scale(1) rotate(calc(var(--giro, 0deg) * -1)); }
+  100% { opacity: 0; transform: translate(-6px, -360px) scale(.9) rotate(var(--giro, 0deg)); }
 }

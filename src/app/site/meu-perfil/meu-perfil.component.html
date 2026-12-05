@@ -148,7 +148,14 @@
             (click)="mudar({ texto: t.id })"><span class="cfg-aa" [class]="'cfg-aa t-' + t.id">Aa</span>{{ t.nome }}</button>
         </div>
 
-        <button type="button" class="cfg-linha" (click)="mudar({ animacoes: !ap.animacoes })" [attr.aria-pressed]="ap.animacoes">
+        <button type="button" class="cfg-linha" (click)="mudar({ leve: !ap.leve })" [attr.aria-pressed]="ap.leve">
+          <ion-icon name="speedometer-outline"></ion-icon>
+          <span class="cfg-txt"><b>Modo leve</b><small>Pra celular mais simples: tira desfoques, sombras, animações e efeitos. O app fica mais rápido e gasta menos bateria.</small>
+            <span *ngIf="!ap.leve && celularBasico" class="cfg-sugestao"><ion-icon name="bulb-outline"></ion-icon> Recomendado pro seu celular</span></span>
+          <span class="switch" [class.on]="ap.leve"><span></span></span>
+        </button>
+
+        <button *ngIf="!ap.leve" type="button" class="cfg-linha" (click)="mudar({ animacoes: !ap.animacoes })" [attr.aria-pressed]="ap.animacoes">
           <ion-icon name="sparkles-outline"></ion-icon>
           <span class="cfg-txt"><b>Animações</b><small>Desligue se preferir a tela mais parada.</small></span>
           <span class="switch" [class.on]="ap.animacoes"><span></span></span>

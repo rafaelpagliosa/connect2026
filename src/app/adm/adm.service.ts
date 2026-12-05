@@ -50,7 +50,7 @@ export class AdmService {
     const { data, error } = await this.cliente.rpc(nome, args);
     if (error) {
       if (/function .* does not exist|schema cache/i.test(error.message)) {
-        throw new Error('Rode o script 017 (administração) no Supabase.');
+        throw new Error(/denuncia/.test(nome) ? 'Rode o script 033 (denúncias) no Supabase.' : 'Rode o script 017 (administração) no Supabase.');
       }
       throw new Error(error.message);
     }

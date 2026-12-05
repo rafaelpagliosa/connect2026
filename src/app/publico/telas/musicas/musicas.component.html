@@ -91,7 +91,7 @@
             [attr.aria-label]="'Ver perfil de ' + p.nome">
             <img *ngIf="p.foto" [src]="p.foto" alt="">
             <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || p.nome.charAt(0) }}</span>
-            <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.autorId"></app-semaforo>
+            <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="p.autorId"></app-semaforo><app-online [codigo]="codigo" [pessoa]="p.autorId"></app-online>
           </button>
           <div class="cf-post-author">
             <span class="ped-linha"><b class="pessoa-nome" (click)="pessoaAberta = { id: p.autorId, nome: p.nome }">{{ p.meu ? 'Você' : p.nome }}</b> pediu <b>{{ p.musica }}</b></span>

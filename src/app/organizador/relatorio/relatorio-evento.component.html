@@ -1,0 +1,140 @@
+<div class="rl" appFechaNoVoltar (voltar)="fechar.emit()">
+  <section class="rl-painel" role="dialog" aria-modal="true" aria-label="Relatório do evento">
+    <header class="rl-topo">
+      <button type="button" class="rl-x" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="chevron-back"></ion-icon></button>
+      <b>Relatório do evento</b>
+      <button type="button" class="rl-x" (click)="compartilhar()" aria-label="Compartilhar resumo"><ion-icon name="share-outline"></ion-icon></button>
+    </header>
+
+    <div *ngIf="evento as e" class="rl-corpo">
+      <!-- quem / onde / quando -->
+      <div class="rl-evento">
+        <span class="rl-capa"><img *ngIf="e.capa" [src]="e.capa" alt=""><ion-icon *ngIf="!e.capa" name="calendar"></ion-icon></span>
+        <span class="rl-evento-txt">
+          <small>{{ nomeTipo }} · #{{ e.codigo }} <span *ngIf="aoVivo" class="rl-parcial">parcial · ao vivo</span></small>
+          <b>{{ e.titulo }}</b>
+          <span>{{ e.local }}{{ dataEvento ? ' · ' + dataEvento : '' }}</span>
+        </span>
+      </div>
+
+      <!-- números grandes -->
+      <div class="rl-herois">
+        <div class="rl-heroi destaque">
+          <ion-icon name="people"></ion-icon>
+          <b>{{ publico }}</b>
+          <span>pessoas no app</span>
+        </div>
+        <div class="rl-heroi">
+          <ion-icon name="flash"></ion-icon>
+          <b>{{ interacoes }}</b>
+          <span>interações</span>
+        </div>
+        <div class="rl-heroi">
+          <ion-icon name="hand-left"></ion-icon>
+          <b>{{ engajados }}%</b>
+          <span>participaram</span>
+        </div>
+        <div class="rl-heroi">
+          <ion-icon name="time"></ion-icon>
+          <b>{{ pico?.rotulo || '—' }}</b>
+          <span>horário de pico</span>
+        </div>
+      </div>
+
+      <!-- atividade ao longo do evento -->
+      <section *ngIf="barras.length > 1" class="rl-card">
+        <header class="rl-card-topo">
+          <b>Atividade durante o evento</b>
+          <small>Interações a cada {{ passoMin < 60 ? passoMin + ' min' : passoMin / 60 + ' h' }}{{ duracao ? ' · ' + duracao + ' de movimento' : '' }}</small>
+        </header>
+        <div class="rl-grafico" (mouseleave)="barraSel = null">
+          <div class="rl-dica" *ngIf="barraSel as b" [style.left.%]="(barras.indexOf(b) + .5) * 100 / barras.length">
+            <b>{{ b.rotulo }}</b>
+            <span>{{ b.qtd }} {{ b.qtd === 1 ? 'interação' : 'interações' }}</span>
+            <span *ngIf="b.entradas">+{{ b.entradas }} {{ b.entradas === 1 ? 'pessoa entrou' : 'pessoas entraram' }}</span>
+          </div>
+          <div class="rl-barras">
+            <button type="button" *ngFor="let b of barras; trackBy: trackBarra" class="rl-barra" [class.pico]="b === pico" [class.sel]="b === barraSel"
+              (mouseenter)="barraSel = b" (focus)="barraSel = b" (click)="barraSel = barraSel === b ? null : b"
+              [attr.aria-label]="b.rotulo + ': ' + b.qtd + ' interações'">
+              <span class="rl-barra-fill" [style.height.%]="b.qtd ? Math.max(4, b.altura) : 0"></span>
+            </button>
+          </div>
+          <div class="rl-eixo"><span *ngFor="let x of eixo">{{ x }}</span></div>
+        </div>
+      </section>
+
+      <!-- tudo que rolou -->
+      <section *ngIf="numeros.length" class="rl-card">
+        <header class="rl-card-topo"><b>O que rolou</b></header>
+        <div class="rl-numeros">
+          <div *ngFor="let n of numeros" class="rl-numero">
+            <ion-icon [name]="n.icone"></ion-icon>
+            <b>{{ n.valor }}</b>
+            <span>{{ n.rotulo }}</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- músicas -->
+      <section *ngIf="musicas.length" class="rl-card">
+        <header class="rl-card-topo"><b>Músicas mais pedidas</b></header>
+        <ol class="rl-lista">
+          <li *ngFor="let m of musicas; let i = index">
+            <span class="rl-pos">{{ i + 1 }}</span>
+            <span class="rl-lista-txt"><b>{{ m.musica }}</b><small>{{ m.artista }}</small></span>
+            <span class="rl-lista-num">
+              <b>{{ m.pedidos }}x</b>
+              <small *ngIf="m.hypes">🔥 {{ m.hypes }}</small>
+              <small *ngIf="m.tocada" class="rl-tocada">tocou</small>
+            </span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- quem mais participou -->
+      <section *ngIf="pessoas.length" class="rl-card">
+        <header class="rl-card-topo"><b>Quem mais participou</b><small>Os fãs mais animados da noite</small></header>
+        <ol class="rl-lista">
+          <li *ngFor="let p of pessoas; let i = index">
+            <span class="rl-pos" [class.ouro]="i === 0">{{ i + 1 }}</span>
+            <span class="cf-avatar mini">
+              <img *ngIf="p.foto" [src]="p.foto" alt="">
+              <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
+            </span>
+            <span class="rl-lista-txt"><b>{{ p.nome }}</b></span>
+            <span class="rl-lista-num"><b>{{ p.qtd }}</b><small>interações</small></span>
+          </li>
+        </ol>
+      </section>
+
+      <!-- presentes -->
+      <section *ngIf="presentes.length" class="rl-card">
+        <header class="rl-card-topo"><b>Presentes recebidos</b></header>
+        <div class="rl-presentes">
+          <div *ngFor="let p of presentes" class="rl-presente">
+            <span class="rl-presente-emoji">{{ p.emoji }}</span>
+            <span class="rl-presente-nome">{{ p.nome }}</span>
+            <span class="rl-presente-trilho"><span [style.width.%]="p.qtd * 100 / maiorPresente"></span></span>
+            <b>{{ p.qtd }}</b>
+          </div>
+        </div>
+      </section>
+
+      <!-- recado mais curtido -->
+      <section *ngIf="recadoTop as r" class="rl-card">
+        <header class="rl-card-topo"><b>Recado mais curtido</b></header>
+        <blockquote class="rl-recado">
+          <p>“{{ r.texto }}”</p>
+          <footer>{{ r.nome }} · ❤️ {{ r.curtidas }}</footer>
+        </blockquote>
+      </section>
+
+      <p *ngIf="!interacoes && !publico" class="rl-vazio">Ainda não tem movimento nesse evento. Quando a galera entrar e interagir, os números aparecem aqui.</p>
+
+      <button type="button" class="cf-btn cf-btn--block rl-compartilhar" (click)="compartilhar()">
+        <ion-icon name="share-social"></ion-icon> Compartilhar resumo
+      </button>
+    </div>
+  </section>
+</div>

@@ -109,6 +109,10 @@
 
     <!-- ================= SHOW: recados ================= -->
     <section *ngIf="aba === 'recados'" class="org-secao">
+      <div class="chat-reacoes-topo" *ngIf="reacoesMinuto"><ion-icon name="heart"></ion-icon> {{ reacoesMinuto }} reações no último minuto</div>
+      <div class="chat-voando" aria-hidden="true">
+        <span *ngFor="let v of reacoesVoando" class="chat-voo" [style.left.%]="v.x" [style.animation-duration.ms]="v.dur">{{ v.emoji }}</span>
+      </div>
       <div class="rec-chat-moldura">
         <header class="rec-topo">
           <span class="rec-topo-ic"><ion-icon name="chatbubbles"></ion-icon></span>
@@ -136,6 +140,7 @@
               <span class="rec-av" [class.novo]="!foiVisto(r)" aria-hidden="true">
                 <img *ngIf="fotoDe(r) as ft; else ini" [src]="ft" alt="">
                 <ng-template #ini><span [style.background]="corDe(r.nome)">{{ r.nome.charAt(0) }}</span></ng-template>
+                <app-online [codigo]="codigo" [pessoa]="r.participanteId"></app-online>
               </span>
               <div class="rec-col">
                 <button type="button" class="rec-balao" (click)="$event.stopPropagation(); recSel = recSel === r.id ? undefined : r.id"
@@ -198,6 +203,10 @@
 
     <!-- ================= PALESTRA: chat ================= -->
     <section *ngIf="aba === 'chat'" class="org-secao">
+      <div class="chat-reacoes-topo" *ngIf="reacoesMinuto"><ion-icon name="heart"></ion-icon> {{ reacoesMinuto }} reações no último minuto</div>
+      <div class="chat-voando" aria-hidden="true">
+        <span *ngFor="let v of reacoesVoando" class="chat-voo" [style.left.%]="v.x" [style.animation-duration.ms]="v.dur">{{ v.emoji }}</span>
+      </div>
       <div class="chat-caixa">
         <div *ngFor="let m of mensagens.slice(-60)" class="chat-msg" [class.minha]="m.organizador">
           <b>{{ m.nome }}</b> {{ m.texto }} <small>{{ m.criadoEm | tempo }}</small>
@@ -630,6 +639,9 @@
             <span>{{ n.rotulo }}</span>
           </div>
         </div>
+        <button type="button" class="cf-btn cf-btn--block rel-btn" (click)="relatorioAberto = true">
+          <ion-icon name="stats-chart"></ion-icon> Ver relatório completo
+        </button>
         <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="reabrir()" [disabled]="finalizando">
           <ion-icon name="refresh-outline"></ion-icon> Reabrir evento
         </button>
@@ -640,6 +652,11 @@
           <button type="button" class="switch-linha" (click)="alternarAoVivo()">
             <span>Evento ao vivo</span>
             <span class="cf-switch" [class.on]="evento.aoVivo"></span>
+          </button>
+          <button type="button" class="rel-link" (click)="relatorioAberto = true">
+            <span class="rel-link-ic"><ion-icon name="stats-chart"></ion-icon></span>
+            <span><b>Relatório do evento</b><small>Público, pico, músicas mais pedidas e mais (parcial, ao vivo)</small></span>
+            <ion-icon name="chevron-forward" class="rel-link-seta"></ion-icon>
           </button>
         </div>
       </ng-template>
@@ -794,3 +811,5 @@
     </form>
   </section>
 </div>
+
+<app-relatorio-evento *ngIf="relatorioAberto && codigo" [codigo]="codigo" (fechar)="relatorioAberto = false"></app-relatorio-evento>

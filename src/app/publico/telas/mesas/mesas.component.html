@@ -104,7 +104,7 @@
         <span class="cf-avatar">
           <img *ngIf="p.foto" [src]="p.foto" alt="">
           <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || inicial(p.nome) }}</span>
-          <app-semaforo class="no-avatar" [codigo]="idEvento" [pessoa]="p.id"></app-semaforo>
+          <app-semaforo class="no-avatar" [codigo]="idEvento" [pessoa]="p.id"></app-semaforo><app-online [codigo]="idEvento" [pessoa]="p.id"></app-online>
         </span>
         <span class="cf-post-name">{{ p.nome }}</span>
         <span *ngIf="p.voce" class="cf-chip cf-chip--grad">você</span>

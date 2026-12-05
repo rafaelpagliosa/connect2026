@@ -15,6 +15,7 @@ import { TelaoComponent } from './telao/telao.component';
 import { CompletarComponent } from './completar/completar.component';
 import { NovaSenhaComponent } from './nova-senha/nova-senha.component';
 import { DashboardComponent } from './dashboard/dashboard.component';
+import { RelatorioEventoComponent } from './relatorio/relatorio-evento.component';
 import { cadastroCompletoGuard } from '../core/cadastro.guard';
 
 const routes: Routes = [
@@ -34,6 +35,7 @@ const routes: Routes = [
 @NgModule({
   imports: [CompartilhadoModule, RouterModule.forChild(routes)],
   declarations: [
+    RelatorioEventoComponent,
     OrgHeaderComponent,
     EntrarComponent,
     PainelComponent,

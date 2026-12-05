@@ -46,6 +46,8 @@ export class ComentariosComponent implements OnInit, OnDestroy {
 
   /** Perfil rápido aberto (tocou no nome/foto de alguém). */
   pessoaAberta: { id: string; nome: string } | null = null;
+  /** Recado sendo denunciado. */
+  denuncia: RecadoVisao | null = null;
   nome: any;
   comentario: any;
   mesa: any;

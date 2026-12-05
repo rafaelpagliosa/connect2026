@@ -34,13 +34,29 @@
     </div>
   </main>
 
+  <!-- reações subindo (as suas e as da galera) -->
+  <div class="voando" aria-hidden="true">
+    <span *ngFor="let v of voando; trackBy: trackVoo" class="voo" [style.left.%]="v.x"
+      [style.animation-duration.ms]="v.dur" [style.--giro.deg]="v.giro">{{ v.emoji }}</span>
+  </div>
+
   <!-- campo de mensagem, travado acima da barra -->
   <form class="composer" (ngSubmit)="enviar()" autocomplete="off">
+    <!-- fileira de emojis (abre no coração) -->
+    <div *ngIf="reagindo" class="reacoes-barra" role="toolbar" aria-label="Reagir">
+      <button type="button" *ngFor="let e of emojisReacao" class="reacao-btn" (click)="reagir(e)" [attr.aria-label]="'Reagir com ' + e">{{ e }}</button>
+    </div>
     <input type="text" name="texto" class="cf-field composer-field" [(ngModel)]="texto" placeholder="Mensagem…"
-      maxlength="300" enterkeyhint="send" aria-label="Mensagem">
-    <button type="submit" class="composer-btn" [disabled]="!texto.trim()" aria-label="Enviar">
-      <ion-icon name="send"></ion-icon>
+      maxlength="300" enterkeyhint="send" aria-label="Mensagem" (focus)="reagindo = false">
+    <button *ngIf="!texto.trim(); else btnEnviar" type="button" class="composer-reagir" [class.on]="reagindo"
+      (click)="reagindo = !reagindo" [attr.aria-expanded]="reagindo" aria-label="Reações">
+      <ion-icon [name]="reagindo ? 'close' : 'heart-outline'"></ion-icon>
     </button>
+    <ng-template #btnEnviar>
+      <button type="submit" class="composer-btn" aria-label="Enviar">
+        <ion-icon name="send"></ion-icon>
+      </button>
+    </ng-template>
   </form>
 
   <app-footer></app-footer>

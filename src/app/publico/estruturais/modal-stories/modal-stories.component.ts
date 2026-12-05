@@ -14,6 +14,7 @@ export interface StoryItem {
   emoji?: string;     // avatar de emoji
   criadoEm?: number;  // pra mostrar "há 20 min"
   meu?: boolean;      // story da própria pessoa (aí pode salvar pro Instagram)
+  autorId?: string;   // quem mandou (foto da galera: dá pra denunciar)
   estilo?: EstiloStory; // personalização do organizador (fonte, cor, filtro, adesivos…)
 }
 
@@ -37,6 +38,8 @@ export class ModalStoriesComponent implements OnInit, OnChanges {
   /** Marca no rodapé (CONNECT fest / talk / lol). */
   @Input() modo: 'show' | 'palestra' | 'humor' | '' = 'show';
   @Output() fechar = new EventEmitter<void>();
+  /** Janela de denúncia aberta (foto da galera). */
+  denunciando = false;
   /** O que são esses stories (pra reagir): story do organizador ou foto do álbum. Sem = sem reações. */
   @Input() alvo: AlvoReacao | null = null;
   /** Quem está vendo é o autor (organizador no perfil): mostra o resumo das reações em vez da barra. */
@@ -199,6 +202,7 @@ export class ModalStoriesComponent implements OnInit, OnChanges {
 
   @HostListener('document:keydown', ['$event'])
   onKey(event: KeyboardEvent): void {
+    if (this.denunciando) return; // a janela de denúncia cuida das teclas
     if (event.key === 'Escape') this.closeDialog();
     if (event.key === 'ArrowRight') this.nextImage();
     if (event.key === 'ArrowLeft') this.prevImage();

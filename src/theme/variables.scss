@@ -1422,6 +1422,45 @@ body.cf-sem-animacao *::after {
   scroll-behavior: auto !important;
 }
 
+// a barrinha do story é o relógio dele (5 s): continua andando mesmo sem animações
+body.cf-sem-animacao .sv-fill {
+  animation-duration: 5s !important;
+}
+
+// ------------------------------------------------- MODO LEVE (celular básico)
+// tudo que pesa na placa de vídeo do celular: desfoque, sombras grandes, efeitos decorativos
+body.cf-leve *,
+body.cf-leve *::before,
+body.cf-leve *::after {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  text-shadow: none !important;
+}
+
+body.cf-leve {
+  // cartões e posts sem sombra
+  .cf-post, .cf-card, .faixa, .rec-balao, .rec-chat-moldura, .cf-btn, .cf-acao {
+    box-shadow: none !important;
+  }
+
+  // efeitos só de enfeite
+  .gota, .sv-voando, .ganhei-confete, .faixa-bg, .capa-eq {
+    display: none !important;
+  }
+
+  // fundo desfocado: troca por cor lisa
+  .faixa.top { background: var(--cf-surface-2) !important; color: var(--cf-text) !important; }
+  .faixa.top .faixa-artist, .faixa.top .faixa-extra { color: var(--cf-muted) !important; }
+  .faixa.top .btn-pedir { background: var(--cf-primary) !important; color: var(--cf-on-primary) !important; }
+  .rec-chat { background: var(--cf-surface) !important; }
+
+  // o navegador só desenha os posts que estão perto da tela
+  .cf-post {
+    content-visibility: auto;
+    contain-intrinsic-size: auto 520px;
+  }
+}
+
 // ------------------------------------------------- botão de ação grande (ícone + título + subtítulo + seta)
 // .cf-acao = principal (degradê da marca); .cf-acao.sec = mesmo modelo, discreto
 .cf-acao {
@@ -1650,3 +1689,7 @@ body.light {
 @keyframes expFundo { from { opacity: 0; } }
 @keyframes expSobe { from { transform: translateY(40px); opacity: 0; } }
 
+
+// ------------------------------------------------- troca de aba arrastando
+// entre a saída de uma tela e a entrada da outra o conteúdo fica apagado (sem piscar)
+body.cf-trocando .cf-page > main { opacity: 0; }

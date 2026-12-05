@@ -12,6 +12,7 @@ import { ProporcaoDirective } from './proporcao.directive';
 import { FechaNoVoltarDirective } from './fecha-no-voltar.directive';
 import { LeitorQrComponent } from './leitor-qr/leitor-qr.component';
 import { SemaforoComponent, SemaforoEscolhaComponent } from './semaforo/semaforo.component';
+import { OnlineComponent } from './semaforo/online.component';
 import { ModalStoriesComponent } from '../publico/estruturais/modal-stories/modal-stories.component';
 import { StoryArteComponent } from './story-arte/story-arte.component';
 import { ReacoesComponent } from './reacoes/reacoes.component';
@@ -21,9 +22,10 @@ import { SeloComponent } from './selo/selo.component';
 import { EditorFotoComponent } from './editor-foto/editor-foto.component';
 import { EnvioComponent } from './envio/envio.component';
 import { LetraComponent } from './letra/letra.component';
+import { DenunciarComponent } from './denunciar/denunciar.component';
 @NgModule({
   imports: [CommonModule, FormsModule, IonicModule],
-  declarations: [LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent],
-  exports: [CommonModule, FormsModule, IonicModule, LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent],
+  declarations: [LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, OnlineComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent, DenunciarComponent],
+  exports: [CommonModule, FormsModule, IonicModule, LogoComponent, TempoPipe, ModalStoriesComponent, RolagemSetasDirective, MapaLocalComponent, SkeletonComponent, ProporcaoDirective, FechaNoVoltarDirective, LeitorQrComponent, SemaforoComponent, SemaforoEscolhaComponent, OnlineComponent, StoryArteComponent, ReacoesComponent, SeloComponent, EditorFotoComponent, EnvioComponent, LetraComponent, DenunciarComponent],
 })
 export class CompartilhadoModule { }

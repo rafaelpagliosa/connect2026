@@ -339,7 +339,9 @@ export class TelaoComponent implements OnInit, OnDestroy {
       this.rapida = this.backend.perguntaRapidaAberta(c);
       this.temas = this.backend.temas(c).filter(t => !t.usado).slice(0, 5);
       this.nivel = this.calcularNivel();
-      // reações novas viram bolhas subindo
+    }
+    {
+      // reações novas (humor, chat da palestra, recados do show) viram bolhas subindo
       this.backend.reacoesRecentes(c, 5).forEach(r => {
         if (this.vistos.has('r' + r.id)) return;
         this.vistos.add('r' + r.id);

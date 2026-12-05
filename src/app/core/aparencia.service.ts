@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 
 /**
  * Personalização da tela (fica salva no aparelho):
- * tema (escuro / claro / automático), cor de destaque, tamanho do texto e animações.
+ * tema (escuro / claro / automático), cor de destaque, tamanho do texto, animações e modo leve.
  *
  * O tema continua na chave 'theme' (dark/light), que os outros botões de tema já usam.
  * O resto fica em 'cf-aparencia'.
@@ -16,6 +16,8 @@ export interface Aparencia {
   cor: CorDestaque;
   texto: TamanhoTexto;
   animacoes: boolean;
+  /** Modo leve: menos efeitos pra celular básico (sem desfoque, sem animação, sem chuva de emoji). */
+  leve: boolean;
 }
 
 /** [cor no escuro, cor no claro, texto de destaque no escuro, texto sobre a cor no escuro, anel rgb] */
@@ -32,7 +34,7 @@ const CHAVE = 'cf-aparencia';
 
 @Injectable({ providedIn: 'root' })
 export class AparenciaService {
-  private atual: Aparencia = { tema: 'dark', cor: 'ciano', texto: 'm', animacoes: true };
+  private atual: Aparencia = { tema: 'dark', cor: 'ciano', texto: 'm', animacoes: true, leve: false };
   private sistema = window.matchMedia?.('(prefers-color-scheme: light)');
   private aplicandoTema = false;
 
@@ -62,7 +64,7 @@ export class AparenciaService {
 
   /** Volta tudo pro padrão do CONNECT. */
   restaurar(): void {
-    this.mudar({ tema: 'dark', cor: 'ciano', texto: 'm', animacoes: true });
+    this.mudar({ tema: 'dark', cor: 'ciano', texto: 'm', animacoes: true, leve: false });
   }
 
   /** Lê o que ficou salvo e aplica (chamado ao abrir o app). */
@@ -76,7 +78,19 @@ export class AparenciaService {
     if (salvo.cor in CORES) this.atual.cor = salvo.cor;
     if (['p', 'm', 'g'].includes(salvo.texto)) this.atual.texto = salvo.texto;
     if (typeof salvo.animacoes === 'boolean') this.atual.animacoes = salvo.animacoes;
+    if (typeof salvo.leve === 'boolean') this.atual.leve = salvo.leve;
     this.aplicar();
+  }
+
+  /** Modo leve ligado? (os componentes usam pra pular efeitos feitos em código) */
+  get leve(): boolean {
+    return this.atual.leve;
+  }
+
+  /** O aparelho parece básico (pouca memória/processador) ou está economizando dados? */
+  get celularBasico(): boolean {
+    const n: any = navigator;
+    return (n.deviceMemory && n.deviceMemory <= 3) || (n.hardwareConcurrency && n.hardwareConcurrency <= 4) || !!n.connection?.saveData;
   }
 
   private temaEfetivo(): 'dark' | 'light' {
@@ -94,7 +108,8 @@ export class AparenciaService {
       // o observer roda depois (microtarefa): libera em seguida
       queueMicrotask(() => (this.aplicandoTema = false));
     }
-    b.classList.toggle('cf-sem-animacao', !this.atual.animacoes);
+    b.classList.toggle('cf-sem-animacao', !this.atual.animacoes || this.atual.leve);
+    b.classList.toggle('cf-leve', this.atual.leve);
     b.style.setProperty('zoom', ESCALA[this.atual.texto]);
     this.aplicarCor();
   }

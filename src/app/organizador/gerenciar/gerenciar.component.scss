@@ -2104,3 +2104,81 @@
 @media (min-width: 1024px) { .rec-dica-pc { display: inline; } }
 
 .rec-col:has(.rec-curt) .rec-acoes { margin-top: 18px; }
+
+.rec-av app-online { right: -2px; bottom: -2px; }
+.rec-av app-online ::ng-deep .on { width: 11px; height: 11px; }
+
+// reações do chat subindo (palestra)
+.chat-reacoes-topo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  color: var(--cf-text);
+  font-size: 12.5px;
+  font-weight: 700;
+
+  ion-icon { color: #ff4d6d; }
+}
+
+.chat-voando {
+  position: relative;
+  height: 0;
+  z-index: 5;
+  pointer-events: none;
+}
+
+.chat-voo {
+  position: absolute;
+  top: 46vh;
+  font-size: 34px;
+  animation: chatVoa 3s ease-out both;
+  filter: drop-shadow(0 4px 10px rgba(0, 0, 0, .35));
+}
+
+@keyframes chatVoa {
+  0% { opacity: 0; transform: translateY(0) scale(.5); }
+  12% { opacity: 1; transform: translateY(-40px) scale(1.15); }
+  100% { opacity: 0; transform: translateY(-46vh) scale(.95); }
+}
+
+// ------------------------------------------------ relatório
+.rel-btn { margin: 12px 0 8px; }
+
+.rel-link {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 12px 0 2px;
+  border: 0;
+  border-top: 1px solid var(--cf-border);
+  background: none;
+  color: var(--cf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  > span:not(.rel-link-ic) { flex: 1; display: flex; flex-direction: column; gap: 2px; }
+  b { font-size: 14.5px; }
+  small { color: var(--cf-muted); font-size: 12px; }
+}
+
+.rel-link-ic {
+  width: 38px;
+  height: 38px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--cf-grad);
+  color: var(--cf-on-grad);
+  font-size: 18px;
+}
+
+.rel-link-seta { color: var(--cf-muted); }

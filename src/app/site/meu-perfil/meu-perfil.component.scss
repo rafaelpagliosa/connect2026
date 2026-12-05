@@ -489,3 +489,17 @@
   &.diamante { --m1: #A5F3FC; --m2: #C084FC; --mt: #1E0B3A; }
   &.nenhum { --m1: var(--cf-surface-2); --m2: var(--cf-surface-2); --mt: var(--cf-muted); }
 }
+
+.cfg-sugestao {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  align-self: flex-start;
+  margin-top: 6px;
+  padding: 3px 9px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  color: var(--cf-accent-text);
+  font-size: 11.5px;
+  font-weight: 700;
+}

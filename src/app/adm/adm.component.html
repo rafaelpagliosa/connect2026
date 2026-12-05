@@ -78,6 +78,7 @@
       <nav class="menu" appSetas aria-label="Seções do painel">
         <button type="button" *ngFor="let a of abas" class="menu-item" [class.on]="aba === a.id" (click)="abrir(a.id)" [attr.aria-current]="aba === a.id ? 'page' : null">
           <ion-icon [name]="a.icone"></ion-icon><span>{{ a.nome }}</span>
+          <b *ngIf="a.id === 'denuncias' && denunciasAbertas" class="menu-badge">{{ denunciasAbertas }}</b>
         </button>
       </nav>
 
@@ -261,6 +262,41 @@
             </article>
           </div>
           <p *ngIf="!carregandoAba && !conteudo.length" class="vazio">Nada por aqui.</p>
+        </ng-container>
+
+        <!-- ---------------------------------------------------- DENÚNCIAS -->
+        <ng-container *ngIf="aba === 'denuncias'">
+          <p class="ajuda">O que a galera denunciou no app (pessoas e conteúdos). Várias denúncias da mesma coisa aparecem juntas. Apague, bane ou descarte.</p>
+          <div class="chips" appSetas>
+            <button type="button" *ngFor="let x of [['aberta','Abertas'],['resolvida','Resolvidas'],['descartada','Descartadas']]"
+              class="chip" [class.on]="statusDenuncias === x[0]" (click)="trocarStatusDenuncias($any(x[0]))">{{ x[1] }}</button>
+          </div>
+          <div class="linhas">
+            <article *ngFor="let d of denuncias" class="linha denuncia">
+              <span class="avatar den-qtd" [class.muitas]="d.qtd >= 3" [title]="d.qtd + ' denúncia(s)'"><ion-icon name="flag"></ion-icon><b>{{ d.qtd }}</b></span>
+              <div class="li-texto">
+                <b>{{ nomesTipoDenuncia[d.tipo] || d.tipo }} · {{ d.denunciado_nome || '(sem nome)' }}</b>
+                <small>{{ d.codigo ? 'Evento #' + d.codigo + ' · ' : '' }}{{ dataBr(d.ultima) }} · {{ d.denuncias_contra }} denúncia(s) contra essa pessoa no total</small>
+                <span class="tags">
+                  <span *ngFor="let m of d.motivos" class="tag tag--hot">{{ nomesMotivo[m] || m }}</span>
+                  <span *ngIf="d.banido" class="tag tag--aviso">Já banido</span>
+                </span>
+                <img *ngIf="ehImagem(d.alvo_texto)" class="den-img" [src]="d.alvo_texto" alt="Conteúdo denunciado" (click)="ampliada = d.alvo_texto">
+                <p *ngIf="d.alvo_texto && !ehImagem(d.alvo_texto)" class="den-texto">“{{ d.alvo_texto }}”</p>
+                <p *ngFor="let x of d.detalhes" class="den-detalhe"><ion-icon name="chatbox-ellipses-outline"></ion-icon> {{ x }}</p>
+              </div>
+              <div class="acoes">
+                <ng-container *ngIf="statusDenuncias === 'aberta'">
+                  <button *ngIf="podeApagarDenunciado(d)" type="button" class="acao perigo" (click)="apagarDenunciado(d)"><ion-icon name="trash-outline"></ion-icon><span>Apagar</span></button>
+                  <button *ngIf="!d.banido" type="button" class="acao perigo" (click)="banirDenunciado(d)"><ion-icon name="hand-left-outline"></ion-icon><span>Banir</span></button>
+                  <button type="button" class="acao" (click)="resolverDenuncia(d, 'resolvida')"><ion-icon name="checkmark-done-outline"></ion-icon><span>Resolvida</span></button>
+                  <button type="button" class="acao" (click)="resolverDenuncia(d, 'descartada')"><ion-icon name="close-circle-outline"></ion-icon><span>Descartar</span></button>
+                </ng-container>
+                <button *ngIf="statusDenuncias !== 'aberta'" type="button" class="acao" (click)="resolverDenuncia(d, 'aberta')"><ion-icon name="refresh-outline"></ion-icon><span>Reabrir</span></button>
+              </div>
+            </article>
+            <p *ngIf="!carregandoAba && !denuncias.length" class="vazio">{{ statusDenuncias === 'aberta' ? 'Nenhuma denúncia aberta. Tudo tranquilo!' : 'Nada por aqui.' }}</p>
+          </div>
         </ng-container>
 
         <!-- ------------------------------------------- PALAVRAS PROIBIDAS -->

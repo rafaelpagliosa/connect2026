@@ -45,11 +45,20 @@ export class ChatComponent implements OnInit, OnDestroy {
     this.sub = this.backend.aoVivo(() => ({
       mensagens: this.backend.mensagens(this.codigo),
       enquete: this.backend.enquetes(this.codigo).find(e => e.aberta),
-    })).subscribe(({ mensagens, enquete }) => {
+      reacoes: this.backend.reacoesRecentes(this.codigo, 20),
+    })).subscribe(({ mensagens, enquete, reacoes }) => {
       const chegouNova = mensagens.length !== this.mensagens.length;
       this.mensagens = mensagens;
       this.enqueteAberta = enquete;
       if (chegouNova) this.rolarProFim();
+      // reações da galera sobem no chat (as minhas já subiram na hora do toque)
+      for (const r of reacoes) {
+        if (this.reacoesVistas.has(r.id)) continue;
+        this.reacoesVistas.add(r.id);
+        if (this.primeiraLeva || r.participanteId === this.eu) continue;
+        this.soltar(r.emoji);
+      }
+      this.primeiraLeva = false;
     });
   }
 
@@ -68,6 +77,35 @@ export class ChatComponent implements OnInit, OnDestroy {
     }
     this.backend.enviarMensagem(this.codigo, p.id, p.nome, texto);
     this.texto = '';
+  }
+
+  // ------------------------------------------------ reações (estilo live do YouTube)
+  readonly emojisReacao = ['❤️', '🔥', '👏', '😂', '😮', '🙌', '🎉'];
+  reagindo = false;
+  voando: { id: number; emoji: string; x: number; dur: number; giro: number }[] = [];
+  private reacoesVistas = new Set<string>();
+  private primeiraLeva = true;
+  private seqVoo = 0;
+
+  reagir(emoji: string): void {
+    if (!this.backend.exigirConta()) return;
+    const p = this.perfilService.participante(this.codigo);
+    if (!p) return;
+    this.backend.reagir(this.codigo, p.id, emoji);
+    this.soltar(emoji, true);
+    try { navigator.vibrate?.(12); } catch { /* sem vibração */ }
+  }
+
+  /** Emoji subindo pelo chat (os meus saem do botão; os da galera, espalhados). */
+  private soltar(emoji: string, meu = false): void {
+    if (this.voando.length > 40 || document.body.classList.contains('cf-leve')) return;
+    const v = { id: ++this.seqVoo, emoji, x: meu ? 82 + Math.random() * 10 : 55 + Math.random() * 38, dur: 2200 + Math.random() * 1200, giro: Math.random() * 30 - 15 };
+    this.voando.push(v);
+    setTimeout(() => this.voando = this.voando.filter(x => x.id !== v.id), v.dur + 50);
+  }
+
+  trackVoo(_: number, v: { id: number }) {
+    return v.id;
   }
 
   ehMinha(m: Mensagem): boolean {

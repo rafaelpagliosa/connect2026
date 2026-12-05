@@ -129,6 +129,7 @@
 
 // campo travado embaixo
 .composer {
+  position: relative;
   flex-shrink: 0;
   display: flex;
   align-items: center;
@@ -210,3 +211,18 @@
 
 // mais novo embaixo: ao rolar até ele, não fica atrás do campo de escrever
 .comentario { scroll-margin-bottom: calc(150px + env(safe-area-inset-bottom)); }
+
+.c-denunciar {
+  appearance: none;
+  display: inline-grid;
+  place-items: center;
+  padding: 0 2px;
+  border: 0;
+  background: none;
+  color: var(--cf-muted);
+  font-size: 13px;
+  opacity: .7;
+  cursor: pointer;
+
+  &:hover { opacity: 1; color: var(--cf-hot, #f43f5e); }
+}
