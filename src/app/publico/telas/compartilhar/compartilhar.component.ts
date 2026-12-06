@@ -10,9 +10,10 @@ import { TipoEvento } from '../../../core/modelos';
 
 
 @Component({
-  selector: 'app-compartilhar',
-  templateUrl: './compartilhar.component.html',
-  styleUrls: ['./compartilhar.component.scss'],
+    selector: 'app-compartilhar',
+    templateUrl: './compartilhar.component.html',
+    styleUrls: ['./compartilhar.component.scss'],
+    standalone: false
 })
 export class CompartilharComponent implements OnInit {
 

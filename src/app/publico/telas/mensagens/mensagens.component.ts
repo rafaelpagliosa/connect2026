@@ -25,9 +25,10 @@ interface Conversa {
  *  - /evento/:id/mensagens/:pessoa  → a conversa com uma pessoa
  */
 @Component({
-  selector: 'app-mensagens',
-  templateUrl: './mensagens.component.html',
-  styleUrls: ['./mensagens.component.scss'],
+    selector: 'app-mensagens',
+    templateUrl: './mensagens.component.html',
+    styleUrls: ['./mensagens.component.scss'],
+    standalone: false
 })
 export class MensagensComponent implements OnInit, OnDestroy, AfterViewChecked {
 

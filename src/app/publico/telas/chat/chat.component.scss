@@ -271,3 +271,9 @@
   50% { transform: translate(8px, -190px) scale(1) rotate(calc(var(--giro, 0deg) * -1)); }
   100% { opacity: 0; transform: translate(-6px, -360px) scale(.9) rotate(var(--giro, 0deg)); }
 }
+
+// escudo do moderador na bolha
+.msg-moderar {
+  appearance: none; border: 0; background: none; padding: 0 0 0 6px; margin: 0; cursor: pointer;
+  color: #8b85ff; font-size: 14px; vertical-align: middle;
+}

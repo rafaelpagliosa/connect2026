@@ -2,7 +2,14 @@
   <app-header></app-header>
 
   <!-- Passo 1: código -->
-  <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'codigo'">
+  <!-- Errou o número várias vezes: joguinho enquanto espera -->
+  <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'codigo' && travado">
+    <div class="cf-card cf-rise">
+      <app-espera-jogo [ate]="travado" (acabou)="destravar()"></app-espera-jogo>
+    </div>
+  </main>
+
+  <main class="cf-wrap inicio" *ngIf="!isLoading && etapa === 'codigo' && !travado">
     <section class="topo cf-rise">
       <span class="topo-icone" aria-hidden="true"><ion-icon name="scan-outline"></ion-icon></span>
       <h1 class="titulo">Entrar no evento</h1>

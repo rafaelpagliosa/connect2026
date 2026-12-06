@@ -292,7 +292,8 @@ function traduzirErro(msg: string): string {
   const m = msg.toLowerCase();
   if (m.includes('invalid login credentials')) return 'E-mail ou senha não conferem.';
   if (m.includes('already registered') || m.includes('already been registered') || m.includes('already exists')
-    || m.includes('email address has already')) return 'Esse e-mail já tem conta. Use "Entrar".';
+    // não confirma se o e-mail existe (senão dá pra descobrir quem usa o app)
+    || m.includes('email address has already')) return 'Não deu pra criar a conta com esse e-mail. Se ele já é seu, use "Entrar" ou "Esqueci a senha".';
   if (m.includes('password should be at least')) return 'A senha precisa de pelo menos 8 caracteres.';
   if (m.includes('should be different from the old')) return 'A senha nova precisa ser diferente da antiga.';
   if (m.includes('weak') || m.includes('pwned') || m.includes('leaked')) return 'Essa senha é muito fácil ou já vazou na internet. Escolha outra.';

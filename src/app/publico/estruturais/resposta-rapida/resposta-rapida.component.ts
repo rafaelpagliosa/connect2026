@@ -11,9 +11,10 @@ import { SessaoService } from '../../../core/sessao.service';
  * artista dispara uma pergunta. Depois de responder mostra o resultado ao vivo.
  */
 @Component({
-  selector: 'app-resposta-rapida',
-  templateUrl: './resposta-rapida.component.html',
-  styleUrls: ['./resposta-rapida.component.scss'],
+    selector: 'app-resposta-rapida',
+    templateUrl: './resposta-rapida.component.html',
+    styleUrls: ['./resposta-rapida.component.scss'],
+    standalone: false
 })
 export class RespostaRapidaComponent implements OnChanges, OnDestroy {
 

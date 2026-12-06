@@ -18,9 +18,10 @@ import { SessaoService } from '../../core/sessao.service';
  * publicações prontas). "Editar perfil" abre uma gaveta.
  */
 @Component({
-  selector: 'app-conta-perfil',
-  templateUrl: './conta-perfil.component.html',
-  styleUrls: ['./conta-perfil.component.scss'],
+    selector: 'app-conta-perfil',
+    templateUrl: './conta-perfil.component.html',
+    styleUrls: ['./conta-perfil.component.scss'],
+    standalone: false
 })
 export class ContaPerfilComponent implements OnInit, OnDestroy {
 
@@ -232,6 +233,14 @@ export class ContaPerfilComponent implements OnInit, OnDestroy {
     document.body.classList.remove('dark', 'light');
     document.body.classList.add(tema);
     this.isDarkTheme = tema === 'dark';
+  }
+
+  /** LGPD: baixa um arquivo com todos os dados da pessoa. */
+  /** Linha "Privacidade e dados" aberta (baixar dados / excluir conta). */
+  dadosAberto = false;
+
+  baixarDados(): void {
+    this.backend.baixarMeusDados();
   }
 
   async sair(): Promise<void> {

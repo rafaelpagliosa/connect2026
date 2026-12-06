@@ -16,9 +16,10 @@ import { PresenteService } from '../../services/presente.service';
  * números e as opções do app. "Editar perfil" abre uma gaveta.
  */
 @Component({
-  selector: 'app-perfil',
-  templateUrl: './perfil.component.html',
-  styleUrls: ['./perfil.component.scss'],
+    selector: 'app-perfil',
+    templateUrl: './perfil.component.html',
+    styleUrls: ['./perfil.component.scss'],
+    standalone: false
 })
 export class PerfilComponent implements OnInit {
 

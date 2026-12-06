@@ -18,9 +18,10 @@ interface Participacao { evento: Evento; mesa?: number; entrouEm: number; }
  * foto, nome, @ e bio (editáveis) + histórico dos eventos que a pessoa participou.
  */
 @Component({
-  selector: 'app-meu-perfil',
-  templateUrl: './meu-perfil.component.html',
-  styleUrls: ['./meu-perfil.component.scss'],
+    selector: 'app-meu-perfil',
+    templateUrl: './meu-perfil.component.html',
+    styleUrls: ['./meu-perfil.component.scss'],
+    standalone: false
 })
 export class MeuPerfilComponent implements OnInit, OnDestroy {
 
@@ -231,6 +232,14 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
   }
 
   excluindo = false;
+
+  /** LGPD: baixa um arquivo com todos os dados da pessoa. */
+  /** Linha "Privacidade e dados" aberta (baixar dados / excluir conta). */
+  dadosAberto = false;
+
+  baixarDados(): void {
+    this.backend.baixarMeusDados();
+  }
 
   async excluirConta(): Promise<void> {
     const ok = await this.dialogo.confirmar({

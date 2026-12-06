@@ -3,9 +3,11 @@ import { Meta } from '@angular/platform-browser';
 import { ToastController } from '@ionic/angular';
 
 import { NavegacaoService } from '../core/navegacao.service';
+import { reduzirImagem } from '../core/imagem';
+import { AparenciaService, CORES, CorDestaque, TemaEscolha } from '../core/aparencia.service';
 import { AdmService, ItemConteudo, TipoConteudo } from './adm.service';
 
-type Aba = 'geral' | 'contas' | 'eventos' | 'conteudo' | 'denuncias' | 'palavras' | 'banidos' | 'registro' | 'config';
+type Aba = 'geral' | 'connect' | 'contas' | 'eventos' | 'conteudo' | 'denuncias' | 'palavras' | 'banidos' | 'registro' | 'config';
 
 /** Pedido de confirmação (o popup do painel). */
 interface Confirmacao {
@@ -22,9 +24,10 @@ interface Confirmacao {
 
 /** Painel administrativo do CONNECT (/adm). */
 @Component({
-  selector: 'app-adm',
-  templateUrl: './adm.component.html',
-  styleUrls: ['./adm.component.scss'],
+    selector: 'app-adm',
+    templateUrl: './adm.component.html',
+    styleUrls: ['./adm.component.scss'],
+    standalone: false
 })
 export class AdmComponent implements OnInit, OnDestroy {
 
@@ -32,7 +35,8 @@ export class AdmComponent implements OnInit, OnDestroy {
     public adm: AdmService,
     private toast: ToastController,
     private nav: NavegacaoService,
-    private meta: Meta
+    private meta: Meta,
+    private aparencia: AparenciaService
   ) { }
 
   // ------------------------------------------------------------- acesso
@@ -44,17 +48,28 @@ export class AdmComponent implements OnInit, OnDestroy {
   enviando = false;
 
   // -------------------------------------------------------------- abas
-  readonly abas: { id: Aba; nome: string; icone: string }[] = [
-    { id: 'geral', nome: 'Visão geral', icone: 'speedometer-outline' },
-    { id: 'contas', nome: 'Contas', icone: 'people-outline' },
-    { id: 'eventos', nome: 'Eventos', icone: 'calendar-outline' },
-    { id: 'denuncias', nome: 'Denúncias', icone: 'flag-outline' },
-    { id: 'conteudo', nome: 'Moderação', icone: 'images-outline' },
-    { id: 'palavras', nome: 'Palavras proibidas', icone: 'ban-outline' },
-    { id: 'banidos', nome: 'Banidos', icone: 'hand-left-outline' },
-    { id: 'registro', nome: 'Registro', icone: 'document-text-outline' },
-    { id: 'config', nome: 'Configurações', icone: 'settings-outline' },
+  /** Menu separado por assunto: o que é do evento fica junto. */
+  readonly grupos: { nome: string; abas: { id: Aba; nome: string; icone: string }[] }[] = [
+    { nome: '', abas: [
+      { id: 'geral', nome: 'Visão geral', icone: 'speedometer-outline' },
+      { id: 'connect', nome: 'Perfil CONNECT', icone: 'sparkles-outline' },
+    ] },
+    { nome: 'Eventos', abas: [
+      { id: 'eventos', nome: 'Eventos', icone: 'calendar-outline' },
+      { id: 'conteudo', nome: 'Moderação', icone: 'images-outline' },
+      { id: 'denuncias', nome: 'Denúncias', icone: 'flag-outline' },
+      { id: 'palavras', nome: 'Palavras proibidas', icone: 'ban-outline' },
+    ] },
+    { nome: 'Pessoas', abas: [
+      { id: 'contas', nome: 'Contas', icone: 'people-outline' },
+      { id: 'banidos', nome: 'Banidos', icone: 'hand-left-outline' },
+    ] },
+    { nome: 'Sistema', abas: [
+      { id: 'registro', nome: 'Registro', icone: 'document-text-outline' },
+      { id: 'config', nome: 'Configurações', icone: 'settings-outline' },
+    ] },
   ];
+  readonly abas = this.grupos.flatMap(g => g.abas);
   aba: Aba = 'geral';
 
   get tituloAba(): string {
@@ -200,7 +215,8 @@ export class AdmComponent implements OnInit, OnDestroy {
     this.carregandoAba = true;
     try {
       switch (aba) {
-        case 'geral': this.resumo = await this.adm.rpc('adm_resumo'); break;
+        case 'geral': this.resumo = await this.adm.rpc('adm_resumo'); this.carregarAlertas(); break;
+        case 'connect': this.connect = await this.adm.rpc('adm_connect_conteudo'); this.prepararPerfilConnect(); break;
         case 'contas': this.contas = await this.adm.rpc('adm_contas', { p_busca: this.buscaContas }); break;
         case 'eventos': this.eventos = await this.adm.rpc('adm_eventos', { p_busca: this.buscaEventos }); break;
         case 'conteudo': this.conteudo = await this.adm.conteudo(this.tipoConteudo, { codigo: this.codigoConteudo, busca: this.buscaConteudo }); break;
@@ -217,6 +233,179 @@ export class AdmComponent implements OnInit, OnDestroy {
       this.carregandoAba = false;
     }
     this.contarDenuncias();
+  }
+
+  // ------------------------------------------------- menu da conta (topo)
+  menuConta = false;
+
+  // tema e cor (os mesmos do app, salvos no aparelho)
+  readonly temas: { id: TemaEscolha; nome: string; icone: string }[] = [
+    { id: 'dark', nome: 'Escuro', icone: 'moon-outline' },
+    { id: 'light', nome: 'Claro', icone: 'sunny-outline' },
+    { id: 'sistema', nome: 'Auto', icone: 'phone-portrait-outline' },
+  ];
+  readonly cores = (Object.keys(CORES) as CorDestaque[]).map(id => ({ id, nome: CORES[id].nome, cor: CORES[id].escuro }));
+
+  get temaAtual(): TemaEscolha { return this.aparencia.valor.tema; }
+  get corAtual(): CorDestaque { return this.aparencia.valor.cor; }
+  mudarTema(tema: TemaEscolha): void { this.aparencia.mudar({ tema }); }
+  mudarCor(cor: CorDestaque): void { this.aparencia.mudar({ cor }); }
+
+  get nomeConta(): string {
+    const c: any = this.adm.conta;
+    return c?.user_metadata?.nome || (c?.email || '').split('@')[0] || 'Administrador';
+  }
+
+  get inicialConta(): string {
+    return this.nomeConta.trim().charAt(0).toUpperCase() || '?';
+  }
+
+  // ---------------------------------------------------- perfil CONNECT
+  /** Perfil oficial: publicações e stories que aparecem em todos os eventos (script 037). */
+  connect: { perfil: any; publicacoes: any[]; stories: any[] } | null = null;
+  readonly tiposEvento: { id: string; nome: string; icone: string }[] = [
+    { id: 'show', nome: 'Show', icone: 'musical-notes-outline' },
+    { id: 'palestra', nome: 'Palestra', icone: 'mic-outline' },
+    { id: 'humor', nome: 'Humor', icone: 'happy-outline' },
+  ];
+  readonly fundosStory = ['#E1306C', '#833AB4', '#5851DB', '#F77737', '#22C1C3', '#0B0B0F'];
+  perfilConnect = { nome: '', bio: '', foto: '' };
+  novoPost = { texto: '', imagem: '', tipos: [] as string[] };
+  novoStory = { texto: '', imagem: '', fundo: '#833AB4', tipos: [] as string[] };
+  enviandoConnect: '' | 'post' | 'story' | 'perfil' = '';
+  /** Painel aberto (sobe de baixo, igual ao perfil do artista). */
+  folha: '' | 'perfil' | 'post' | 'story' = '';
+  postAberto: any = null;
+
+  get storiesNoAr(): any[] {
+    return (this.connect?.stories || []).filter(s => this.storyNoAr(s)).reverse();
+  }
+
+  ms(iso: string): number {
+    return Date.parse(iso);
+  }
+
+  get curtidasConnect(): number {
+    return (this.connect?.publicacoes || []).reduce((t, p) => t + Number(p.curtidas || 0), 0);
+  }
+
+  prepararPerfilConnect(): void {
+    const p = this.connect?.perfil;
+    if (p) this.perfilConnect = { nome: p.nome || '', bio: p.bio || '', foto: p.foto || '' };
+  }
+
+  /** Liga/desliga um tipo. Nenhum marcado = todos os eventos. */
+  alternarTipo(lista: string[], tipo: string): void {
+    const i = lista.indexOf(tipo);
+    if (i >= 0) lista.splice(i, 1); else lista.push(tipo);
+  }
+
+  nomeTipos(tipos: string[] | null): string {
+    return tipos?.length ? tipos.map(t => this.tiposEvento.find(x => x.id === t)?.nome || t).join(', ') : 'Todos os eventos';
+  }
+
+  async escolherImagemConnect(ev: Event, alvo: 'post' | 'story' | 'perfil'): Promise<void> {
+    const input = ev.target as HTMLInputElement;
+    const arquivo = input.files?.[0];
+    input.value = '';
+    if (!arquivo) return;
+    try {
+      const url = await reduzirImagem(arquivo, alvo === 'perfil' ? 400 : 1080, alvo === 'perfil');
+      if (alvo === 'post') this.novoPost.imagem = url;
+      else if (alvo === 'story') this.novoStory.imagem = url;
+      else this.perfilConnect.foto = url;
+    } catch { this.avisar('Não deu pra abrir essa imagem.', true); }
+  }
+
+  /** Imagem nova (data:) sobe pro Storage; link que já existe fica como está. */
+  private async subirSePreciso(img: string): Promise<string> {
+    return img.startsWith('data:') ? this.adm.subirImagem(img) : img;
+  }
+
+  async publicarConnect(): Promise<void> {
+    const p = this.novoPost;
+    if (!p.texto.trim() && !p.imagem) return;
+    this.enviandoConnect = 'post';
+    await this.executar(async () => {
+      const imagem = p.imagem ? await this.subirSePreciso(p.imagem) : null;
+      await this.adm.rpc('adm_connect_publicar', { p_texto: p.texto, p_imagem: imagem, p_tipos: p.tipos.length ? p.tipos : null });
+      this.novoPost = { texto: '', imagem: '', tipos: [] };
+      this.folha = '';
+    }, 'Publicado no perfil do CONNECT.');
+    this.enviandoConnect = '';
+  }
+
+  async postarStoryConnect(): Promise<void> {
+    const s = this.novoStory;
+    if (!s.imagem && !s.texto.trim()) return;
+    this.enviandoConnect = 'story';
+    await this.executar(async () => {
+      const imagem = s.imagem ? await this.subirSePreciso(s.imagem) : null;
+      await this.adm.rpc('adm_connect_story', {
+        p_imagem: imagem, p_texto: s.texto,
+        p_estilo: imagem ? null : { fundo: s.fundo },
+        p_tipos: s.tipos.length ? s.tipos : null,
+      });
+      this.novoStory = { texto: '', imagem: '', fundo: s.fundo, tipos: [] };
+      this.folha = '';
+    }, 'Story no ar por 24 h.');
+    this.enviandoConnect = '';
+  }
+
+  async salvarPerfilConnect(): Promise<void> {
+    this.enviandoConnect = 'perfil';
+    await this.executar(async () => {
+      const foto = this.perfilConnect.foto ? await this.subirSePreciso(this.perfilConnect.foto) : '';
+      await this.adm.rpc('adm_connect_perfil', { p_nome: this.perfilConnect.nome, p_bio: this.perfilConnect.bio, p_foto: foto });
+      this.folha = '';
+    }, 'Perfil do CONNECT salvo.');
+    this.enviandoConnect = '';
+  }
+
+  async editarPostConnect(p: any, mudanca: { visivel?: boolean; tipos?: string[] }): Promise<void> {
+    const visivel = mudanca.visivel ?? p.visivel;
+    const tipos = mudanca.tipos ?? p.tipos ?? [];
+    await this.executar(() => this.adm.rpc('adm_connect_editar', { p_id: p.id, p_visivel: visivel, p_tipos: tipos.length ? tipos : null }),
+      mudanca.visivel === undefined ? 'Tipos de evento atualizados.' : visivel ? 'Publicação visível nos eventos.' : 'Publicação oculta.');
+  }
+
+  /** Liga/desliga um tipo numa publicação que já existe. */
+  trocarTipoPost(p: any, tipo: string): void {
+    const tipos = [...(p.tipos || [])];
+    this.alternarTipo(tipos, tipo);
+    this.editarPostConnect(p, { tipos });
+  }
+
+  storyNoAr(s: any): boolean {
+    return Date.now() - Date.parse(s.criado_em) < 24 * 3600_000;
+  }
+
+  async apagarConnect(tipo: 'publicacao' | 'story', id: string): Promise<void> {
+    const r = await this.confirmar({ titulo: tipo === 'story' ? 'Apagar esse story?' : 'Apagar essa publicação?', texto: 'Some de todos os eventos.', botao: 'Apagar', perigo: true });
+    if (!r.ok) return;
+    await this.executar(() => this.adm.rpc('adm_connect_apagar', { p_tipo: tipo, p_id: id }), 'Apagado.');
+  }
+
+  /** Pino do mapa → aba Eventos já filtrada por esse código. */
+  verEventoNoMapa(codigo: string): void {
+    this.buscaEventos = codigo;
+    this.abrir('eventos');
+  }
+
+  // ---------------------------------------------------------- alertas
+  /** Atividade estranha nas últimas 24 h (script 036). null = script não rodou. */
+  alertas: any[] | null = [];
+
+  private carregarAlertas(): void {
+    this.adm.rpc<any[]>('adm_alertas').then(a => this.alertas = a || [], () => this.alertas = null);
+  }
+
+  get alertasAltos(): number {
+    return (this.alertas || []).filter(a => a.nivel === 'alto').length;
+  }
+
+  abrirAlerta(a: any): void {
+    if (a.aba) this.abrir(a.aba);
   }
 
   private contarDenuncias(): void {

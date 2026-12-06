@@ -18,9 +18,10 @@ export const EMPRESA = {
 
 /** Termos de uso (/termos) e Política de privacidade (/privacidade). */
 @Component({
-  selector: 'app-legal',
-  templateUrl: './legal.component.html',
-  styleUrls: ['./legal.component.scss'],
+    selector: 'app-legal',
+    templateUrl: './legal.component.html',
+    styleUrls: ['./legal.component.scss'],
+    standalone: false
 })
 export class LegalComponent {
   readonly e = EMPRESA;

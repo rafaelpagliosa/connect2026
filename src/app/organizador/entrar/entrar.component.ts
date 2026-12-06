@@ -10,9 +10,10 @@ type Campo = 'nome' | 'handle' | 'email' | 'senha' | 'aceite';
 
 /** Login e cadastro de quem organiza (artista, palestrante, comediante) ou apoia (parceiro). */
 @Component({
-  selector: 'app-entrar',
-  templateUrl: './entrar.component.html',
-  styleUrls: ['./entrar.component.scss'],
+    selector: 'app-entrar',
+    templateUrl: './entrar.component.html',
+    styleUrls: ['./entrar.component.scss'],
+    standalone: false
 })
 export class EntrarComponent {
 

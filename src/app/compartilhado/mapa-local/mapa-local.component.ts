@@ -10,9 +10,10 @@ import { CENTRO_BRASIL, ResultadoEndereco, buscarEndereco, camadaMapa, minhaPosi
  * <app-mapa-local [lat]="lat" [lng]="lng" (mudou)="lat = $event?.lat; lng = $event?.lng"></app-mapa-local>
  */
 @Component({
-  selector: 'app-mapa-local',
-  templateUrl: './mapa-local.component.html',
-  styleUrls: ['./mapa-local.component.scss'],
+    selector: 'app-mapa-local',
+    templateUrl: './mapa-local.component.html',
+    styleUrls: ['./mapa-local.component.scss'],
+    standalone: false
 })
 export class MapaLocalComponent implements AfterViewInit, OnDestroy {
 

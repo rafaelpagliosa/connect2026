@@ -23,7 +23,8 @@
       </div>
 
       <p *ngIf="dono.bio" class="cf-profile-bio">{{ dono.bio }}</p>
-      <p class="cf-profile-bio evento-linha"><ion-icon name="location-outline"></ion-icon> {{ evento?.titulo }} · {{ evento?.local }}</p>
+      <p *ngIf="!ehConnect" class="cf-profile-bio evento-linha"><ion-icon name="location-outline"></ion-icon> {{ evento?.titulo }} · {{ evento?.local }}</p>
+      <p *ngIf="ehConnect" class="cf-profile-bio evento-linha"><ion-icon name="sparkles-outline"></ion-icon> Novidades do app em todos os eventos</p>
 
       <div class="redes-links" *ngIf="redes.length">
         <a *ngFor="let r of redes" [href]="link(r.id)" target="_blank" rel="noopener" class="rede" [attr.aria-label]="r.nome">
@@ -35,9 +36,9 @@
       <button *ngIf="!souDono" type="button" class="cf-btn cf-btn--block seguir-btn" [class.seguindo]="sigo" (click)="alternarSeguir()">
         <ion-icon [name]="sigo ? 'checkmark' : 'person-add'"></ion-icon> {{ sigo ? 'Seguindo' : 'Seguir' }}
       </button>
-      <p *ngIf="!souDono && !sigo" class="seguir-dica">Siga pra ver os próximos eventos de {{ dono.nome }} no mapa.</p>
+      <p *ngIf="!souDono && !sigo && !ehConnect" class="seguir-dica">Siga pra ver os próximos eventos de {{ dono.nome }} no mapa.</p>
 
-      <div class="cf-profile-actions">
+      <div class="cf-profile-actions" *ngIf="ehArtista">
         <ng-container *ngIf="evento?.tipo === 'show'">
           <button type="button" class="cf-btn" (click)="presenteAberto = true">
             <ion-icon name="gift"></ion-icon> Mandar presente
@@ -57,7 +58,7 @@
       </div>
 
       <!-- Últimos presentes (show), como destaques -->
-      <div class="destaques" appSetas *ngIf="evento?.tipo === 'show' && presentes.length > 0">
+      <div class="destaques" appSetas *ngIf="ehArtista && evento?.tipo === 'show' && presentes.length > 0">
         <div *ngFor="let p of presentes.slice(0, 8)" class="destaque">
           <span class="destaque-emoji">{{ p.emoji }}</span>
           <span class="destaque-nome">{{ p.meu ? 'você' : p.de }}</span>

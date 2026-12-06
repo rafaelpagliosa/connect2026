@@ -26,9 +26,10 @@ export interface StoryItem {
  * - Segurar o dedo pausa.
  */
 @Component({
-  selector: 'app-modal-stories',
-  templateUrl: './modal-stories.component.html',
-  styleUrls: ['./modal-stories.component.scss'],
+    selector: 'app-modal-stories',
+    templateUrl: './modal-stories.component.html',
+    styleUrls: ['./modal-stories.component.scss'],
+    standalone: false
 })
 export class ModalStoriesComponent implements OnInit, OnChanges {
 
@@ -40,6 +41,12 @@ export class ModalStoriesComponent implements OnInit, OnChanges {
   @Output() fechar = new EventEmitter<void>();
   /** Janela de denúncia aberta (foto da galera). */
   denunciando = false;
+  /** Ações de moderação abertas (foto da galera). */
+  moderando = false;
+
+  get souModerador(): boolean {
+    return !!this.idEvento && this.backend.souModerador(String(this.idEvento));
+  }
   /** O que são esses stories (pra reagir): story do organizador ou foto do álbum. Sem = sem reações. */
   @Input() alvo: AlvoReacao | null = null;
   /** Quem está vendo é o autor (organizador no perfil): mostra o resumo das reações em vez da barra. */

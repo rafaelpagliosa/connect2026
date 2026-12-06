@@ -43,9 +43,10 @@ export function cnpjValido(cnpj: string): boolean {
  * Ficam numa tabela que só a própria conta lê.
  */
 @Component({
-  selector: 'app-completar',
-  templateUrl: './completar.component.html',
-  styleUrls: ['./completar.component.scss'],
+    selector: 'app-completar',
+    templateUrl: './completar.component.html',
+    styleUrls: ['./completar.component.scss'],
+    standalone: false
 })
 export class CompletarComponent {
 

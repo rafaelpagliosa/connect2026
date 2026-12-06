@@ -5,10 +5,11 @@ import { map } from 'rxjs/operators';
 
 import {
   CadastroCompleto, Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado, DURACAO_STORY_MS, FotoEvento, PerguntaRapida, Sorteio, Story, StatusPedido, Tema, TipoEvento, novoId, MensagemPrivada, ChamadoGarcom, StatusChamado, AlvoReacao, EstiloStory, Recurso, Semaforo, recursoLigado, PerfilSalvo,
-  MensagemArtista, MensagemEquipe,
-} from './modelos';
+  MensagemArtista, MensagemEquipe, AcaoModeracao, TipoModeravel } from './modelos';
 import { VERSAO_DB, criarSeed } from './seed';
+import { Capacitor } from '@capacitor/core';
 import { EnvioService } from './envio.service';
+import { salvarOuCompartilhar } from '../compartilhado/story-instagram';
 import { SupabaseService } from './supabase.service';
 
 /**
@@ -410,6 +411,17 @@ export class BackendService {
     const conta = this.db.contas.find(c => c.email === email.trim().toLowerCase());
     if (!conta || conta.senha !== senha) this.erro('E-mail ou senha não conferem.');
     return conta;
+  }
+
+  /** Perfil oficial do CONNECT (script 037), se existir. */
+  contaConnect(): Conta | undefined {
+    const lista = this.contasNoSupabase ? [...this.perfisRemotos.values()] : this.db.contas;
+    return lista.find(c => c.papel === 'connect');
+  }
+
+  /** O que o CONNECT publicou vale pra esse tipo de evento? (sem tipos = todos) */
+  connectValePara(item: { tipos?: string[] }, tipo?: string): boolean {
+    return !item.tipos?.length || (!!tipo && item.tipos.includes(tipo));
   }
 
   conta(id: string | null | undefined): Conta | undefined {
@@ -833,6 +845,106 @@ export class BackendService {
     const { error } = await this.supabase.cliente.from('participantes').delete().eq('codigo', codigo).eq('participante_id', participanteId);
     this.agendarBuscaParticipantes(codigo, 0);
     if (error) this.erro(error.message);
+  }
+
+  // ===================================================================
+  // Moderadores do evento (script 038)
+  // ===================================================================
+
+  private moderadoresPorEvento = new Map<string, string[]>();
+  /** Avisa quando EU viro (ou deixo de ser) moderador de um evento. */
+  readonly virouModerador$ = new Subject<{ codigo: string; agora: boolean }>();
+
+  private atualizarModeradores(codigo: string, ids: string[]): void {
+    const antes = this.moderadoresPorEvento.get(codigo);
+    this.moderadoresPorEvento.set(codigo, ids);
+    const eu = this.supabase.usuarioId;
+    if (antes && eu && antes.includes(eu) !== ids.includes(eu)) this.virouModerador$.next({ codigo, agora: ids.includes(eu) });
+  }
+
+  /** Ids dos moderadores do evento. */
+  moderadores(codigo: string): string[] {
+    if (this.participantesNoSupabase) this.garantirParticipantes(codigo);
+    return this.moderadoresPorEvento.get(codigo) || [];
+  }
+
+  ehModerador(codigo: string, pessoaId: string | undefined): boolean {
+    return !!pessoaId && this.moderadores(codigo).includes(pessoaId);
+  }
+
+  /** Eu modero esse evento? (moderador escolhido ou o próprio dono) */
+  souModerador(codigo: string): boolean {
+    const eu = this.supabase.usuarioId;
+    return this.ehModerador(codigo, eu || undefined) || (!!eu && this.evento(codigo)?.donoId === eu);
+  }
+
+  /** Dono, parceiro ou moderador: o moderador não mexe neles. */
+  ehEquipe(codigo: string, pessoaId: string | undefined): boolean {
+    const ev = this.evento(codigo);
+    return !!pessoaId && (ev?.donoId === pessoaId || !!ev?.parceiros.includes(pessoaId) || this.ehModerador(codigo, pessoaId));
+  }
+
+  /** Silenciado agora? (devolve até quando) */
+  silenciadoAte(codigo: string, pessoaId: string): number {
+    const ate = this.participante(pessoaId, codigo)?.silenciadoAte || 0;
+    return ate > Date.now() ? ate : 0;
+  }
+
+  private async rpcModeracao<T = any>(nome: string, args: Record<string, any>): Promise<T> {
+    const { data, error } = await this.supabase.cliente.rpc(nome, args);
+    if (error) {
+      if (/function .* does not exist|schema cache|silenciado_ate/i.test(error.message)) this.erro('Rode o script 038 (moderadores) no Supabase.');
+      this.erro(error.message);
+    }
+    return data as T;
+  }
+
+  /** Dono: nomeia ou tira um moderador. (O próprio moderador também pode sair do cargo.) */
+  async definirModerador(codigo: string, pessoaId: string, ligar: boolean): Promise<void> {
+    await this.rpcModeracao('mod_definir', { p_codigo: codigo, p_usuario: pessoaId, p_ligar: ligar });
+    this.agendarBuscaParticipantes(codigo, 0);
+  }
+
+  /** Apaga o conteúdo de alguém (moderador ou dono). Some na hora pra mim; o banco confirma. */
+  async moderarApagar(codigo: string, tipo: TipoModeravel, id: string): Promise<void> {
+    await this.rpcModeracao('mod_apagar', { p_codigo: codigo, p_tipo: tipo, p_id: id });
+    if (tipo === 'recado') {
+      this.recadosRemotos.set(codigo, (this.recadosRemotos.get(codigo) || []).filter(r => r.id !== id));
+      this.agendarBuscaShow(codigo, 0);
+    } else if (tipo === 'mensagem') this.agendarBuscaPalestra(codigo, 0);
+    else if (tipo === 'foto') {
+      this.fotosRemotas.set(codigo, (this.fotosRemotas.get(codigo) || []).filter(f => f.id !== id));
+      this.agendarBuscaFotos(codigo, 0);
+    } else this.agendarBuscaHumor(codigo, 0);
+    this.mudou$.next();
+  }
+
+  async moderarRecusarPedido(codigo: string, id: string): Promise<void> {
+    await this.rpcModeracao('mod_recusar_pedido', { p_codigo: codigo, p_id: id });
+    this.agendarBuscaPedidos(codigo, 0);
+  }
+
+  /** minutos: 10, 30, 60… · -1 = até o fim do evento · 0 = tira o silêncio. Devolve até quando. */
+  async silenciar(codigo: string, pessoaId: string, minutos: number, motivo?: string): Promise<number> {
+    const ate = await this.rpcModeracao<string | null>('mod_silenciar', { p_codigo: codigo, p_usuario: pessoaId, p_minutos: minutos, p_motivo: motivo || null });
+    const p = this.participantesRemotos.get(codigo)?.find(x => x.id === pessoaId);
+    if (p) { p.silenciadoAte = ate ? Date.parse(ate) : undefined; this.mudou$.next(); }
+    this.agendarBuscaParticipantes(codigo, 0);
+    return ate ? Date.parse(ate) : 0;
+  }
+
+  /** Registro da moderação do evento (dono e moderadores). */
+  async registroModeracao(codigo: string, limite = 100): Promise<AcaoModeracao[]> {
+    const { data, error } = await this.supabase.cliente.from('moderacao_log').select('*')
+      .eq('codigo', codigo).order('criado_em', { ascending: false }).limit(limite);
+    if (error) {
+      if (/does not exist|schema cache/i.test(error.message)) this.erro('Rode o script 038 (moderadores) no Supabase.');
+      this.erro(error.message);
+    }
+    return (data || []).map((x: any) => ({
+      id: x.id, quem: x.quem, quemNome: x.quem_nome, acao: x.acao, tipo: x.tipo || undefined, alvoId: x.alvo_id || undefined,
+      alvoNome: x.alvo_nome || undefined, detalhe: x.detalhe || undefined, criadoEm: Date.parse(x.criado_em),
+    }));
   }
 
   // ------------------------------------------------ cadastro completo (artista)
@@ -1938,7 +2050,7 @@ export class BackendService {
     }
     const paraPub = (x: any): Publicacao => ({
       id: x.id, codigo: x.codigo ?? '', autorId: x.autor_id, texto: x.texto, imagem: x.imagem || undefined, promo: x.promo,
-      visivel: x.visivel !== false,
+      visivel: x.visivel !== false, tipos: x.tipos || undefined,
       curtidas: (x.publicacao_curtidas || []).map((c: any) => c.participante_id), criadoEm: Date.parse(x.criado_em),
     });
     const porEvento = new Map<string, Publicacao[]>(codigos.map(c => [c, []]));
@@ -1950,7 +2062,7 @@ export class BackendService {
       this.prontasRemotas = (prontas.data || []).map(paraPub);
       this.storiesRemotos = (st.data || []).map((x: any) => ({
         id: x.id, autorId: x.autor_id, imagem: x.imagem || '', texto: x.texto || undefined, estilo: x.estilo || undefined,
-        vistos: (x.story_vistos || []).map((v: any) => v.pessoa_id), criadoEm: Date.parse(x.criado_em),
+        tipos: x.tipos || undefined, vistos: (x.story_vistos || []).map((v: any) => v.pessoa_id), criadoEm: Date.parse(x.criado_em),
       }));
       this.mudou$.next();
     });
@@ -2396,6 +2508,8 @@ export class BackendService {
     const canal = this.supabase.cliente.channel('participantes-' + codigo)
       .on('postgres_changes', { event: '*', schema: 'public', table: 'participantes', filter: `codigo=eq.${codigo}` },
         () => this.agendarBuscaParticipantes(codigo))
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'moderadores', filter: `codigo=eq.${codigo}` },
+        () => this.agendarBuscaParticipantes(codigo))
       .subscribe();
     this.canaisParticipantes.set(codigo, canal);
     this.agendarBuscaParticipantes(codigo, 0);
@@ -2409,9 +2523,10 @@ export class BackendService {
   private async buscarParticipantes(codigo: string): Promise<void> {
     const sb = this.supabase.cliente;
     // o nascimento só volta pra própria pessoa e pro dono do evento (regra do banco)
-    const [p, priv] = await Promise.all([
+    const [p, priv, mods] = await Promise.all([
       sb.from('participantes').select('*').eq('codigo', codigo),
       sb.from('participantes_privado').select('participante_id, nascimento').eq('codigo', codigo),
+      sb.from('moderadores').select('usuario_id').eq('codigo', codigo),   // script 038 (sem ele: ninguém é moderador)
     ]);
     const erro = p.error || priv.error;
     if (erro) {
@@ -2429,6 +2544,7 @@ export class BackendService {
       id: x.participante_id, codigo: x.codigo, nome: x.nome, mesa: x.mesa, foto: x.foto || undefined, emoji: x.emoji || undefined,
       aceitouPrivacidade: true, aceitouEm: x.aceitou_em || undefined, criadoEm: Date.parse(x.criado_em),
       nascimento: nasc.get(x.participante_id), status: x.status, sincronizado: true,
+      silenciadoAte: x.silenciado_ate ? Date.parse(x.silenciado_ate) : undefined,
       redes: x.redes && Object.keys(x.redes).length ? x.redes : undefined,
       semaforo: x.semaforo || undefined,
       bio: x.bio || undefined,
@@ -2436,6 +2552,7 @@ export class BackendService {
     }));
     this.zone.run(() => {
       this.marcarCarregado('participantes', codigo);
+      this.atualizarModeradores(codigo, mods.error ? [] : (mods.data || []).map((x: any) => x.usuario_id));
       this.participantesRemotos.set(codigo, this.comPendente(codigo, lista));
       this.conferirMinhaParticipacao(codigo, lista);
       this.mudou$.next();
@@ -2906,6 +3023,38 @@ export class BackendService {
       this.enviandoFila = false;
     }
     if (foram) this.zone.run(() => this.envio.aviso(foram === 1 ? 'Sinal voltou: enviamos o que estava guardado' : `Sinal voltou: ${foram} envios feitos`, 'sucesso'));
+  }
+
+  // ---------------------------------------------------------- LGPD: baixar meus dados
+  /** Junta tudo que é da pessoa (perfil, participações, mensagens, fotos…) e baixa um arquivo .json. */
+  async baixarMeusDados(): Promise<void> {
+    const e = this.envio.enviando('Juntando seus dados…', { icone: 'download' });
+    try {
+      let dados: any;
+      if (this.contasNoSupabase) {
+        const { data, error } = await this.supabase.cliente.rpc('meus_dados');
+        if (error) throw new Error(/function|schema cache/i.test(error.message) ? 'Rode o script 035 no Supabase pra liberar o download dos dados.' : error.message);
+        dados = data;
+      } else {
+        dados = { aviso: 'modo simulado (dados só neste aparelho)', ...this.db };
+      }
+      const blob = new Blob([JSON.stringify(dados, null, 2)], { type: 'application/json' });
+      const dia = new Date().toISOString().slice(0, 10);
+      const nome = `connect-meus-dados-${dia}.json`;
+      if (Capacitor.isNativePlatform()) {
+        // no celular: salva no aparelho / abre o compartilhar do sistema
+        if (await salvarOuCompartilhar(blob, nome) === 'cancelado') { e.erro('Download cancelado'); return; }
+      } else {
+        // no navegador: baixa o arquivo direto
+        const url = URL.createObjectURL(blob);
+        const a = Object.assign(document.createElement('a'), { href: url, download: nome });
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 5000);
+      }
+      e.ok('Seus dados foram baixados');
+    } catch (err: any) {
+      e.erro(err?.message || 'Não deu pra baixar agora.');
+    }
   }
 
   // ---------------------------------------------------------- denúncias

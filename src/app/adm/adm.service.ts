@@ -50,11 +50,16 @@ export class AdmService {
     const { data, error } = await this.cliente.rpc(nome, args);
     if (error) {
       if (/function .* does not exist|schema cache/i.test(error.message)) {
-        throw new Error(/denuncia/.test(nome) ? 'Rode o script 033 (denúncias) no Supabase.' : 'Rode o script 017 (administração) no Supabase.');
+        throw new Error(/connect/.test(nome) ? 'Rode o script 037 (perfil do CONNECT) no Supabase.' : /alerta/.test(nome) ? 'Rode o script 036 (alertas) no Supabase.' : /denuncia/.test(nome) ? 'Rode o script 033 (denúncias) no Supabase.' : 'Rode o script 017 (administração) no Supabase.');
       }
       throw new Error(error.message);
     }
     return data as T;
+  }
+
+  /** Sobe uma imagem (data:) pro Storage e devolve o link público. */
+  subirImagem(dataUrl: string): Promise<string> {
+    return this.supabase.subirImagem(dataUrl);
   }
 
   // ------------------------------------------------------------- acesso

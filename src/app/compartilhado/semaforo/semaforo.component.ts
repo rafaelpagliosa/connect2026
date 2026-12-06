@@ -13,11 +13,11 @@ import { SEMAFORO, Semaforo } from '../../core/modelos';
  *   <app-semaforo class="no-avatar" …>  (dentro do .cf-avatar: fica no canto)
  */
 @Component({
-  selector: 'app-semaforo',
-  template: `<span *ngIf="status as s" class="sem" [class.sem--texto]="texto" [style.--sem-cor]="cor(s)"
+    selector: 'app-semaforo',
+    template: `<span *ngIf="status as s" class="sem" [class.sem--texto]="texto" [style.--sem-cor]="cor(s)"
     role="img" [attr.aria-label]="rotulo(s)" [attr.title]="rotulo(s)"><span class="poste">
       <i [class.acesa]="s === 'comprometido'"></i><i [class.acesa]="s === 'solteiro'"></i></span><b *ngIf="texto">{{ rotulo(s) }}</b></span>`,
-  styles: [`
+    styles: [`
     :host { display: inline-flex; vertical-align: middle; }
     .sem { display: inline-flex; align-items: center; gap: 5px; }
     /* o poste: caixinha escura com duas luzes (vermelha em cima, verde embaixo) */
@@ -34,6 +34,7 @@ import { SEMAFORO, Semaforo } from '../../core/modelos';
     :host(.no-avatar) .poste { width: 11px; height: 19px; padding: 2.5px 0; border-radius: 4px; box-shadow: 0 0 0 2px var(--cf-bg); }
     :host(.no-avatar) .poste i { width: 5.5px; height: 5.5px; }
   `],
+    standalone: false
 })
 export class SemaforoComponent {
   @Input() codigo: any = '';
@@ -60,15 +61,15 @@ export class SemaforoComponent {
 
 /** Escolha do semáforo (entrada no evento e editar perfil). */
 @Component({
-  selector: 'app-semaforo-escolha',
-  template: `
+    selector: 'app-semaforo-escolha',
+    template: `
     <div class="esc" role="radiogroup" aria-label="Semáforo">
       <button type="button" *ngFor="let o of opcoes" class="esc-op" [class.on]="valor === o.id"
         role="radio" [attr.aria-checked]="valor === o.id" (click)="escolher(o.id)">
         <i *ngIf="o.cor" [style.background]="o.cor"></i>{{ o.rotulo }}
       </button>
     </div>`,
-  styles: [`
+    styles: [`
     .esc { display: flex; flex-wrap: wrap; gap: 8px; }
     .esc-op { appearance: none; display: inline-flex; align-items: center; gap: 7px; height: 38px; padding: 0 14px;
       border-radius: 999px; border: 1px solid var(--cf-border-strong); background: var(--cf-surface);
@@ -76,6 +77,7 @@ export class SemaforoComponent {
     .esc-op i { width: 10px; height: 10px; border-radius: 50%; }
     .esc-op.on { border-color: var(--cf-primary); background: var(--cf-surface-2); box-shadow: var(--cf-ring); font-weight: 600; }
   `],
+    standalone: false
 })
 export class SemaforoEscolhaComponent {
   @Input() valor: Semaforo | null | undefined = null;

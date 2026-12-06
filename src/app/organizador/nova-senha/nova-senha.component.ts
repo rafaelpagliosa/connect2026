@@ -7,9 +7,10 @@ import { SupabaseService } from '../../core/supabase.service';
 
 /** Tela que abre pelo link "redefinir senha" do e-mail. */
 @Component({
-  selector: 'app-nova-senha',
-  templateUrl: './nova-senha.component.html',
-  styleUrls: ['../entrar/entrar.component.scss'], // mesmo visual do login
+    selector: 'app-nova-senha',
+    templateUrl: './nova-senha.component.html',
+    styleUrls: ['../entrar/entrar.component.scss'],
+    standalone: false
 })
 export class NovaSenhaComponent {
 

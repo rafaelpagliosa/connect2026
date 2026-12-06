@@ -8,9 +8,10 @@ import { AlvoReacao, EMOJIS_REACAO } from '../../core/modelos';
  * (❤️🔥😂😮👏🙌) e o resumo ("❤️🔥 12"). Uma reação por pessoa (troca ou tira).
  */
 @Component({
-  selector: 'app-reagir',
-  templateUrl: './reacoes.component.html',
-  styleUrls: ['./reacoes.component.scss'],
+    selector: 'app-reagir',
+    templateUrl: './reacoes.component.html',
+    styleUrls: ['./reacoes.component.scss'],
+    standalone: false
 })
 export class ReacoesComponent {
   @Input({ required: true }) alvo!: AlvoReacao;

@@ -24,9 +24,10 @@ interface Destaque {
  * CONNECT" abre um popup com destaques; artista/organizador fica na caixa de baixo.
  */
 @Component({
-  selector: 'app-home-site',
-  templateUrl: './home-site.component.html',
-  styleUrls: ['./home-site.component.scss'],
+    selector: 'app-home-site',
+    templateUrl: './home-site.component.html',
+    styleUrls: ['./home-site.component.scss'],
+    standalone: false
 })
 export class HomeSiteComponent implements OnDestroy {
 

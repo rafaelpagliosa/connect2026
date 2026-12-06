@@ -264,3 +264,17 @@
   &:hover { background: var(--cf-surface-2); }
   &.perigo { color: var(--cf-hot, #f43f5e); }
 }
+
+// moderação
+.pp-mod {
+  display: inline-flex; align-items: center; gap: 5px; margin-top: 2px; padding: 3px 10px; border-radius: 999px;
+  background: linear-gradient(135deg, #5851DB, #22C1C3); color: #fff; font-size: 12px; font-weight: 800;
+}
+.pp-moderar {
+  appearance: none; width: 100%; display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 14px;
+  border: 1px solid rgba(88, 81, 219, .45); background: rgba(88, 81, 219, .1); color: var(--cf-text); text-align: left; cursor: pointer; font: inherit;
+  > ion-icon:first-child { font-size: 22px; color: #8b85ff; }
+  span { display: flex; flex-direction: column; flex: 1; }
+  small { color: var(--cf-muted); font-size: 12px; }
+  .pp-seta { color: var(--cf-muted); }
+}

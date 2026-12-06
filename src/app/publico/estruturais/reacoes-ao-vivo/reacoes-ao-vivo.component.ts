@@ -12,8 +12,8 @@ interface Voo { id: number; emoji: string; x: number; dur: number; giro: number 
  * e também aparece no painel do artista / telão.
  */
 @Component({
-  selector: 'app-reacoes-ao-vivo',
-  template: `
+    selector: 'app-reacoes-ao-vivo',
+    template: `
     <div *ngIf="aberta" class="rv-barra" role="toolbar" aria-label="Reagir">
       <button type="button" *ngFor="let e of emojis" class="rv-emoji" (click)="reagir(e)" [attr.aria-label]="'Reagir com ' + e">{{ e }}</button>
     </div>
@@ -26,7 +26,7 @@ interface Voo { id: number; emoji: string; x: number; dur: number; giro: number 
         [style.animation-duration.ms]="v.dur" [style.--giro.deg]="v.giro">{{ v.emoji }}</span>
     </div>
   `,
-  styles: [`
+    styles: [`
     :host { position: relative; display: inline-flex; flex-shrink: 0; }
     .rv-btn { appearance: none; width: 44px; height: 44px; display: grid; place-items: center;
       border: 1px solid var(--cf-border); border-radius: 50%; background: var(--cf-surface); color: var(--cf-text);
@@ -52,6 +52,7 @@ interface Voo { id: number; emoji: string; x: number; dur: number; giro: number 
       100% { opacity: 0; transform: translate(-6px, -360px) scale(.9) rotate(var(--giro, 0deg)); }
     }
   `],
+    standalone: false
 })
 export class ReacoesAoVivoComponent implements OnChanges, OnDestroy {
   @Input() codigo = '';

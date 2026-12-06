@@ -2,9 +2,10 @@ import { Component, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 
 @Component({
-  selector: 'app-sobre',
-  templateUrl: './sobre.component.html',
-  styleUrls: ['./sobre.component.scss'],
+    selector: 'app-sobre',
+    templateUrl: './sobre.component.html',
+    styleUrls: ['./sobre.component.scss'],
+    standalone: false
 })
 export class SobreComponent implements OnInit {
 

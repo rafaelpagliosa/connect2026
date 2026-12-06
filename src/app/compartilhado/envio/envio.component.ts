@@ -7,8 +7,8 @@ import { EnvioService } from '../../core/envio.service';
  * Celular: embaixo, logo acima da barra de navegação. PC: canto inferior direito.
  */
 @Component({
-  selector: 'app-envio',
-  template: `
+    selector: 'app-envio',
+    template: `
     <div *ngIf="envio.estado$ | async as e" class="envio" [class.ok]="e.fase === 'ok'" [class.erro]="e.fase === 'erro'"
       [class.aviso]="e.fase === 'aviso'" [class.simples]="e.simples"
       [attr.role]="e.fase === 'erro' ? 'alert' : 'status'" aria-live="polite" (click)="envio.fechar()">
@@ -24,7 +24,7 @@ import { EnvioService } from '../../core/envio.service';
       <span class="envio-barra"><i></i></span>
     </div>
   `,
-  styles: [`
+    styles: [`
     :host { position: fixed; z-index: 40000; left: 50%; transform: translateX(-50%);
       bottom: var(--envio-baixo, calc(16px + env(safe-area-inset-bottom)));
       width: min(420px, calc(100vw - 24px)); pointer-events: none; }
@@ -56,6 +56,7 @@ import { EnvioService } from '../../core/envio.service';
     @keyframes envioPop { from { transform: scale(0); } }
     @keyframes envioAnda { 0% { transform: translateX(-100%); } 100% { transform: translateX(290%); } }
   `],
+    standalone: false
 })
 export class EnvioComponent implements OnDestroy {
   /** Distância do rodapé: logo acima da barra de navegação de baixo (se a tela tiver). */

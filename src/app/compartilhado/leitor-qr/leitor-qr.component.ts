@@ -10,9 +10,10 @@ import jsQR from 'jsqr';
  *   <app-leitor-qr *ngIf="lendo" (lido)="usar($event)" (fechar)="lendo = false"></app-leitor-qr>
  */
 @Component({
-  selector: 'app-leitor-qr',
-  templateUrl: './leitor-qr.component.html',
-  styleUrls: ['./leitor-qr.component.scss'],
+    selector: 'app-leitor-qr',
+    templateUrl: './leitor-qr.component.html',
+    styleUrls: ['./leitor-qr.component.scss'],
+    standalone: false
 })
 export class LeitorQrComponent implements OnInit, OnDestroy {
   @Output() lido = new EventEmitter<string>();

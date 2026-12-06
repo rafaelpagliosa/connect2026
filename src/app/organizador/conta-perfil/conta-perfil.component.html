@@ -160,6 +160,13 @@
     <a class="opcao" routerLink="/conta/completar" [queryParams]="{ editar: 1 }" (click)="config = false">
       <ion-icon name="id-card-outline"></ion-icon><span>Dados da conta</span>
     </a>
+    <button type="button" class="opcao" (click)="dadosAberto = !dadosAberto" [attr.aria-expanded]="dadosAberto">
+      <ion-icon name="shield-checkmark-outline"></ion-icon><span>Privacidade e dados</span>
+      <ion-icon class="cfg-gira" [class.aberto]="dadosAberto" name="chevron-down"></ion-icon>
+    </button>
+    <button type="button" class="opcao sub" *ngIf="dadosAberto" (click)="baixarDados(); config = false">
+      <ion-icon name="download-outline"></ion-icon><span>Baixar meus dados (.json)</span>
+    </button>
     <button type="button" class="opcao perigo" (click)="sair()">
       <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
     </button>

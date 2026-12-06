@@ -7,7 +7,8 @@
  */
 
 export type TipoEvento = 'show' | 'palestra' | 'humor';
-export type Papel = 'artista' | 'palestrante' | 'comediante' | 'parceiro';
+/** 'connect' = perfil oficial do app (publica pelo /adm, aparece em todos os eventos). */
+export type Papel = 'artista' | 'palestrante' | 'comediante' | 'parceiro' | 'connect';
 
 /** Links do perfil (todos opcionais). */
 export interface Redes {
@@ -189,6 +190,7 @@ export interface Participante {
   criadoEm: number;
   nascimento?: string;              // 'AAAA-MM-DD' (privado: só a pessoa e o dono do evento)
   status?: 'ativo' | 'bloqueado';   // bloqueado = restringido pelo dono (não interage)
+  silenciadoAte?: number;           // silenciado por um moderador até essa hora (não manda nada)
   redes?: Redes;                    // redes sociais (a galera do evento vê)
   semaforo?: Semaforo;              // solteiro / comprometido (só com o recurso ligado)
   bio?: string;                     // frase curta do perfil (até 160)
@@ -241,6 +243,22 @@ export function idade(nascimento?: string): number | undefined {
  * Com `codigo` vazio ('') → é uma publicação PRONTA do perfil (biblioteca),
  * que vale pra todos os eventos e pode ser publicada em qualquer um com 1 toque.
  */
+/** Uma linha do registro da moderação do evento (script 038). */
+export interface AcaoModeracao {
+  id: number;
+  quem: string;
+  quemNome: string;
+  acao: 'apagou' | 'recusou' | 'silenciou' | 'tirou_silencio' | 'nomeou' | 'removeu_moderador';
+  tipo?: 'recado' | 'mensagem' | 'foto' | 'tema' | 'pedido' | 'pessoa';
+  alvoId?: string;
+  alvoNome?: string;
+  detalhe?: string;
+  criadoEm: number;
+}
+
+/** O que dá pra apagar como moderador. */
+export type TipoModeravel = 'recado' | 'mensagem' | 'foto' | 'tema';
+
 export interface Publicacao {
   id: string;
   codigo: string;
@@ -249,6 +267,7 @@ export interface Publicacao {
   imagem?: string;
   promo: boolean;      // promoção de parceiro (aparece como "Patrocinado")
   visivel?: boolean;   // do perfil: aparece nos eventos? (false = oculta)
+  tipos?: TipoEvento[]; // só do CONNECT: em quais tipos de evento aparece (vazio = todos)
   curtidas: string[];  // ids de participantes
   criadoEm: number;
 }
@@ -436,6 +455,7 @@ export interface Story {
   imagem: string;       // '' = story só de texto (com estilo.fundo)
   texto?: string;       // texto por cima da imagem (opcional)
   estilo?: EstiloStory;
+  tipos?: TipoEvento[]; // só do CONNECT: em quais tipos de evento aparece (vazio = todos)
   vistos: string[];     // ids de quem já viu
   criadoEm: number;
 }
@@ -506,6 +526,7 @@ export const NOMES_PAPEL: Record<Papel, string> = {
   palestrante: 'Palestrante',
   comediante: 'Comediante',
   parceiro: 'Parceiro',
+  connect: 'Perfil oficial',
 };
 
 /** Que tipo de evento cada papel cria. */

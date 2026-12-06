@@ -39,9 +39,10 @@ export const SUFIXO_MODO: Record<TipoEvento, string> = {
  * O tamanho vem da altura (CSS) do elemento.
  */
 @Component({
-  selector: 'app-logo',
-  templateUrl: './logo.component.html',
-  styleUrls: ['./logo.component.scss'],
+    selector: 'app-logo',
+    templateUrl: './logo.component.html',
+    styleUrls: ['./logo.component.scss'],
+    standalone: false
 })
 export class LogoComponent {
   /** Desenha o complemento traço a traço ao aparecer. */

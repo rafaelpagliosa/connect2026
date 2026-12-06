@@ -84,6 +84,11 @@ export class NotificacoesService {
       if (quando) base[n.id] = quando;
     };
 
+    // o artista me escolheu como moderador(a)
+    if (this.backend.ehModerador(codigo, eu)) {
+      add({ id: 'moderador:' + codigo, icone: 'shield-checkmark', cor: 'roxo', texto: `${artista} te escolheu como moderador(a) deste evento 🛡️ Toque no escudo lá em cima pra ver o que dá pra fazer.`, rota: 'home' });
+    }
+
     // pedidos de música
     for (const p of this.backend.pedidos(codigo).filter(x => x.participanteId === eu)) {
       if (p.status === 'tocando') add({ id: 'tocando:' + p.id, icone: 'musical-notes', cor: 'brand', texto: `Tocando agora: “${p.musica}”, o seu pedido!`, rota: 'musicas' });

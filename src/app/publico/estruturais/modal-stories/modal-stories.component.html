@@ -31,6 +31,10 @@
       </span>
       <span class="sv-name">{{ atual?.title }}</span>
       <span class="sv-time">{{ atual?.criadoEm ? (atual?.criadoEm | tempo) : 'agora' }}</span>
+      <button *ngIf="alvo === 'foto' && atual?.autorId && !atual?.meu && souModerador" type="button" class="sv-close sv-denunciar"
+        (click)="pausado = true; moderando = true" (pointerdown)="$event.stopPropagation()" aria-label="Moderar foto">
+        <ion-icon name="shield-checkmark-outline"></ion-icon>
+      </button>
       <button *ngIf="alvo === 'foto' && atual?.autorId && !atual?.meu" type="button" class="sv-close sv-denunciar"
         (click)="pausado = true; denunciando = true" (pointerdown)="$event.stopPropagation()" aria-label="Denunciar foto">
         <ion-icon name="flag-outline"></ion-icon>
@@ -83,3 +87,7 @@
 
 <app-denunciar *ngIf="denunciando && atual" [codigo]="idEvento" tipo="foto" [denunciado]="atual.autorId || ''" [denunciadoNome]="atual.title"
   [alvoId]="'' + atual.id" [alvoTexto]="atual.img" (bloqueou)="closeDialog()" (fechar)="denunciando = false; pausado = false"></app-denunciar>
+
+<app-moderar *ngIf="moderando && atual" [codigo]="'' + idEvento"
+  [alvo]="{ tipo: 'foto', id: '' + atual.id, autorId: atual.autorId || '', autorNome: atual.title, imagem: atual.img }"
+  (feito)="$event === 'apagou' && closeDialog()" (fechar)="moderando = false; pausado = false"></app-moderar>

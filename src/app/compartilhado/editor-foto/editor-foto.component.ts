@@ -143,9 +143,10 @@ interface Item {
 type Aba = 'filtros' | 'ajustes' | 'texto' | 'adesivos' | 'moldura';
 
 @Component({
-  selector: 'app-editor-foto',
-  templateUrl: './editor-foto.component.html',
-  styleUrls: ['./editor-foto.component.scss'],
+    selector: 'app-editor-foto',
+    templateUrl: './editor-foto.component.html',
+    styleUrls: ['./editor-foto.component.scss'],
+    standalone: false
 })
 export class EditorFotoComponent implements AfterViewInit, OnDestroy {
   /** Foto escolhida pela pessoa. */

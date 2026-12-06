@@ -371,3 +371,15 @@
   font-size: 11.5px;
   font-weight: 700;
 }
+
+/* "Privacidade e dados": opções recolhidas (baixar dados / excluir conta) */
+.cfg-gira { margin-left: auto; transition: transform .2s ease; opacity: .6; }
+.cfg-gira.aberto { transform: rotate(180deg); }
+.cfg-sub {
+  margin: 0 0 4px 22px;
+  padding-left: 12px;
+  border-left: 2px solid rgba(127, 127, 127, .2);
+  animation: cfg-abrir .18s ease-out;
+}
+.cfg-sub .cfg-linha { min-height: 46px; }
+@keyframes cfg-abrir { from { opacity: 0; transform: translateY(-4px); } }

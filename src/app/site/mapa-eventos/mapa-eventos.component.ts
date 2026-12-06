@@ -22,9 +22,10 @@ function iso(d: Date): string {
  * Tocar no pino abre o cartão do evento com o botão de entrar.
  */
 @Component({
-  selector: 'app-mapa-eventos',
-  templateUrl: './mapa-eventos.component.html',
-  styleUrls: ['./mapa-eventos.component.scss'],
+    selector: 'app-mapa-eventos',
+    templateUrl: './mapa-eventos.component.html',
+    styleUrls: ['./mapa-eventos.component.scss'],
+    standalone: false
 })
 export class MapaEventosComponent implements AfterViewInit, OnDestroy {
 

@@ -101,6 +101,8 @@
               <ng-container *ngIf="p.status === 'recusada'"> · <b class="st-recusada">✕ {{ artista }} não vai tocar ({{ p.motivo }})</b></ng-container>
             </span>
           </div>
+          <button *ngIf="souModerador && !p.meu && p.status === 'fila'" type="button" class="ped-moderar" (click)="moderarPedido(p)" aria-label="Moderar pedido">
+            <ion-icon name="shield-checkmark-outline"></ion-icon></button>
           <button *ngIf="p.status !== 'recusada'" type="button" class="hype" [class.on]="p.hypado" (click)="hype(p.id)"
             [attr.aria-pressed]="p.hypado" [attr.aria-label]="'Dar hype em ' + p.musica">
             <ion-icon [name]="p.hypado ? 'flame' : 'flame-outline'"></ion-icon>
@@ -196,3 +198,5 @@
 
 <app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="codigo" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
   (fechar)="pessoaAberta = null"></app-perfil-pessoa>
+
+<app-moderar *ngIf="moderando" [codigo]="codigo" [alvo]="moderando" (fechar)="moderando = null"></app-moderar>

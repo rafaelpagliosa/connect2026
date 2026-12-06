@@ -10,7 +10,10 @@ import { Directive, ElementRef, HostListener, Input } from '@angular/core';
  * Uso: <div class="post-media"><img appProporcao [src]="..."></div>
  * (o "quadro" é o elemento pai da imagem)
  */
-@Directive({ selector: 'img[appProporcao]' })
+@Directive({
+    selector: 'img[appProporcao]',
+    standalone: false
+})
 export class ProporcaoDirective {
   /** Limites (largura ÷ altura). */
   @Input() minProporcao = 4 / 5;

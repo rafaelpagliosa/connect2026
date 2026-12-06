@@ -1,3 +1,4 @@
+import { AlvoModeracao } from '../../../compartilhado/moderar/moderar.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -23,9 +24,10 @@ interface RecadoVisao {
 
 /** Show: recados pro artista / pra galera (mural ao vivo). */
 @Component({
-  selector: 'app-comentarios',
-  templateUrl: './comentarios.component.html',
-  styleUrls: ['./comentarios.component.scss'],
+    selector: 'app-comentarios',
+    templateUrl: './comentarios.component.html',
+    styleUrls: ['./comentarios.component.scss'],
+    standalone: false
 })
 export class ComentariosComponent implements OnInit, OnDestroy {
 
@@ -48,6 +50,17 @@ export class ComentariosComponent implements OnInit, OnDestroy {
   pessoaAberta: { id: string; nome: string } | null = null;
   /** Recado sendo denunciado. */
   denuncia: RecadoVisao | null = null;
+  /** Recado aberto nas ações de moderação. */
+  moderando: AlvoModeracao | null = null;
+
+  /** Eu modero esse evento? (moderador escolhido pelo artista) */
+  get souModerador(): boolean {
+    return this.backend.souModerador(String(this.idEvento));
+  }
+
+  moderar(r: RecadoVisao): void {
+    this.moderando = { tipo: 'recado', id: r.id, autorId: r.autorId, autorNome: r.nome, texto: r.texto };
+  }
   nome: any;
   comentario: any;
   mesa: any;

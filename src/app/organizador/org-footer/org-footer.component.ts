@@ -10,9 +10,10 @@ import { SessaoService } from '../../core/sessao.service';
  * Pro parceiro (que não cria eventos) o ＋ é nova promoção.
  */
 @Component({
-  selector: 'app-org-footer',
-  templateUrl: './org-footer.component.html',
-  styleUrls: ['./org-footer.component.scss'],
+    selector: 'app-org-footer',
+    templateUrl: './org-footer.component.html',
+    styleUrls: ['./org-footer.component.scss'],
+    standalone: false
 })
 export class OrgFooterComponent {
 

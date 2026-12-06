@@ -13,9 +13,10 @@ import { Mesa, Perfil, PerfilService, Pessoa } from '../../services/perfil.servi
  * Cada "bolha" é um número de mesa que alguém informou, com a galera em volta.
  */
 @Component({
-  selector: 'app-mesas',
-  templateUrl: './mesas.component.html',
-  styleUrls: ['./mesas.component.scss'],
+    selector: 'app-mesas',
+    templateUrl: './mesas.component.html',
+    styleUrls: ['./mesas.component.scss'],
+    standalone: false
 })
 export class MesasComponent implements OnInit, OnDestroy {
 

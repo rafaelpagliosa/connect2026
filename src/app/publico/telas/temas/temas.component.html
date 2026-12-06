@@ -21,6 +21,8 @@
           <span class="tema-texto">{{ t.texto }}</span>
           <span class="tema-meta">{{ t.usado ? 'Já rolou no palco' : 'por ' + t.nome }} · {{ t.criadoEm | tempo }}</span>
         </div>
+        <button *ngIf="souModerador && !t.usado" type="button" class="tema-moderar" (click)="moderar(t)" aria-label="Moderar tema">
+          <ion-icon name="shield-checkmark-outline"></ion-icon></button>
         <button type="button" class="voto" [class.on]="votei(t)" [disabled]="t.usado" (click)="votar(t)"
           [attr.aria-pressed]="votei(t)" [attr.aria-label]="'Votar em ' + t.texto">
           <ion-icon name="flame"></ion-icon> {{ t.votos.length }}
@@ -34,3 +36,5 @@
 
   <app-footer></app-footer>
 </div>
+
+<app-moderar *ngIf="moderando" [codigo]="'' + codigo" [alvo]="moderando" (fechar)="moderando = null"></app-moderar>

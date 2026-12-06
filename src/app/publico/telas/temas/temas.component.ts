@@ -1,3 +1,4 @@
+import { AlvoModeracao } from '../../../compartilhado/moderar/moderar.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -10,11 +11,23 @@ import { PerfilService } from '../../services/perfil.service';
 
 /** Humor: a plateia sugere temas pro comediante improvisar e vota nos melhores. */
 @Component({
-  selector: 'app-temas',
-  templateUrl: './temas.component.html',
-  styleUrls: ['./temas.component.scss'],
+    selector: 'app-temas',
+    templateUrl: './temas.component.html',
+    styleUrls: ['./temas.component.scss'],
+    standalone: false
 })
 export class TemasComponent implements OnInit, OnDestroy {
+  /** Tema aberto nas ações de moderação. */
+  moderando: AlvoModeracao | null = null;
+
+  get souModerador(): boolean {
+    return this.backend.souModerador(String(this.codigo));
+  }
+
+  moderar(t: Tema): void {
+    this.moderando = { tipo: 'tema', id: t.id, autorId: t.participanteId, autorNome: t.nome, texto: t.texto };
+  }
+
 
   /** Os dados já chegaram do banco? (enquanto não, mostra o skeleton) */
   get pronto(): boolean {

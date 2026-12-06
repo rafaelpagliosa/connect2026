@@ -12,7 +12,10 @@ let contador = 0;
  * O voltar do celular consome essa entrada → avisa (voltar). Se o popup fechar
  * pelo X/fundo, a entrada extra é removida sozinha.
  */
-@Directive({ selector: '[appFechaNoVoltar]' })
+@Directive({
+    selector: '[appFechaNoVoltar]',
+    standalone: false
+})
 export class FechaNoVoltarDirective implements OnInit, OnDestroy {
 
   @Output() voltar = new EventEmitter<void>();

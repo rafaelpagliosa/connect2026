@@ -1,3 +1,4 @@
+import { AlvoModeracao } from '../../../compartilhado/moderar/moderar.component';
 import { Component, ElementRef, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
@@ -8,9 +9,10 @@ import { PerfilService } from '../../services/perfil.service';
 
 /** Palestra: chat em tempo real com quem está no evento e a palestrante. */
 @Component({
-  selector: 'app-chat',
-  templateUrl: './chat.component.html',
-  styleUrls: ['./chat.component.scss'],
+    selector: 'app-chat',
+    templateUrl: './chat.component.html',
+    styleUrls: ['./chat.component.scss'],
+    standalone: false
 })
 export class ChatComponent implements OnInit, OnDestroy {
 
@@ -32,6 +34,16 @@ export class ChatComponent implements OnInit, OnDestroy {
 
   /** Perfil rápido aberto (tocou no nome/foto de alguém). */
   pessoaAberta: { id: string; nome: string } | null = null;
+  /** Mensagem aberta nas ações de moderação. */
+  moderando: AlvoModeracao | null = null;
+
+  get souModerador(): boolean {
+    return this.backend.souModerador(String(this.codigo));
+  }
+
+  moderar(m: { id: string; autorId: string; nome: string; texto: string }): void {
+    this.moderando = { tipo: 'mensagem', id: m.id, autorId: m.autorId, autorNome: m.nome, texto: m.texto };
+  }
   eu = '';
   mensagens: Mensagem[] = [];
   enqueteAberta?: Enquete;

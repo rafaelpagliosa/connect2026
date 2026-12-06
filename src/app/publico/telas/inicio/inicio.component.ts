@@ -5,6 +5,7 @@ import { ToastController } from '@ionic/angular';
 import { BackendService } from '../../../core/backend.service';
 import { Evento, IDADE_MINIMA, PerfilSalvo, Semaforo, recursoLigado, NOMES_TIPO, dataEvento, diaCurto, nascimentoMaximo, situacaoEvento } from '../../../core/modelos';
 import { PerfilService } from '../../services/perfil.service';
+import { registrarErroCodigo, travadoAte, zerarErrosCodigo } from '../../tentativas-codigo';
 
 /**
  * Entrada no evento em 2 passos:
@@ -15,9 +16,10 @@ import { PerfilService } from '../../services/perfil.service';
  * ?codigo=ID, e cai direto no passo 2.
  */
 @Component({
-  selector: 'app-inicio',
-  templateUrl: './inicio.component.html',
-  styleUrls: ['./inicio.component.scss'],
+    selector: 'app-inicio',
+    templateUrl: './inicio.component.html',
+    styleUrls: ['./inicio.component.scss'],
+    standalone: false
 })
 export class InicioComponent implements OnInit {
 
@@ -46,6 +48,15 @@ export class InicioComponent implements OnInit {
   isLoading: boolean = false;
 
   etapa: 'codigo' | 'perfil' = 'codigo';
+
+  /** Errou o número muitas vezes: entrada travada até esse momento (0 = livre). Mostra o joguinho. */
+  travado = travadoAte();
+
+  /** Acabou a espera do joguinho. */
+  destravar(): void {
+    this.travado = travadoAte();
+    if (!this.travado) setTimeout(() => document.getElementById('grid-codigo')?.focus(), 50);
+  }
   nome = '';
   mesaInput = '';           // número que a pessoa digitou (livre)
   nascimento = '';          // 'AAAA-MM-DD'
@@ -101,16 +112,26 @@ export class InicioComponent implements OnInit {
       if (codigo) {
         this.codigo = codigo;
         this.evento = this.backend.evento(codigo);
+        if (!this.evento) {             // link com número que não existe
+          this.travado = registrarErroCodigo();
+          this.codigo = '';
+          return;
+        }
         this.antesDoDia().then(antes => { if (!antes) this.irParaPerfil(); });
       }
     });
   }
 
   async entrar() {
+    this.travado = travadoAte();
+    if (this.travado) return;           // errou demais: espera o joguinho acabar
     this.codigo = String(this.codigo || '').trim();
     this.evento = this.backend.evento(this.codigo);
+    if (this.evento) zerarErrosCodigo();
     if (this.evento && await this.antesDoDia()) return;
     if (this.codigo && !this.evento) {
+      this.travado = registrarErroCodigo();
+      if (this.travado) { this.codigo = ''; return; }
       const toast = await this.toastController.create({
         message: `Não achamos o evento #${this.codigo}. Confere o número?`,
         duration: 3000,

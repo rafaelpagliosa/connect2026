@@ -1,3 +1,4 @@
+import { AlvoModeracao } from '../../../compartilhado/moderar/moderar.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { timeout } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -28,9 +29,10 @@ interface PedidoVisao {
 }
 
 @Component({
-  selector: 'app-musicas',
-  templateUrl: './musicas.component.html',
-  styleUrls: ['./musicas.component.scss'],
+    selector: 'app-musicas',
+    templateUrl: './musicas.component.html',
+    styleUrls: ['./musicas.component.scss'],
+    standalone: false
 })
 export class MusicasComponent implements OnInit, OnDestroy {
 
@@ -50,6 +52,16 @@ export class MusicasComponent implements OnInit, OnDestroy {
   ) { }
 
   codigo = '';
+  /** Pedido aberto nas ações de moderação. */
+  moderando: AlvoModeracao | null = null;
+
+  get souModerador(): boolean {
+    return this.backend.souModerador(String(this.codigo));
+  }
+
+  moderarPedido(p: { id: string; autorId: string; nome: string; musica: string; artista?: string }): void {
+    this.moderando = { tipo: 'pedido', id: p.id, autorId: p.autorId, autorNome: p.nome, texto: p.musica + (p.artista ? ' — ' + p.artista : '') };
+  }
   /** Nome de quem se apresenta (DJ, cantor, banda…). */
   artista = 'o artista';
   private sub?: Subscription;

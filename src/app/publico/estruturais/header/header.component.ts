@@ -4,6 +4,7 @@ import { NavegacaoService } from '../../../core/navegacao.service';
 import { ActivatedRoute, Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
+import { EnvioService } from '../../../core/envio.service';
 import { BackendService } from '../../../core/backend.service';
 import { Notificacao, NotificacoesService } from '../../services/notificacoes.service';
 import { TipoEvento, diaCurto, situacaoEvento, recursoLigado } from '../../../core/modelos';
@@ -12,10 +13,14 @@ import { TipoEvento, diaCurto, situacaoEvento, recursoLigado } from '../../../co
  * Header estilo Instagram: logo centralizado com o ID do evento embaixo.
  * As opções do usuário ficam no "Perfil" da barra de baixo (footer).
  */
+/** Último aviso de moderador mostrado (as telas escondidas também têm topo). */
+let avisoModerador = '';
+
 @Component({
-  selector: 'app-header',
-  templateUrl: './header.component.html',
-  styleUrls: ['./header.component.scss'],
+    selector: 'app-header',
+    templateUrl: './header.component.html',
+    styleUrls: ['./header.component.scss'],
+    standalone: false
 })
 export class HeaderComponent implements OnInit, OnDestroy {
 
@@ -25,8 +30,23 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private backend: BackendService,
     private presenca: PresencaService,
-    private notif: NotificacoesService
+    private notif: NotificacoesService,
+    private envio: EnvioService
   ) { }
+
+  // ------------------------------------------------------------ moderação
+  painelModeracao = false;
+
+  /** Moderador escolhido pelo artista (o dono não precisa do escudo aqui). */
+  get souModerador(): boolean {
+    return !!this.idEvento && this.backend.ehModerador(String(this.idEvento), this.sessaoId);
+  }
+
+  /** Um moderador me silenciou? (até quando) */
+  get silenciadoAte(): number {
+    return this.idEvento ? this.backend.silenciadoAte(String(this.idEvento), this.sessaoId) : 0;
+  }
+  private subMod?: Subscription;
 
   // ------------------------------------------------------------ notificações
   notifAberta = false;
@@ -107,6 +127,7 @@ export class HeaderComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.presente) this.presenca.sair(this.presente);
     this.subExcluido?.unsubscribe();
+    this.subMod?.unsubscribe();
   }
 
   /**
@@ -144,6 +165,16 @@ export class HeaderComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    // virei (ou deixei de ser) moderador: avisa uma vez só (cada tela tem o seu topo)
+    this.subMod = this.backend.virouModerador$.subscribe(({ codigo, agora }) => {
+      if (codigo !== String(this.idEvento) || avisoModerador === codigo + agora) return;
+      avisoModerador = codigo + agora;
+      if (agora) this.envio.aviso('Você agora é moderador(a) deste evento', 'sucesso', {
+        duracao: 7000, acao: { texto: 'Ver', fazer: () => this.painelModeracao = true },
+      });
+      else this.envio.aviso('Você não é mais moderador(a) deste evento', 'aviso');
+    });
+
     this.route.paramMap.subscribe(params => {
       if (this.presente) this.presenca.sair(this.presente);
       this.presente = '';

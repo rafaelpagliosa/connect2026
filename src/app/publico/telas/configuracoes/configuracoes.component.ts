@@ -26,9 +26,10 @@ const CHAVE_OCULTAS = 'cf-pubs-ocultas';
  * sua atividade no evento, aparência do app, privacidade e a conta (sair / excluir).
  */
 @Component({
-  selector: 'app-configuracoes',
-  templateUrl: './configuracoes.component.html',
-  styleUrls: ['./configuracoes.component.scss'],
+    selector: 'app-configuracoes',
+    templateUrl: './configuracoes.component.html',
+    styleUrls: ['./configuracoes.component.scss'],
+    standalone: false
 })
 export class ConfiguracoesComponent implements OnInit, OnDestroy {
   constructor(
@@ -160,6 +161,14 @@ export class ConfiguracoesComponent implements OnInit, OnDestroy {
     await this.supabase.sairConta();
     this.avisar('Você saiu da sua conta.');
     this.router.navigate(['evento/inicio'], { queryParams: { codigo: this.idEvento }, replaceUrl: true });
+  }
+
+  /** LGPD: baixa um arquivo com todos os dados da pessoa. */
+  /** Linha "Privacidade e dados" aberta (baixar dados / excluir conta). */
+  dadosAberto = false;
+
+  baixarDados(): void {
+    this.backend.baixarMeusDados();
   }
 
   async excluirConta(): Promise<void> {

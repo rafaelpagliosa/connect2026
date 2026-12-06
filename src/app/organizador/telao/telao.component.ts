@@ -39,9 +39,10 @@ interface Gota {
  * interações chegando ao vivo (presentes, recados, fotos, sorteio…).
  */
 @Component({
-  selector: 'app-telao',
-  templateUrl: './telao.component.html',
-  styleUrls: ['./telao.component.scss'],
+    selector: 'app-telao',
+    templateUrl: './telao.component.html',
+    styleUrls: ['./telao.component.scss'],
+    standalone: false
 })
 export class TelaoComponent implements OnInit, OnDestroy {
 

@@ -14,9 +14,10 @@ interface Barra { inicio: number; qtd: number; entradas: number; altura: number;
  * Tudo calculado com os dados que o painel já tem (sem tabela nova).
  */
 @Component({
-  selector: 'app-relatorio-evento',
-  templateUrl: './relatorio-evento.component.html',
-  styleUrls: ['./relatorio-evento.component.scss'],
+    selector: 'app-relatorio-evento',
+    templateUrl: './relatorio-evento.component.html',
+    styleUrls: ['./relatorio-evento.component.scss'],
+    standalone: false
 })
 export class RelatorioEventoComponent implements OnChanges, OnDestroy {
   @Input() codigo = '';

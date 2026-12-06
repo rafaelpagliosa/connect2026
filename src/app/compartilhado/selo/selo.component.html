@@ -1,3 +1,8 @@
+<!-- moderador do evento: escudo ao lado do nome -->
+<span *ngIf="!completo && !soExplicacao && moderador" class="selo-mod" title="Moderador(a) do evento" aria-label="Moderador do evento">
+  <ion-icon name="shield-checkmark"></ion-icon>Mod
+</span>
+
 <!-- selinho ao lado do nome -->
 <button *ngIf="!completo && !soExplicacao && nivel as n" type="button" class="selo" [ngClass]="n.id" (click)="abrirExplicacao($event)"
   [attr.title]="'Selo ' + n.nome + ' · ' + total + ' interações'" [attr.aria-label]="'Selo ' + n.nome + ': o que é'">

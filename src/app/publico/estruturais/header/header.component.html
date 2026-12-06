@@ -20,6 +20,9 @@
 
   <!-- Dentro do evento: notificações + mensagens privadas. Na entrada: modo escuro/claro. -->
   <span *ngIf="!isInicioRoute && idEvento; else temaBtn" class="header-acoes">
+    <button *ngIf="souModerador" type="button" class="header-btn header-mod" (click)="painelModeracao = true" aria-label="Moderação do evento">
+      <ion-icon name="shield-checkmark"></ion-icon>
+    </button>
     <button type="button" class="header-btn" (click)="abrirNotificacoes()"
       [attr.aria-label]="notifNaoLidas ? 'Notificações, ' + notifNaoLidas + ' novas' : 'Notificações'">
       <ion-icon [name]="notifNaoLidas ? 'notifications' : 'notifications-outline'"></ion-icon>
@@ -43,6 +46,10 @@
 <div *ngIf="!isInicioRoute && restringido" class="aviso-fim aviso-restrito" role="status">
   <ion-icon name="hand-left"></ion-icon> O organizador restringiu sua participação neste evento.
 </div>
+<div *ngIf="!isInicioRoute && !restringido && silenciadoAte" class="aviso-fim aviso-restrito" role="status">
+  <ion-icon name="volume-mute"></ion-icon> Um moderador te silenciou até {{ silenciadoAte | date:'HH:mm' }}. Você ainda vê tudo.
+</div>
+<app-painel-moderador *ngIf="painelModeracao" [codigo]="'' + idEvento" (fechar)="painelModeracao = false"></app-painel-moderador>
 <div *ngIf="!isInicioRoute && antesDoDia" class="aviso-fim" role="status">
   <ion-icon name="calendar"></ion-icon> O evento é {{ antesDoDia }}. As interações abrem no dia.
 </div>

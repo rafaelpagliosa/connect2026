@@ -11,9 +11,10 @@ let proximo = 0;
  * tipos: lista (avatar + 2 linhas) · grade (quadrados) · post (publicação) · chat (balões)
  */
 @Component({
-  selector: 'app-skeleton',
-  templateUrl: './skeleton.component.html',
-  styleUrls: ['./skeleton.component.scss'],
+    selector: 'app-skeleton',
+    templateUrl: './skeleton.component.html',
+    styleUrls: ['./skeleton.component.scss'],
+    standalone: false
 })
 export class SkeletonComponent {
   @Input() tipo: 'lista' | 'grade' | 'post' | 'chat' = 'lista';

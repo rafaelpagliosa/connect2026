@@ -185,11 +185,24 @@
         <button type="button" class="cfg-linha" (click)="sair()">
           <ion-icon name="log-out-outline"></ion-icon><span class="cfg-txt"><b>Sair da conta</b></span>
         </button>
-        <button type="button" class="cfg-linha perigo" [disabled]="excluindo" (click)="excluirConta()">
-          <ion-icon name="trash-outline"></ion-icon>
-          <span class="cfg-txt"><b>{{ excluindo ? 'Excluindo…' : 'Excluir minha conta' }}</b>
-            <small>Apaga seu perfil e tudo que você fez, de vez.</small></span>
+        <!-- baixar dados / excluir conta: recolhido, abre só se a pessoa procurar -->
+        <button type="button" class="cfg-linha" (click)="dadosAberto = !dadosAberto" [attr.aria-expanded]="dadosAberto">
+          <ion-icon name="shield-checkmark-outline"></ion-icon>
+          <span class="cfg-txt"><b>Privacidade e dados</b><small>Baixar uma cópia ou excluir a conta</small></span>
+          <ion-icon class="cfg-seta cfg-gira" [class.aberto]="dadosAberto" name="chevron-down"></ion-icon>
         </button>
+        <div class="cfg-sub" *ngIf="dadosAberto">
+          <button type="button" class="cfg-linha" (click)="baixarDados()">
+            <ion-icon name="download-outline"></ion-icon>
+            <span class="cfg-txt"><b>Baixar meus dados</b>
+              <small>Um arquivo com tudo que o CONNECT guarda sobre você.</small></span>
+          </button>
+          <button type="button" class="cfg-linha perigo" [disabled]="excluindo" (click)="excluirConta()">
+            <ion-icon name="trash-outline"></ion-icon>
+            <span class="cfg-txt"><b>{{ excluindo ? 'Excluindo…' : 'Excluir minha conta' }}</b>
+              <small>Apaga seu perfil e tudo que você fez, de vez.</small></span>
+          </button>
+        </div>
       </section>
     </ng-container>
   </main>

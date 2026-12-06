@@ -7,9 +7,10 @@ import { SessaoService } from '../../core/sessao.service';
 
 /** Header da área do organizador: voltar | título | avatar da conta. */
 @Component({
-  selector: 'app-org-header',
-  templateUrl: './org-header.component.html',
-  styleUrls: ['./org-header.component.scss'],
+    selector: 'app-org-header',
+    templateUrl: './org-header.component.html',
+    styleUrls: ['./org-header.component.scss'],
+    standalone: false
 })
 export class OrgHeaderComponent {
   @Input() titulo = '';

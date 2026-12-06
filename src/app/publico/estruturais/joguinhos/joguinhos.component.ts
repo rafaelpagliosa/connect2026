@@ -12,9 +12,10 @@ interface Carta { id: number; e: string; virada: boolean; achada: boolean }
 const CHAVE_RECORDE = 'cf-jogos-recorde';
 
 @Component({
-  selector: 'app-joguinhos',
-  templateUrl: './joguinhos.component.html',
-  styleUrls: ['./joguinhos.component.scss'],
+    selector: 'app-joguinhos',
+    templateUrl: './joguinhos.component.html',
+    styleUrls: ['./joguinhos.component.scss'],
+    standalone: false
 })
 export class JoguinhosComponent implements OnDestroy {
   /** Abre direto num jogo (ou no menu). */

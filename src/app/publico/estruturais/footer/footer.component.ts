@@ -33,9 +33,10 @@ const ABAS: Record<TipoEvento, { rota: string; icone: string; label: string }[]>
  * O último item é o Perfil (foto/emoji da pessoa) e leva pra página de perfil.
  */
 @Component({
-  selector: 'app-footer',
-  templateUrl: './footer.component.html',
-  styleUrls: ['./footer.component.scss'],
+    selector: 'app-footer',
+    templateUrl: './footer.component.html',
+    styleUrls: ['./footer.component.scss'],
+    standalone: false
 })
 export class FooterComponent implements OnInit, OnDestroy {
 

@@ -155,3 +155,21 @@
   font-size: 20px;
   cursor: pointer;
 }
+
+// moderador do evento
+.selo-mod {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  height: 18px;
+  margin-right: 4px;
+  padding: 0 7px 0 5px;
+  border-radius: 999px;
+  background: linear-gradient(135deg, #5851DB, #22C1C3);
+  color: #fff;
+  font: 800 10px var(--cf-font-body);
+  letter-spacing: .02em;
+  vertical-align: middle;
+
+  ion-icon { font-size: 11px; }
+}

@@ -10,9 +10,10 @@ import { SessaoService } from '../../core/sessao.service';
 
 /** /conta/evento-novo — criar evento: capa, tipo, nome, data, hora, local, descrição. */
 @Component({
-  selector: 'app-novo-evento',
-  templateUrl: './novo-evento.component.html',
-  styleUrls: ['./novo-evento.component.scss'],
+    selector: 'app-novo-evento',
+    templateUrl: './novo-evento.component.html',
+    styleUrls: ['./novo-evento.component.scss'],
+    standalone: false
 })
 export class NovoEventoComponent implements OnInit {
 

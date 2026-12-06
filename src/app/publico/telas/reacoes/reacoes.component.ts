@@ -15,9 +15,10 @@ interface Bolha {
 
 /** Humor: a plateia reage ao vivo; o termômetro mostra o quanto a sala tá rindo. */
 @Component({
-  selector: 'app-reacoes',
-  templateUrl: './reacoes.component.html',
-  styleUrls: ['./reacoes.component.scss'],
+    selector: 'app-reacoes',
+    templateUrl: './reacoes.component.html',
+    styleUrls: ['./reacoes.component.scss'],
+    standalone: false
 })
 export class ReacoesComponent implements OnInit, OnDestroy {
 

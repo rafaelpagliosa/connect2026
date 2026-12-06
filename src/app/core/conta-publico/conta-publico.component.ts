@@ -14,9 +14,10 @@ import { paraHandle } from '../modelos';
  * A sessão fica salva no aparelho: a pessoa continua logada em todos os eventos.
  */
 @Component({
-  selector: 'app-conta-publico',
-  templateUrl: './conta-publico.component.html',
-  styleUrls: ['./conta-publico.component.scss'],
+    selector: 'app-conta-publico',
+    templateUrl: './conta-publico.component.html',
+    styleUrls: ['./conta-publico.component.scss'],
+    standalone: false
 })
 export class ContaPublicoComponent implements OnInit, OnDestroy {
 

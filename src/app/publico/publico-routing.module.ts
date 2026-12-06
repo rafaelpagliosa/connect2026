@@ -3,6 +3,7 @@ import { RouterModule, Routes } from '@angular/router';
 
 import { ArtistaComponent } from './telas/artista/artista.component';
 import { ComentariosComponent } from './telas/comentarios/comentarios.component';
+import { estaNoEventoGuard } from './esta-no-evento.guard';
 import { InicioComponent } from './telas/inicio/inicio.component';
 import { HomeComponent } from './telas/home/home.component';
 import { SobreComponent } from './telas/sobre/sobre.component';
@@ -27,30 +28,30 @@ const routes: Routes = [
   { path: 'inicio', component: InicioComponent },
 
   // comuns
-  { path: ':id/home', component: HomeComponent, canDeactivate: [ficarNoEvento] },
-  { path: ':id/artista', component: ArtistaComponent, canDeactivate: [ficarNoEvento] }, // perfil de quem comanda o evento
-  { path: ':id/perfil', component: PerfilComponent, canDeactivate: [ficarNoEvento] },
-  { path: ':id/sobre', component: SobreComponent, canDeactivate: [ficarNoEvento] },
-  { path: ':id/configuracoes', component: ConfiguracoesComponent, canDeactivate: [ficarNoEvento] },
-  { path: ':id/compartilhar', component: CompartilharComponent, canDeactivate: [ficarNoEvento] },
-  { path: ':id/mesas', component: MesasComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/home', component: HomeComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/artista', component: ArtistaComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] }, // perfil de quem comanda o evento
+  { path: ':id/perfil', component: PerfilComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/sobre', component: SobreComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/configuracoes', component: ConfiguracoesComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/compartilhar', component: CompartilharComponent, canActivate: [estaNoEventoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/mesas', component: MesasComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
 
   // show
-  { path: ':id/comentarios', component: ComentariosComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
-  { path: ':id/musicas', component: MusicasComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
-  { path: ':id/fotos', component: FotosComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/comentarios', component: ComentariosComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/musicas', component: MusicasComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/fotos', component: FotosComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
 
   // palestra
-  { path: ':id/chat', component: ChatComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
-  { path: ':id/enquetes', component: EnquetesComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/chat', component: ChatComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/enquetes', component: EnquetesComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
 
   // mensagens privadas (qualquer tipo de evento)
-  { path: ':id/mensagens', component: MensagensComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
-  { path: ':id/mensagens/:pessoa', component: MensagensComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/mensagens', component: MensagensComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/mensagens/:pessoa', component: MensagensComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
 
   // humor
-  { path: ':id/reacoes', component: ReacoesComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
-  { path: ':id/temas', component: TemasComponent, canActivate: [recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/reacoes', component: ReacoesComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
+  { path: ':id/temas', component: TemasComponent, canActivate: [estaNoEventoGuard, recursoLigadoGuard], canDeactivate: [ficarNoEvento] },
 ];
 
 

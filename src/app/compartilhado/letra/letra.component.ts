@@ -7,9 +7,10 @@ import { Letra, ServicoMusicService } from '../../publico/services/servico-music
  * Só o artista vê (não vai pro público nem pro telão).
  */
 @Component({
-  selector: 'app-letra',
-  templateUrl: './letra.component.html',
-  styleUrls: ['./letra.component.scss'],
+    selector: 'app-letra',
+    templateUrl: './letra.component.html',
+    styleUrls: ['./letra.component.scss'],
+    standalone: false
 })
 export class LetraComponent implements OnInit, OnDestroy {
   @Input() musica = '';

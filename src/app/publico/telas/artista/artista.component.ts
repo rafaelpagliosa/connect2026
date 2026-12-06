@@ -15,9 +15,10 @@ import { PresenteEnviado, PresenteService } from '../../services/presente.servic
  * dados da conta + a página de publicações dele.
  */
 @Component({
-  selector: 'app-artista',
-  templateUrl: './artista.component.html',
-  styleUrls: ['./artista.component.scss'],
+    selector: 'app-artista',
+    templateUrl: './artista.component.html',
+    styleUrls: ['./artista.component.scss'],
+    standalone: false
 })
 export class ArtistaComponent implements OnInit, OnDestroy {
 
@@ -96,32 +97,60 @@ export class ArtistaComponent implements OnInit, OnDestroy {
 
   private sub?: Subscription;
 
+  /** Conta aberta pelo ?conta= (parceiro ou perfil oficial do CONNECT). Sem ele: o artista. */
+  private contaPedida: string | null = null;
+  private subQuery?: Subscription;
+
+  /** A página é do artista do evento? (parceiro e CONNECT não têm presente/pedidos) */
+  get ehArtista(): boolean {
+    return !!this.dono && this.dono.id === this.evento?.donoId;
+  }
+
+  get ehConnect(): boolean {
+    return this.dono?.papel === 'connect';
+  }
+
   ngOnInit() {
     this.id = this.route.snapshot.paramMap.get('id');
+    this.subQuery = this.route.queryParamMap.subscribe(q => {
+      this.contaPedida = q.get('conta');
+      this.postsAbertos = false;
+      this.carregar();
+    });
     this.sub = this.backend.aoVivo(() => 0).subscribe(() => this.carregar());
+  }
+
+  /** Só abre conta que faz parte do evento (artista, parceiro) ou o CONNECT. */
+  private contaDaPagina(ev: Evento): Conta | undefined {
+    const pedida = this.contaPedida ? this.backend.conta(this.contaPedida) : undefined;
+    if (pedida && (ev.parceiros.includes(pedida.id) || pedida.papel === 'connect' || pedida.id === ev.donoId)) return pedida;
+    return this.backend.conta(ev.donoId);
   }
 
   ngOnDestroy(): void {
     this.sub?.unsubscribe();
+    this.subQuery?.unsubscribe();
   }
 
   private carregar(): void {
     const c = String(this.id);
     this.evento = this.backend.evento(c);
     if (!this.evento) return;
-    this.dono = this.backend.conta(this.evento.donoId);
-    this.storiesDono = this.dono ? this.backend.stories(this.dono.id) : [];
+    this.dono = this.contaDaPagina(this.evento);
+    const id = this.dono?.id;
+    const tipo = this.evento.tipo;
+    const vale = (x: { tipos?: string[] }) => !this.ehConnect || this.backend.connectValePara(x, tipo);
+    this.storiesDono = id ? this.backend.stories(id).filter(vale) : [];
 
-    // a página dele: posts do dono neste evento + as publicações prontas do perfil
-    // (promo de parceiro fica só no feed do evento)
+    // a página da conta: posts dela neste evento + as publicações do perfil
     this.publicacoes = [
-      ...this.backend.publicacoes(c).filter(p => p.autorId === this.evento?.donoId),
-      ...(this.dono ? this.backend.publicacoesDoPerfil(this.dono.id).filter(p => p.visivel !== false) : []),
+      ...this.backend.publicacoes(c).filter(p => p.autorId === id),
+      ...(id ? this.backend.publicacoesDoPerfil(id).filter(p => p.visivel !== false && vale(p)) : []),
     ];
     this.curtidasTotais = this.publicacoes.reduce((t, p) => t + p.curtidas.length, 0);
     this.presentes = this.presenteService.recentes(c);
 
-    this.numeroDestaque =
+    this.numeroDestaque = !this.ehArtista ? this.curtidasTotais :
       this.evento.tipo === 'show' ? this.backend.pedidos(c).length :
       this.evento.tipo === 'palestra' ? this.backend.mensagens(c).length :
       Object.values(this.backend.totalReacoes(c)).reduce((a, b) => a + b, 0);
@@ -140,6 +169,7 @@ export class ArtistaComponent implements OnInit, OnDestroy {
   }
 
   get rotuloDestaque(): string {
+    if (!this.ehArtista) return this.curtidasTotais === 1 ? 'curtida' : 'curtidas';
     return this.evento?.tipo === 'show' ? 'pedidos' : this.evento?.tipo === 'palestra' ? 'mensagens' : 'risadas';
   }
 

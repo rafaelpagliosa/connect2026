@@ -29,6 +29,8 @@
         <div class="bolha">
           {{ m.texto }}
           <span class="msg-hora">{{ m.criadoEm | tempo }}</span>
+          <button *ngIf="souModerador && !ehMinha(m) && !m.organizador" type="button" class="msg-moderar" (click)="moderar(m)" aria-label="Moderar mensagem">
+            <ion-icon name="shield-checkmark-outline"></ion-icon></button>
         </div>
       </div>
     </div>
@@ -61,6 +63,8 @@
 
   <app-footer></app-footer>
 </div>
+
+<app-moderar *ngIf="moderando" [codigo]="'' + codigo" [alvo]="moderando" (fechar)="moderando = null"></app-moderar>
 
 <app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="codigo" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
   (fechar)="pessoaAberta = null"></app-perfil-pessoa>

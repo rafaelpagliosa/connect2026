@@ -25,9 +25,10 @@ function iso(d: Date): string {
  * ＋ no header cria evento; no calendário, cria já com a data do dia escolhido.
  */
 @Component({
-  selector: 'app-painel',
-  templateUrl: './painel.component.html',
-  styleUrls: ['./painel.component.scss'],
+    selector: 'app-painel',
+    templateUrl: './painel.component.html',
+    styleUrls: ['./painel.component.scss'],
+    standalone: false
 })
 export class PainelComponent implements OnInit, OnDestroy {
 

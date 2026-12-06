@@ -1,14 +1,46 @@
 <div class="cf-page adm">
   <!-- ============================================================ topo -->
   <header class="adm-topo">
-    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
-    <div class="marca">
-      <app-logo></app-logo>
+    <!-- igual ao cabeçalho do artista/parceiro: logo à esquerda, conta à direita -->
+    <button type="button" class="marca" (click)="estado === 'painel' && abrir('geral')" aria-label="Visão geral">
+      <app-logo class="logo"></app-logo>
       <span class="marca-adm">admin</span>
-    </div>
+    </button>
+    <span></span>
     <div class="topo-dir">
-      <span *ngIf="estado === 'painel' && adm.conta" class="quem so-pc">{{ adm.conta.email }}</span>
-      <button *ngIf="adm.conta" type="button" class="topo-btn" (click)="sair()" aria-label="Sair" title="Sair"><ion-icon name="log-out-outline"></ion-icon></button>
+      <ng-container *ngIf="adm.conta">
+        <button type="button" class="eu-btn" (click)="menuConta = !menuConta" [attr.aria-expanded]="menuConta" aria-label="Sua conta">
+          <span class="eu-avatar">{{ inicialConta }}</span>
+          <ion-icon class="so-pc" name="chevron-down"></ion-icon>
+        </button>
+        <ng-container *ngIf="menuConta">
+          <div class="eu-fundo" (click)="menuConta = false"></div>
+          <div class="eu-menu" role="menu">
+            <div class="eu-quem">
+              <span class="eu-avatar grande">{{ inicialConta }}</span>
+              <span class="eu-txt">
+                <b>{{ nomeConta }}</b>
+                <small>{{ adm.conta.email }}</small>
+                <em *ngIf="estado === 'painel'"><ion-icon name="shield-checkmark"></ion-icon> Administrador</em>
+              </span>
+            </div>
+            <span class="eu-rotulo">Tema</span>
+            <div class="eu-temas">
+              <button type="button" *ngFor="let t of temas" class="eu-tema" [class.on]="temaAtual === t.id" (click)="mudarTema(t.id)">
+                <ion-icon [name]="t.icone"></ion-icon> {{ t.nome }}</button>
+            </div>
+            <span class="eu-rotulo">Cor de destaque</span>
+            <div class="eu-cores">
+              <button type="button" *ngFor="let c of cores" class="eu-cor" [class.on]="corAtual === c.id" [style.background]="c.cor"
+                (click)="mudarCor(c.id)" [attr.aria-label]="c.nome" [title]="c.nome">
+                <ion-icon *ngIf="corAtual === c.id" name="checkmark"></ion-icon></button>
+            </div>
+            <button type="button" class="eu-item perigo" role="menuitem" (click)="menuConta = false; sair()">
+              <ion-icon name="log-out-outline"></ion-icon> Sair
+            </button>
+          </div>
+        </ng-container>
+      </ng-container>
     </div>
   </header>
 
@@ -76,10 +108,14 @@
     <!-- =========================================================== painel -->
     <div *ngIf="estado === 'painel'" class="painel">
       <nav class="menu" appSetas aria-label="Seções do painel">
-        <button type="button" *ngFor="let a of abas" class="menu-item" [class.on]="aba === a.id" (click)="abrir(a.id)" [attr.aria-current]="aba === a.id ? 'page' : null">
-          <ion-icon [name]="a.icone"></ion-icon><span>{{ a.nome }}</span>
-          <b *ngIf="a.id === 'denuncias' && denunciasAbertas" class="menu-badge">{{ denunciasAbertas }}</b>
-        </button>
+        <ng-container *ngFor="let g of grupos; let primeiro = first">
+          <span *ngIf="!primeiro" class="menu-grupo" role="presentation"><span>{{ g.nome }}</span></span>
+          <button type="button" *ngFor="let a of g.abas" class="menu-item" [class.on]="aba === a.id" (click)="abrir(a.id)" [attr.aria-current]="aba === a.id ? 'page' : null">
+            <ion-icon [name]="a.icone"></ion-icon><span>{{ a.nome }}</span>
+            <b *ngIf="a.id === 'denuncias' && denunciasAbertas" class="menu-badge">{{ denunciasAbertas }}</b>
+            <b *ngIf="a.id === 'geral' && alertasAltos" class="menu-badge">!</b>
+          </button>
+        </ng-container>
       </nav>
 
       <section class="area">
@@ -88,10 +124,222 @@
           <button type="button" class="recarregar" (click)="abrir(aba)" [class.girando]="carregandoAba" aria-label="Atualizar"><ion-icon name="refresh-outline"></ion-icon></button>
         </header>
 
+        <!-- ---------------------------------------------- PERFIL CONNECT -->
+        <ng-container *ngIf="aba === 'connect'">
+          <app-skeleton *ngIf="!connect && carregandoAba" tipo="lista" [itens]="3"></app-skeleton>
+
+          <div class="ig" *ngIf="connect">
+            <!-- perfil estilo Instagram (igual ao do artista/parceiro) -->
+            <section class="cf-profile">
+              <div class="cf-profile-top">
+                <button type="button" class="cf-avatar avatar-story" [class.com-story]="storiesNoAr.length" (click)="folha = 'story'" aria-label="Novo story">
+                  <img [src]="connect.perfil?.foto || 'assets/icon/icon-192.png'" alt="Foto do CONNECT">
+                  <span class="mais-story" aria-hidden="true"><ion-icon name="add"></ion-icon></span>
+                </button>
+                <div class="cf-profile-stats">
+                  <div><b>{{ connect.publicacoes.length }}</b><span>publicações</span></div>
+                  <div><b>{{ storiesNoAr.length }}</b><span>stories</span></div>
+                  <div><b>{{ curtidasConnect }}</b><span>curtidas</span></div>
+                </div>
+              </div>
+
+              <div class="cf-profile-id">
+                <h1 class="cf-profile-name">{{ connect.perfil?.nome || 'CONNECT' }} <ion-icon class="cf-verified" name="checkmark-circle"></ion-icon></h1>
+                <span class="cf-profile-handle">Perfil oficial · &#64;{{ connect.perfil?.handle || 'connect' }}</span>
+              </div>
+
+              <p *ngIf="connect.perfil?.bio" class="cf-profile-bio">{{ connect.perfil.bio }}</p>
+              <p *ngIf="!connect.perfil?.bio" class="cf-profile-bio sem-bio">Sem bio ainda. Toque em "Editar perfil".</p>
+
+              <div class="cf-profile-actions">
+                <button type="button" class="cf-btn cf-btn--ghost" (click)="prepararPerfilConnect(); folha = 'perfil'">Editar perfil</button>
+                <button type="button" class="cf-btn cf-btn--ghost" (click)="folha = 'post'">Nova publicação</button>
+              </div>
+
+              <p class="dica-perfil">
+                <ion-icon name="information-circle-outline"></ion-icon>
+                Este perfil aparece em todos os eventos. Em cada publicação ou story dá pra escolher só alguns tipos (show, palestra, humor).
+              </p>
+            </section>
+
+            <!-- stories (24 h) -->
+            <section class="meus-stories">
+              <h2 class="org-secao-titulo">Stories <small>· somem em 24h</small></h2>
+              <div class="stories-linha" appSetas>
+                <div *ngFor="let s of storiesNoAr" class="story-mini">
+                  <span class="sm-img" [style.background]="s.imagem ? '#000' : (s.estilo?.fundo || '#333')">
+                    <img *ngIf="s.imagem" [src]="s.imagem" alt="">
+                    <span *ngIf="!s.imagem" class="sm-texto">{{ s.texto }}</span>
+                  </span>
+                  <span class="sm-meta"><ion-icon name="eye-outline"></ion-icon> {{ s.vistos }} · {{ ms(s.criado_em) | tempo }}</span>
+                  <span class="sm-tipos">{{ nomeTipos(s.tipos) }}</span>
+                  <button type="button" class="sm-apagar" (click)="apagarConnect('story', s.id)" aria-label="Apagar story">
+                    <ion-icon name="trash-outline"></ion-icon>
+                  </button>
+                </div>
+                <button type="button" class="story-mini novo" (click)="folha = 'story'" aria-label="Novo story">
+                  <ion-icon name="add"></ion-icon>
+                </button>
+              </div>
+            </section>
+
+            <!-- grade de publicações -->
+            <section>
+              <div class="cf-tabs">
+                <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações</span>
+              </div>
+              <div class="cf-grid">
+                <button type="button" class="cf-grid-item nova" (click)="folha = 'post'" aria-label="Nova publicação">
+                  <ion-icon name="add"></ion-icon>
+                </button>
+                <button type="button" *ngFor="let p of connect.publicacoes" class="cf-grid-item" [class.texto]="!p.imagem" (click)="postAberto = p"
+                  [attr.aria-label]="p.texto">
+                  <img *ngIf="p.imagem" [src]="p.imagem" alt="" loading="lazy">
+                  <span *ngIf="!p.imagem" class="tile-texto">{{ p.texto }}</span>
+                  <span *ngIf="!p.visivel" class="tile-oculta"><ion-icon name="eye-off"></ion-icon> Oculta</span>
+                  <span *ngIf="p.visivel && p.tipos?.length" class="tile-oculta"><ion-icon name="funnel"></ion-icon> {{ nomeTipos(p.tipos) }}</span>
+                </button>
+              </div>
+            </section>
+
+            <!-- publicação aberta -->
+            <div class="sheet" *ngIf="postAberto as p">
+              <div class="sheet-overlay" (click)="postAberto = null"></div>
+              <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Publicação">
+                <span class="sheet-grip"></span>
+                <img *ngIf="p.imagem" [src]="p.imagem" class="pronta-img" alt="">
+                <p class="pronta-texto">{{ p.texto }}</p>
+                <small class="ig-meta">{{ p.criado_em | date:'dd/MM/yy HH:mm' }} · {{ p.curtidas }} {{ p.curtidas === 1 ? 'curtida' : 'curtidas' }}</small>
+
+                <button type="button" class="switch-linha" (click)="editarPostConnect(p, { visivel: !p.visivel }); postAberto = null">
+                  <span>Visível nos eventos
+                    <small>{{ p.visivel ? 'Aparece no feed dos eventos' : 'Oculta: não aparece em nenhum evento' }}</small></span>
+                  <span class="cf-switch" [class.on]="p.visivel"></span>
+                </button>
+
+                <span class="cf-label">Aparece em</span>
+                <div class="chips">
+                  <button type="button" class="chip" [class.on]="!p.tipos?.length" (click)="editarPostConnect(p, { tipos: [] }); postAberto = null">Todos</button>
+                  <button type="button" *ngFor="let t of tiposEvento" class="chip" [class.on]="p.tipos?.includes(t.id)" (click)="trocarTipoPost(p, t.id); postAberto = null">
+                    <ion-icon [name]="t.icone"></ion-icon> {{ t.nome }}</button>
+                </div>
+
+                <button type="button" class="cf-btn cf-btn--ghost cf-btn--block perigo" (click)="apagarConnect('publicacao', p.id); postAberto = null">
+                  <ion-icon name="trash-outline"></ion-icon> Apagar publicação
+                </button>
+              </div>
+            </div>
+
+            <!-- editar perfil -->
+            <div class="sheet" *ngIf="folha === 'perfil'">
+              <div class="sheet-overlay" (click)="folha = ''"></div>
+              <form class="sheet-panel" role="dialog" aria-modal="true" aria-label="Editar perfil" (ngSubmit)="salvarPerfilConnect()" autocomplete="off">
+                <span class="sheet-grip"></span>
+                <div class="sheet-head">
+                  <button type="button" class="txt-btn" (click)="folha = ''">Cancelar</button>
+                  <b>Editar perfil</b>
+                  <button type="submit" class="txt-btn ok" [disabled]="enviandoConnect === 'perfil'">{{ enviandoConnect === 'perfil' ? 'Salvando…' : 'Salvar' }}</button>
+                </div>
+                <div class="foto-area">
+                  <span class="cf-avatar preview"><img [src]="perfilConnect.foto || 'assets/icon/icon-192.png'" alt=""></span>
+                  <label class="cf-link foto-btn">
+                    <input type="file" accept="image/*" (change)="escolherImagemConnect($event, 'perfil')" hidden>
+                    <ion-icon name="camera-outline"></ion-icon> Trocar foto
+                  </label>
+                </div>
+                <div>
+                  <label class="cf-label" for="cx-nome">Nome</label>
+                  <input id="cx-nome" name="nome" class="cf-field" [(ngModel)]="perfilConnect.nome" maxlength="60">
+                </div>
+                <div>
+                  <label class="cf-label" for="cx-bio">Bio</label>
+                  <textarea id="cx-bio" name="bio" class="cf-field" rows="3" [(ngModel)]="perfilConnect.bio" maxlength="300"></textarea>
+                </div>
+              </form>
+            </div>
+
+            <!-- nova publicação -->
+            <div class="sheet" *ngIf="folha === 'post'">
+              <div class="sheet-overlay" (click)="folha = ''"></div>
+              <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Nova publicação">
+                <span class="sheet-grip"></span>
+                <div class="sheet-head">
+                  <button type="button" class="txt-btn" (click)="folha = ''">Cancelar</button>
+                  <b>Nova publicação</b>
+                  <button type="button" class="txt-btn ok" (click)="publicarConnect()" [disabled]="enviandoConnect === 'post' || (!novoPost.texto.trim() && !novoPost.imagem)">
+                    {{ enviandoConnect === 'post' ? 'Publicando…' : 'Publicar' }}</button>
+                </div>
+                <label class="ig-foto" [class.vazia]="!novoPost.imagem">
+                  <img *ngIf="novoPost.imagem" [src]="novoPost.imagem" alt="">
+                  <span *ngIf="!novoPost.imagem"><ion-icon name="image-outline"></ion-icon> Adicionar foto <small>(opcional: sem foto vira cartaz de texto)</small></span>
+                  <input type="file" accept="image/*" hidden (change)="escolherImagemConnect($event, 'post')">
+                </label>
+                <textarea class="cf-field" rows="3" maxlength="2200" [(ngModel)]="novoPost.texto" placeholder="Escreva uma legenda…"></textarea>
+                <span class="cf-label">Aparece em</span>
+                <div class="chips">
+                  <button type="button" class="chip" [class.on]="!novoPost.tipos.length" (click)="novoPost.tipos = []">Todos</button>
+                  <button type="button" *ngFor="let t of tiposEvento" class="chip" [class.on]="novoPost.tipos.includes(t.id)" (click)="alternarTipo(novoPost.tipos, t.id)">
+                    <ion-icon [name]="t.icone"></ion-icon> {{ t.nome }}</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- novo story -->
+            <div class="sheet" *ngIf="folha === 'story'">
+              <div class="sheet-overlay" (click)="folha = ''"></div>
+              <div class="sheet-panel" role="dialog" aria-modal="true" aria-label="Novo story">
+                <span class="sheet-grip"></span>
+                <div class="sheet-head">
+                  <button type="button" class="txt-btn" (click)="folha = ''">Cancelar</button>
+                  <b>Novo story</b>
+                  <button type="button" class="txt-btn ok" (click)="postarStoryConnect()" [disabled]="enviandoConnect === 'story' || (!novoStory.imagem && !novoStory.texto.trim())">
+                    {{ enviandoConnect === 'story' ? 'Postando…' : 'Postar' }}</button>
+                </div>
+                <label class="ig-story" [style.background]="novoStory.imagem ? '#000' : novoStory.fundo">
+                  <img *ngIf="novoStory.imagem" [src]="novoStory.imagem" alt="">
+                  <span class="ig-story-txt" *ngIf="novoStory.texto.trim()">{{ novoStory.texto }}</span>
+                  <span class="ig-story-dica" *ngIf="!novoStory.imagem && !novoStory.texto.trim()"><ion-icon name="camera-outline"></ion-icon> Toque pra pôr uma foto<br>ou escreva um texto</span>
+                  <input type="file" accept="image/*" hidden (change)="escolherImagemConnect($event, 'story')">
+                </label>
+                <div class="ig-cores" *ngIf="!novoStory.imagem">
+                  <button type="button" *ngFor="let c of fundosStory" class="cx-cor" [class.on]="novoStory.fundo === c" [style.background]="c"
+                    (click)="novoStory.fundo = c" [attr.aria-label]="'Fundo ' + c"></button>
+                </div>
+                <button *ngIf="novoStory.imagem" type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="novoStory.imagem = ''">
+                  <ion-icon name="close"></ion-icon> Tirar foto</button>
+                <input class="cf-field" maxlength="200" [(ngModel)]="novoStory.texto" placeholder="Texto do story">
+                <span class="cf-label">Aparece em</span>
+                <div class="chips">
+                  <button type="button" class="chip" [class.on]="!novoStory.tipos.length" (click)="novoStory.tipos = []">Todos</button>
+                  <button type="button" *ngFor="let t of tiposEvento" class="chip" [class.on]="novoStory.tipos.includes(t.id)" (click)="alternarTipo(novoStory.tipos, t.id)">
+                    <ion-icon [name]="t.icone"></ion-icon> {{ t.nome }}</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        </ng-container>
+
         <!-- ------------------------------------------------- VISÃO GERAL -->
         <ng-container *ngIf="aba === 'geral'">
           <app-skeleton *ngIf="!resumo" tipo="grade" [itens]="8"></app-skeleton>
           <ng-container *ngIf="resumo">
+            <!-- alertas: atividade estranha nas últimas 24 h -->
+            <section class="alertas" [class.tudo-ok]="alertas && !alertas.length">
+              <header class="alertas-topo">
+                <ion-icon [name]="alertas?.length ? 'warning' : 'shield-checkmark'"></ion-icon>
+                <b>{{ alertas === null ? 'Alertas indisponíveis' : alertas.length ? alertas.length + (alertas.length === 1 ? ' alerta' : ' alertas') : 'Nada estranho nas últimas 24 h' }}</b>
+                <small *ngIf="alertas === null">Rode o script 036 no Supabase.</small>
+              </header>
+              <button type="button" *ngFor="let a of alertas || []" class="alerta" [class.alto]="a.nivel === 'alto'" (click)="abrirAlerta(a)" [disabled]="!a.aba">
+                <ion-icon [name]="a.icone"></ion-icon>
+                <span><b>{{ a.titulo }}</b><small>{{ a.texto }}</small></span>
+                <ion-icon *ngIf="a.aba" name="chevron-forward" class="alerta-seta"></ion-icon>
+              </button>
+            </section>
+
+            <!-- mapa com todos os eventos -->
+            <app-adm-mapa (abrirEvento)="verEventoNoMapa($event)"></app-adm-mapa>
+
             <div class="stats">
               <button type="button" *ngFor="let c of cartoesResumo" class="stat" (click)="c.aba && abrir(c.aba)" [class.clicavel]="c.aba">
                 <ion-icon [name]="c.icone"></ion-icon>

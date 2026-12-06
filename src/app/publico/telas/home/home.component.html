@@ -32,8 +32,10 @@
           <span class="story-ring" [class.visto]="cs.tudoVisto">
             <img *ngIf="cs.conta.foto" [src]="cs.conta.foto" [alt]="'Stories de ' + cs.conta.nome" draggable="false">
             <span *ngIf="!cs.conta.foto" class="story-eu emoji">{{ cs.conta.emoji || inicial(cs.conta.nome) }}</span>
-            <span class="story-tag" [class.lugar]="it.tag !== 'artista'" [attr.title]="it.tag === 'artista' ? 'Artista' : 'Parceiro do evento'">
-              <ion-icon [name]="it.tag === 'artista' ? 'mic' : 'location'"></ion-icon></span>
+            <span class="story-tag" [class.lugar]="it.tag === 'parceiro'" [class.oficial]="it.tag === 'connect'"
+              [attr.title]="it.tag === 'artista' ? 'Artista' : it.tag === 'connect' ? 'Perfil oficial do CONNECT' : 'Parceiro do evento'">
+              <img *ngIf="it.tag === 'connect'" src="assets/brand/icon.svg" alt="" draggable="false">
+              <ion-icon *ngIf="it.tag !== 'connect'" [name]="it.tag === 'artista' ? 'mic' : 'location'"></ion-icon></span>
           </span>
           <span class="story-name">{{ cs.conta.nome }}</span>
         </button>
@@ -374,7 +376,7 @@
           [attr.aria-pressed]="curti(pub)" aria-label="Curtir">
           <ion-icon [name]="curti(pub) ? 'heart' : 'heart-outline'"></ion-icon>
         </button>
-        <button *ngIf="tipo === 'show' && tem('presentes') && !pub.promo" type="button" class="cf-action" (click)="abrirPresente()"
+        <button *ngIf="tipo === 'show' && tem('presentes') && !pub.promo && !ehConnect(pub)" type="button" class="cf-action" (click)="abrirPresente()"
           aria-label="Mandar presente pro artista">
           <ion-icon name="gift-outline"></ion-icon>
         </button>

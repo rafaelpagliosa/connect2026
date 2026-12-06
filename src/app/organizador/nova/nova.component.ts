@@ -16,9 +16,10 @@ import { SessaoService } from '../../core/sessao.service';
  * A publicação é do perfil: aparece no feed de todos os eventos (dá pra ocultar no perfil).
  */
 @Component({
-  selector: 'app-nova',
-  templateUrl: './nova.component.html',
-  styleUrls: ['./nova.component.scss'],
+    selector: 'app-nova',
+    templateUrl: './nova.component.html',
+    styleUrls: ['./nova.component.scss'],
+    standalone: false
 })
 export class NovaComponent implements OnInit {
 

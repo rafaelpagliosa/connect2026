@@ -8,9 +8,10 @@ import { PerfilService } from '../../services/perfil.service';
 
 /** Palestra: enquetes ao vivo. Vota e vê o resultado na hora. */
 @Component({
-  selector: 'app-enquetes',
-  templateUrl: './enquetes.component.html',
-  styleUrls: ['./enquetes.component.scss'],
+    selector: 'app-enquetes',
+    templateUrl: './enquetes.component.html',
+    styleUrls: ['./enquetes.component.scss'],
+    standalone: false
 })
 export class EnquetesComponent implements OnInit, OnDestroy {
 

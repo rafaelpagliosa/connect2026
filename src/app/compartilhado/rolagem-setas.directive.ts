@@ -10,7 +10,10 @@ import { AfterViewInit, Directive, ElementRef, HostListener, NgZone, OnDestroy, 
  * Uso: <nav class="org-tabs" appSetas> … </nav>
  * (o estilo das setas fica em theme/variables.scss → .cf-seta)
  */
-@Directive({ selector: '[appSetas]' })
+@Directive({
+    selector: '[appSetas]',
+    standalone: false
+})
 export class RolagemSetasDirective implements AfterViewInit, OnDestroy {
 
   private esq!: HTMLButtonElement;

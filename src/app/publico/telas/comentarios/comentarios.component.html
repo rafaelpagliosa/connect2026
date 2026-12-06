@@ -28,6 +28,7 @@
             <span *ngIf="r.likes">{{ r.likes }} {{ r.likes === 1 ? 'curtida' : 'curtidas' }}</span>
             <button *ngIf="!r.meu" type="button" class="c-responder" (click)="responder(r)">Responder</button>
             <button *ngIf="!r.meu" type="button" class="c-denunciar" (click)="denuncia = r" aria-label="Denunciar recado"><ion-icon name="flag-outline"></ion-icon></button>
+            <button *ngIf="!r.meu && souModerador" type="button" class="c-denunciar c-moderar" (click)="moderar(r)" aria-label="Moderar recado"><ion-icon name="shield-checkmark-outline"></ion-icon></button>
           </div>
         </div>
         <button type="button" class="c-like" [class.on]="r.curtido" (click)="curtirRecado(r)"
@@ -64,3 +65,5 @@
 
 <app-perfil-pessoa *ngIf="pessoaAberta" [codigo]="idEvento" [pessoaId]="pessoaAberta.id" [nome]="pessoaAberta.nome"
   (fechar)="pessoaAberta = null"></app-perfil-pessoa>
+
+<app-moderar *ngIf="moderando" [codigo]="'' + idEvento" [alvo]="moderando" (fechar)="moderando = null"></app-moderar>

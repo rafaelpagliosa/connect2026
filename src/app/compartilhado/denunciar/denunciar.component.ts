@@ -18,8 +18,8 @@ const NOMES: Record<TipoDenuncia, string> = {
  *     [denunciadoNome]="r.nome" [alvoId]="r.id" [alvoTexto]="r.texto" (fechar)="denuncia = null"></app-denunciar>
  */
 @Component({
-  selector: 'app-denunciar',
-  template: `
+    selector: 'app-denunciar',
+    template: `
     <div class="dn" appFechaNoVoltar (voltar)="fechar.emit()">
       <div class="dn-fundo" (click)="fechar.emit()"></div>
       <section class="dn-painel" role="dialog" aria-modal="true" [attr.aria-label]="'Denunciar ' + nomeTipo">
@@ -59,7 +59,7 @@ const NOMES: Record<TipoDenuncia, string> = {
       </section>
     </div>
   `,
-  styles: [`
+    styles: [`
     .dn { position: fixed; inset: 0; z-index: 3000; display: flex; align-items: flex-end; justify-content: center; }
     .dn-fundo { position: absolute; inset: 0; background: rgba(0,0,0,.55); animation: dnFundo .2s both; }
     @keyframes dnFundo { from { opacity: 0; } }
@@ -101,6 +101,7 @@ const NOMES: Record<TipoDenuncia, string> = {
     .dn-bloquear small { color: var(--cf-muted); font-size: 12px; }
     .dn-enviar { margin-top: 14px; }
   `],
+    standalone: false
 })
 export class DenunciarComponent {
   @Input() codigo = '';

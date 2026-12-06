@@ -108,3 +108,9 @@
     max-width: 720px;
   }
 }
+
+// escudo do moderador
+.tema-moderar {
+  appearance: none; flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: rgba(88, 81, 219, .12); color: #8b85ff; font-size: 17px; cursor: pointer;
+}

@@ -31,9 +31,10 @@ const ROTULOS: Record<Aba, string> = {
  *  - parceiro: garçom (show) + publicar promoções
  */
 @Component({
-  selector: 'app-gerenciar',
-  templateUrl: './gerenciar.component.html',
-  styleUrls: ['./gerenciar.component.scss'],
+    selector: 'app-gerenciar',
+    templateUrl: './gerenciar.component.html',
+    styleUrls: ['./gerenciar.component.scss'],
+    standalone: false
 })
 export class GerenciarComponent implements OnInit, OnDestroy {
 
@@ -648,6 +649,46 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
   get restringidos(): number {
     return this.backend.participantes(this.codigo).filter(p => p.status === 'bloqueado').length;
+  }
+
+  // ------------------------------------------------------------ moderadores
+  /** Registro/painel da moderação aberto. */
+  painelModeracao = false;
+
+  ehModerador(p: Participante): boolean {
+    return this.backend.ehModerador(this.codigo, p.id);
+  }
+
+  get moderadores(): Participante[] {
+    const ids = this.backend.moderadores(this.codigo);
+    return this.backend.participantes(this.codigo).filter(p => ids.includes(p.id));
+  }
+
+  silenciado(p: Participante): number {
+    return this.backend.silenciadoAte(this.codigo, p.id);
+  }
+
+  async alternarModerador(p: Participante): Promise<void> {
+    const ligar = !this.ehModerador(p);
+    const msg = ligar
+      ? `Colocar ${p.nome} como moderador(a)?\n\nNo app do evento, a pessoa vai poder apagar recados, mensagens do chat, fotos e temas, recusar pedidos e silenciar quem passar dos limites. Tudo fica no registro da moderação.`
+      : `Tirar ${p.nome} da moderação?`;
+    if (!await this.dialogo.confirmar(msg)) return;
+    try {
+      await this.backend.definirModerador(this.codigo, p.id, ligar);
+      (await this.toast.create({ message: ligar ? `${p.nome} agora é moderador(a).` : `${p.nome} saiu da moderação.`, duration: 2000, position: 'top' })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3500, position: 'top' })).present();
+    }
+  }
+
+  async tirarSilencio(p: Participante): Promise<void> {
+    try {
+      await this.backend.silenciar(this.codigo, p.id, 0);
+      (await this.toast.create({ message: `${p.nome} pode mandar coisas de novo.`, duration: 1800, position: 'top' })).present();
+    } catch (e: any) {
+      (await this.toast.create({ message: e.message, duration: 3000, position: 'top' })).present();
+    }
   }
 
   async alternarRestricao(p: Participante): Promise<void> {

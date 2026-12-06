@@ -16,9 +16,10 @@ interface Gota {
  * Ao enviar, faz uma chuva do emoji subindo pela tela e depois fecha.
  */
 @Component({
-  selector: 'app-presentes',
-  templateUrl: './presentes.component.html',
-  styleUrls: ['./presentes.component.scss'],
+    selector: 'app-presentes',
+    templateUrl: './presentes.component.html',
+    styleUrls: ['./presentes.component.scss'],
+    standalone: false
 })
 export class PresentesComponent implements OnInit, OnDestroy {
 

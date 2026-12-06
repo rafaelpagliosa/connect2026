@@ -843,3 +843,9 @@
   .resultados > .faixa.top { grid-column: 1 / -1; }
   .faixa.top .btn-pedir { flex-basis: auto; padding: 0 22px; }
 }
+
+// escudo do moderador
+.ped-moderar {
+  appearance: none; flex-shrink: 0; width: 34px; height: 34px; display: grid; place-items: center; margin-right: 4px;
+  border: 0; border-radius: 50%; background: rgba(88, 81, 219, .12); color: #8b85ff; font-size: 17px; cursor: pointer;
+}

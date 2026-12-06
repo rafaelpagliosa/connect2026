@@ -498,7 +498,27 @@
         <ion-icon name="information-circle"></ion-icon>
         <span><b>Mensagem</b>: fala só com essa pessoa (ela lê, mas não responde).
           <b>Restringir</b>: a pessoa vê o evento, mas não interage mais (nem saindo e entrando de novo).
-          <b>Excluir</b>: tira do evento; ela precisa entrar de novo.</span>
+          <b>Excluir</b>: tira do evento; ela precisa entrar de novo.
+          <b>Moderador</b> (<ion-icon name="shield-checkmark-outline"></ion-icon>): alguém de confiança que ajuda a cuidar do evento pelo app.</span>
+      </div>
+
+      <!-- moderadores -->
+      <div class="mods-card">
+        <div class="mods-topo">
+          <span class="mods-escudo"><ion-icon name="shield-checkmark"></ion-icon></span>
+          <span class="mods-txt"><b>Moderadores <small>{{ moderadores.length }}/10</small></b>
+            <small>Apagam recados, chat, fotos e temas, recusam pedidos e silenciam quem passar dos limites.</small></span>
+          <button type="button" class="org-mini-btn" (click)="painelModeracao = true" aria-label="Registro da moderação" title="Registro da moderação">
+            <ion-icon name="document-text-outline"></ion-icon>
+          </button>
+        </div>
+        <div *ngIf="moderadores.length" class="mods-lista">
+          <span *ngFor="let m of moderadores" class="mods-chip">
+            <ion-icon name="shield-checkmark"></ion-icon> {{ m.nome }}
+            <button type="button" (click)="alternarModerador(m)" [attr.aria-label]="'Tirar ' + m.nome + ' da moderação'"><ion-icon name="close"></ion-icon></button>
+          </span>
+        </div>
+        <p *ngIf="!moderadores.length" class="mods-vazio">Toque no <ion-icon name="shield-checkmark-outline"></ion-icon> ao lado de alguém da lista pra escolher. A pessoa precisa ter conta no CONNECT.</p>
       </div>
       <div class="pub-topo">
         <div class="pub-busca">
@@ -516,7 +536,9 @@
             <span *ngIf="!p.foto" class="cf-avatar-ini">{{ p.emoji || p.nome.charAt(0) }}</span>
           </span>
           <span class="org-item-info">
-            <b>{{ p.nome }}<span *ngIf="p.status === 'bloqueado'" class="tag-restrita">restrita</span></b>
+            <b>{{ p.nome }}<span *ngIf="p.status === 'bloqueado'" class="tag-restrita">restrita</span>
+              <span *ngIf="ehModerador(p)" class="tag-mod"><ion-icon name="shield-checkmark"></ion-icon> moderador</span>
+              <span *ngIf="silenciado(p)" class="tag-restrita tag-silencio" (click)="tirarSilencio(p)" title="Tocar pra tirar o silêncio">silenciada até {{ silenciado(p) | date:'HH:mm' }} ✕</span></b>
             <span>
               {{ p.mesa ? 'mesa ' + p.mesa : 'sem mesa' }}
               · {{ idade(p.nascimento) !== undefined ? idade(p.nascimento) + ' anos' : 'idade não informada' }}
@@ -525,6 +547,10 @@
           </span>
           <button type="button" class="org-mini-btn" (click)="abrirMensagem(p)" [attr.aria-label]="'Mandar mensagem pra ' + p.nome">
             <ion-icon name="paper-plane-outline"></ion-icon>
+          </button>
+          <button type="button" class="org-mini-btn" [class.mod-on]="ehModerador(p)" (click)="alternarModerador(p)"
+            [attr.aria-label]="ehModerador(p) ? 'Tirar ' + p.nome + ' da moderação' : 'Tornar ' + p.nome + ' moderador'">
+            <ion-icon [name]="ehModerador(p) ? 'shield-checkmark' : 'shield-checkmark-outline'"></ion-icon>
           </button>
           <button type="button" class="org-mini-btn" (click)="alternarRestricao(p)"
             [attr.aria-label]="p.status === 'bloqueado' ? 'Liberar ' + p.nome : 'Restringir ' + p.nome">
@@ -813,3 +839,5 @@
 </div>
 
 <app-relatorio-evento *ngIf="relatorioAberto && codigo" [codigo]="codigo" (fechar)="relatorioAberto = false"></app-relatorio-evento>
+
+<app-painel-moderador *ngIf="painelModeracao" [codigo]="codigo" (fechar)="painelModeracao = false"></app-painel-moderador>

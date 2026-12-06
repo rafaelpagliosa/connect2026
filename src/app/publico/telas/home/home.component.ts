@@ -23,9 +23,10 @@ import { PresenteEnviado, PresenteService, PresenteTipo } from '../../services/p
  * Em todos: publicações do dono e dos parceiros (promoções).
  */
 @Component({
-  selector: 'app-home',
-  templateUrl: './home.component.html',
-  styleUrls: ['./home.component.scss'],
+    selector: 'app-home',
+    templateUrl: './home.component.html',
+    styleUrls: ['./home.component.scss'],
+    standalone: false
 })
 export class HomeComponent implements OnInit, OnDestroy {
 
@@ -134,7 +135,12 @@ export class HomeComponent implements OnInit, OnDestroy {
     const doPerfil = [ev.donoId, ...ev.parceiros]
       .flatMap(id => this.backend.publicacoesDoPerfil(id))
       .filter(p => p.visivel !== false && !jaNoEvento.has(chave(p)));
-    return this.embaralhar([...doEvento, ...doPerfil]);
+    // perfil oficial do CONNECT: aparece em todo evento (ou só nos tipos escolhidos no /adm)
+    const connect = this.backend.contaConnect();
+    const doConnect = connect
+      ? this.backend.publicacoesDoPerfil(connect.id).filter(p => p.visivel !== false && this.backend.connectValePara(p, ev.tipo))
+      : [];
+    return this.embaralhar([...doEvento, ...doPerfil, ...doConnect]);
   }
 
   /**
@@ -299,11 +305,13 @@ export class HomeComponent implements OnInit, OnDestroy {
     this.qtdOcultas = feed.filter(p => this.ocultas.has(p.id)).length;
     this.publicacoes = this.verOcultas ? feed : feed.filter(p => !this.ocultas.has(p.id));
     this.carregarFotos(c);
-    this.contasStories = [this.evento.donoId, ...this.evento.parceiros]
+    const connect = this.backend.contaConnect();
+    this.contasStories = [this.evento.donoId, ...this.evento.parceiros, ...(connect ? [connect.id] : [])]
       .map(id => this.backend.conta(id))
       .filter((x): x is Conta => !!x)
       .map(conta => {
-        const stories = this.backend.stories(conta.id);
+        const stories = this.backend.stories(conta.id)
+          .filter(s => conta.papel !== 'connect' || this.backend.connectValePara(s, this.evento?.tipo));
         return { conta, stories, tudoVisto: stories.every(s => s.vistos.includes(this.eu)) };
       })
       .filter(x => x.stories.length > 0);
@@ -371,6 +379,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     return this.backend.conta(pub.autorId);
   }
 
+  /** Publicação do perfil oficial do CONNECT? */
+  ehConnect(pub: Publicacao): boolean {
+    return this.autor(pub)?.papel === 'connect';
+  }
+
   papel(conta?: Conta): string {
     return conta ? NOMES_PAPEL[conta.papel] : '';
   }
@@ -398,6 +411,7 @@ export class HomeComponent implements OnInit, OnDestroy {
 
   abrirAutor(pub: Publicacao): void {
     if (pub.autorId === this.evento?.donoId) this.roteamento('artista');
+    else this.router.navigate([`evento/${this.idEvento}/artista`], { queryParams: { conta: pub.autorId } });
   }
 
   /** O balão de comentário leva pra conversa do tipo de evento. */
@@ -540,7 +554,7 @@ export class HomeComponent implements OnInit, OnDestroy {
     const ultimo = (xs: { criadoEm: number }[]) => Math.max(0, ...xs.map(x => x.criadoEm));
     const contas = this.contasStories.map(cs => ({
       id: 'c' + cs.conta.id, quando: ultimo(cs.stories), conta: cs,
-      tag: cs.conta.id === this.evento?.donoId ? 'artista' : 'parceiro',
+      tag: cs.conta.id === this.evento?.donoId ? 'artista' : cs.conta.papel === 'connect' ? 'connect' : 'parceiro',
     }));
     const galera = this.galera.map(g => ({ id: 'g' + g.participanteId, quando: ultimo(g.fotos), galera: g }));
     // as suas fotos ficam na bolinha "Seu story" (não repete)

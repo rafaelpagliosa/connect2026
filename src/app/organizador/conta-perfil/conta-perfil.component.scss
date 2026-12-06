@@ -505,3 +505,8 @@
   .vt-card { flex-direction: column; }
   .vt-previa { width: 100%; }
 }
+
+/* "Privacidade e dados" recolhido */
+.cfg-gira { margin-left: auto; transition: transform .2s ease; opacity: .6; }
+.cfg-gira.aberto { transform: rotate(180deg); }
+.opcao.sub { padding-left: 44px; font-size: .94em; opacity: .9; }

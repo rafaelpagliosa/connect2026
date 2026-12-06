@@ -66,6 +66,8 @@
             <span class="cf-post-name">{{ f.title }} <span *ngIf="f.meu" class="voce">você</span></span>
             <span class="cf-post-meta"><ion-icon name="images-outline"></ion-icon> Álbum do evento · {{ f.criadoEm | tempo }}</span>
           </div>
+          <button *ngIf="souModerador && !f.meu && f.autorId" type="button" class="foto-moderar" (click)="moderarFoto(f)" aria-label="Moderar foto">
+            <ion-icon name="shield-checkmark-outline"></ion-icon></button>
         </header>
 
         <button type="button" class="foto-media" (click)="storyAberto = i" [attr.aria-label]="'Abrir foto de ' + f.title">
@@ -97,3 +99,5 @@
 
 <app-modal-stories *ngIf="storyAberto !== null" appFechaNoVoltar (voltar)="storyAberto = null" [stories]="fotos" [startIndex]="storyAberto"
   [idEvento]="idEvento" modo="show" alvo="foto" (fechar)="storyAberto = null"></app-modal-stories>
+
+<app-moderar *ngIf="moderando" [codigo]="'' + idEvento" [alvo]="moderando" (fechar)="moderando = null"></app-moderar>

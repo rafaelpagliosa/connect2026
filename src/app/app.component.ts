@@ -32,9 +32,10 @@ const TITULOS: Record<string, string> = {
 const SAUDADE = ['Volta pro rolê!', 'A festa continua…', 'O show tá rolando…'];
 
 @Component({
-  selector: 'app-root',
-  templateUrl: 'app.component.html',
-  styleUrls: ['app.component.scss'],
+    selector: 'app-root',
+    templateUrl: 'app.component.html',
+    styleUrls: ['app.component.scss'],
+    standalone: false
 })
 export class AppComponent implements OnInit, OnDestroy {
   constructor(

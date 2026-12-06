@@ -15,9 +15,10 @@ import { EnvioService } from '../../../core/envio.service';
  *     [nome]="pessoaAberta.nome" (fechar)="pessoaAberta = null"></app-perfil-pessoa>
  */
 @Component({
-  selector: 'app-perfil-pessoa',
-  templateUrl: './perfil-pessoa.component.html',
-  styleUrls: ['./perfil-pessoa.component.scss'],
+    selector: 'app-perfil-pessoa',
+    templateUrl: './perfil-pessoa.component.html',
+    styleUrls: ['./perfil-pessoa.component.scss'],
+    standalone: false
 })
 export class PerfilPessoaComponent implements OnChanges {
   @Input() codigo = '';
@@ -29,6 +30,21 @@ export class PerfilPessoaComponent implements OnChanges {
   constructor(private backend: BackendService, private sessao: SessaoService, private router: Router, private envio: EnvioService) { }
 
   denunciando = false;
+  /** Ações de moderação abertas. */
+  moderando = false;
+
+  /** Eu modero o evento e essa pessoa não é da equipe (nem eu). */
+  get possoModerar(): boolean {
+    return !this.souEu && this.backend.souModerador(String(this.codigo));
+  }
+
+  get ehModeradora(): boolean {
+    return this.backend.ehModerador(String(this.codigo), this.pessoaId);
+  }
+
+  get silenciadaAte(): number {
+    return this.backend.silenciadoAte(String(this.codigo), this.pessoaId);
+  }
 
   /** Bloqueia (some tudo da pessoa pra você e ela não te manda mensagem) ou desbloqueia. */
   async alternarBloqueio(): Promise<void> {

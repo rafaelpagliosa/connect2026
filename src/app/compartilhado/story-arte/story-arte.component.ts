@@ -13,9 +13,10 @@ import { AdesivoStory, EstiloStory, Evento, FILTROS_STORY, FUNDOS_STORY, PosStor
  * Com [editavel]="true" dá pra arrastar texto, adesivos e emojis (emite estiloChange).
  */
 @Component({
-  selector: 'app-story-arte',
-  templateUrl: './story-arte.component.html',
-  styleUrls: ['./story-arte.component.scss'],
+    selector: 'app-story-arte',
+    templateUrl: './story-arte.component.html',
+    styleUrls: ['./story-arte.component.scss'],
+    standalone: false
 })
 export class StoryArteComponent {
   @Input() imagem?: string;

@@ -13,8 +13,8 @@ interface Pos { lado: 'esq' | 'dir'; y: number } // y = fração da altura (0..1
  * Um toque (sem arrastar) abre os presentes.
  */
 @Component({
-  selector: 'app-presente-flutuante',
-  template: `
+    selector: 'app-presente-flutuante',
+    template: `
     <button type="button" class="pf" [class.arrastando]="arrastando" [style.left.px]="x" [style.top.px]="y"
       (pointerdown)="apertou($event)" (pointermove)="moveu($event)" (pointerup)="soltou($event)" (pointercancel)="soltou($event)" (click)="clicou()"
       aria-label="Mandar presente pro artista" title="Mandar presente (arraste pra mudar de lugar)">
@@ -22,7 +22,7 @@ interface Pos { lado: 'esq' | 'dir'; y: number } // y = fração da altura (0..1
       <span class="pf-brilho" aria-hidden="true"></span>
     </button>
   `,
-  styles: [`
+    styles: [`
     :host { position: fixed; inset: 0; z-index: 900; pointer-events: none; }
     .pf { appearance: none; position: absolute; width: ${TAM}px; height: ${TAM}px; display: grid; place-items: center;
       border: 0; border-radius: 50%; background: var(--cf-grad); color: var(--cf-on-grad); font-size: 26px;
@@ -37,6 +37,7 @@ interface Pos { lado: 'esq' | 'dir'; y: number } // y = fração da altura (0..1
     @keyframes pfBalanca { 0%, 80%, 100% { transform: rotate(0); } 85% { transform: rotate(-14deg); } 90% { transform: rotate(12deg); } 95% { transform: rotate(-6deg); } }
     @keyframes pfBrilho { 0%, 70% { transform: translateX(-120%); } 100% { transform: translateX(120%); } }
   `],
+    standalone: false
 })
 export class PresenteFlutuanteComponent implements OnInit {
   @Output() abrir = new EventEmitter<void>();

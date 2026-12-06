@@ -10,9 +10,10 @@ import { NIVEIS_SELO, NivelSelo, proximoSelo, seloPara } from '../../core/modelo
  *  - <app-selo [codigo] [pessoa] [completo]="true"> → cartão com a barra até o próximo selo
  */
 @Component({
-  selector: 'app-selo',
-  templateUrl: './selo.component.html',
-  styleUrls: ['./selo.component.scss'],
+    selector: 'app-selo',
+    templateUrl: './selo.component.html',
+    styleUrls: ['./selo.component.scss'],
+    standalone: false
 })
 export class SeloComponent {
   /** Evento onde o selo aparece (opcional; só pra contexto). */
@@ -59,6 +60,11 @@ export class SeloComponent {
   }
 
   constructor(private backend: BackendService) { }
+
+  /** Moderador(a) deste evento? */
+  get moderador(): boolean {
+    return !!this.codigo && this.backend.ehModerador(String(this.codigo), this.pessoa);
+  }
 
   get total(): number {
     return this.pessoa ? this.backend.interacoesConnect(this.pessoa, this.codigo) : 0;

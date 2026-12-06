@@ -1,3 +1,4 @@
+import { AlvoModeracao } from '../../../compartilhado/moderar/moderar.component';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -7,11 +8,24 @@ import { BackendService } from '../../../core/backend.service';
 import { PerfilService } from '../../services/perfil.service';
 
 @Component({
-  selector: 'app-fotos',
-  templateUrl: './fotos.component.html',
-  styleUrls: ['./fotos.component.scss'],
+    selector: 'app-fotos',
+    templateUrl: './fotos.component.html',
+    styleUrls: ['./fotos.component.scss'],
+    standalone: false
 })
 export class FotosComponent implements OnInit, OnDestroy {
+  /** Foto aberta nas ações de moderação. */
+  moderando: AlvoModeracao | null = null;
+
+  get souModerador(): boolean {
+    return !!this.idEvento && this.backend.souModerador(String(this.idEvento));
+  }
+
+  moderarFoto(f: { id: string | number; autorId?: string; title: string; img: string }): void {
+    if (!f.autorId) return;
+    this.moderando = { tipo: 'foto', id: String(f.id), autorId: f.autorId, autorNome: f.title, imagem: f.img };
+  }
+
 
   /** Os dados já chegaram do banco? (enquanto não, mostra o skeleton) */
   get pronto(): boolean {
@@ -31,7 +45,7 @@ export class FotosComponent implements OnInit, OnDestroy {
   enviando = false;
 
   /** Fotos que a galera mandou pros stories da festa (ao vivo). */
-  fotos: { id: string; title: string; img: string; likes: number; criadoEm: number; meu: boolean; avatar?: string; emoji?: string }[] = [];
+  fotos: { id: string; title: string; img: string; likes: number; criadoEm: number; meu: boolean; autorId?: string; avatar?: string; emoji?: string }[] = [];
   tituloEvento = '';
   private sub?: Subscription;
 
@@ -49,7 +63,7 @@ export class FotosComponent implements OnInit, OnDestroy {
       this.fotos = lista.filter(f => !(this.postando && f.id.startsWith('tmp-'))).map(f => {
         const quem = this.backend.participante(f.participanteId, c);
         return {
-          id: f.id, title: f.nome, img: f.imagem, likes: f.vistos.length, criadoEm: f.criadoEm, meu: f.participanteId === eu,
+          id: f.id, title: f.nome, img: f.imagem, likes: f.vistos.length, criadoEm: f.criadoEm, meu: f.participanteId === eu, autorId: f.participanteId,
           avatar: quem?.foto, emoji: quem?.emoji,
         };
       });

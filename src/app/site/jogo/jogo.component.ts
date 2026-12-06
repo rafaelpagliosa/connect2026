@@ -35,9 +35,10 @@ const CHAVE_RECORDE = 'cf-jogo-recorde';
  * Tudo num <canvas>, rodando fora do Angular (60 fps sem pesar).
  */
 @Component({
-  selector: 'app-jogo',
-  templateUrl: './jogo.component.html',
-  styleUrls: ['./jogo.component.scss'],
+    selector: 'app-jogo',
+    templateUrl: './jogo.component.html',
+    styleUrls: ['./jogo.component.scss'],
+    standalone: false
 })
 export class JogoComponent implements AfterViewInit, OnDestroy {
 
