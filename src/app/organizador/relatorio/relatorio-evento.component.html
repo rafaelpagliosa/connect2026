@@ -17,6 +17,19 @@
         </span>
       </div>
 
+      <!-- parceiro: o estabelecimento no evento -->
+      <section *ngIf="marca as m" class="rl-card rl-marca">
+        <header class="rl-card-topo"><b>{{ m.nome }} no evento</b><small>O que a galera viu e fez com você</small></header>
+        <div class="rl-numeros">
+          <div class="rl-numero"><ion-icon name="eye"></ion-icon><b>{{ m.vistas }}</b><span>visualizações nas publicações</span></div>
+          <div class="rl-numero"><ion-icon name="heart"></ion-icon><b>{{ m.curtidas }}</b><span>curtidas da galera</span></div>
+          <div class="rl-numero"><ion-icon name="play-circle"></ion-icon><b>{{ m.vistasStories }}</b><span>views nos stories</span></div>
+          <div class="rl-numero"><ion-icon name="megaphone"></ion-icon><b>{{ m.publicacoes }}</b><span>publicações no feed</span></div>
+          <div *ngIf="evento?.tipo === 'show'" class="rl-numero"><ion-icon name="grid"></ion-icon><b>{{ m.mesas }}</b><span>mesas ocupadas</span></div>
+          <div *ngIf="evento?.tipo === 'show'" class="rl-numero"><ion-icon name="hand-left"></ion-icon><b>{{ m.chamados }}</b><span>chamados do garçom · {{ m.atendidos }} atendidos</span></div>
+        </div>
+      </section>
+
       <!-- números grandes -->
       <div class="rl-herois">
         <div class="rl-heroi destaque">

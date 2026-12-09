@@ -19,12 +19,15 @@
             <span *ngIf="!r.meu" class="c-nome">
               <b class="pessoa-nome" (click)="pessoaAberta = { id: r.autorId, nome: r.nome }">{{ r.nome }}</b>
               <app-selo [codigo]="idEvento" [pessoa]="r.autorId"></app-selo>
+              <span *ngIf="papelEquipe(r.autorId) as papel" class="c-tag" [class.artista]="papel === 'Artista'">
+                <ion-icon [name]="papel === 'Artista' ? 'mic' : 'storefront'"></ion-icon> {{ papel }}
+              </span>
             </span>
             <p class="c-texto">{{ r.texto }}</p>
           </div>
           <div class="c-meta">
             <span>{{ r.tempo }}</span>
-            <span>{{ papelEquipe(r.autorId) || 'mesa ' + r.mesa }}</span>
+            <span *ngIf="!papelEquipe(r.autorId)">mesa {{ r.mesa }}</span>
             <span *ngIf="r.likes">{{ r.likes }} {{ r.likes === 1 ? 'curtida' : 'curtidas' }}</span>
             <button *ngIf="!r.meu" type="button" class="c-responder so-aberto" (click)="responder(r)">Responder</button>
             <button *ngIf="!r.meu" type="button" class="c-denunciar" (click)="denuncia = r" aria-label="Denunciar recado"><ion-icon name="flag-outline"></ion-icon></button>

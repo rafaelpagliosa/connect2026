@@ -167,6 +167,9 @@
     <button type="button" class="opcao sub" *ngIf="dadosAberto" (click)="baixarDados(); config = false">
       <ion-icon name="download-outline"></ion-icon><span>Baixar meus dados (.json)</span>
     </button>
+    <button type="button" class="opcao" (click)="ajuda = true; config = false">
+      <ion-icon name="help-circle-outline"></ion-icon><span>Ajuda</span>
+    </button>
     <button type="button" class="opcao perigo" (click)="sair()">
       <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
     </button>
@@ -193,9 +196,6 @@
         <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
         <ion-icon name="camera-outline"></ion-icon> {{ foto ? 'Trocar foto' : 'Colocar foto' }}
       </label>
-      <div class="emojis">
-        <button type="button" *ngFor="let e of emojis" class="emoji" [class.on]="emoji === e" (click)="escolherEmoji(e)">{{ e }}</button>
-      </div>
     </div>
 
     <div>
@@ -221,3 +221,5 @@
     </div>
   </form>
 </div>
+
+<app-ajuda *ngIf="ajuda" [papel]="conta?.papel === 'parceiro' ? 'parceiro' : 'artista'" (fechar)="ajuda = false"></app-ajuda>

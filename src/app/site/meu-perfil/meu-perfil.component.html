@@ -51,6 +51,11 @@
         </div>
 
         <p *ngIf="perfil?.bio" class="cf-profile-bio">{{ perfil?.bio }}</p>
+        <div class="redes-links" *ngIf="redesPerfil.length">
+          <a *ngFor="let r of redesPerfil" [href]="linkRede(r.id)" target="_blank" rel="noopener" class="rede" [attr.aria-label]="r.nome">
+            <ion-icon [name]="r.icone"></ion-icon>
+          </a>
+        </div>
 
         <div class="cf-profile-actions">
           <button type="button" class="cf-btn cf-btn--ghost" (click)="abrirEditar()">Editar perfil</button>
@@ -93,8 +98,8 @@
           <ion-icon name="settings-outline"></ion-icon><span>Configurações e privacidade</span>
           <ion-icon class="seta" name="chevron-forward"></ion-icon>
         </button>
-        <button type="button" class="opcao" routerLink="/mapa">
-          <ion-icon name="map-outline"></ion-icon><span>Eventos no mapa</span>
+        <button type="button" class="opcao" (click)="ajuda = true">
+          <ion-icon name="help-circle-outline"></ion-icon><span>Ajuda</span>
           <ion-icon class="seta" name="chevron-forward"></ion-icon>
         </button>
         <a class="opcao" href="/termos" target="_blank" rel="noopener">
@@ -206,20 +211,28 @@
 <!-- editar perfil -->
 <div *ngIf="editando" class="fundo" appFechaNoVoltar (voltar)="editando = false" (click)="editando = false"></div>
 <section *ngIf="editando" class="sheet" role="dialog" aria-modal="true" aria-label="Editar perfil">
-  <span class="pegador"></span>
-  <h2>Editar perfil</h2>
-
-  <div class="foto-editar">
-    <label class="avatar grande" aria-label="Trocar foto">
-      <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
-      <img *ngIf="rascunho.foto" [src]="rascunho.foto" alt="">
-      <span *ngIf="!rascunho.foto">{{ inicial }}</span>
-      <i><ion-icon name="camera"></ion-icon></i>
-    </label>
-    <button *ngIf="rascunho.foto" type="button" class="link" (click)="tirarFoto()">Remover foto</button>
-  </div>
-
   <form (ngSubmit)="salvar()" autocomplete="off" class="form">
+    <span class="pegador"></span>
+    <div class="sheet-head">
+      <button type="button" class="txt-btn" (click)="editando = false">Cancelar</button>
+      <b>Editar perfil</b>
+      <button type="submit" class="txt-btn ok" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
+    </div>
+
+    <div class="foto-area">
+      <span class="cf-avatar preview">
+        <img *ngIf="rascunho.foto" [src]="rascunho.foto" alt="Sua foto">
+        <span *ngIf="!rascunho.foto" class="cf-avatar-ini">{{ inicial }}</span>
+      </span>
+      <div class="foto-links">
+        <label class="cf-link foto-btn">
+          <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
+          <ion-icon name="camera-outline"></ion-icon> {{ rascunho.foto ? 'Trocar foto' : 'Colocar foto' }}
+        </label>
+        <button *ngIf="rascunho.foto" type="button" class="cf-link foto-btn tirar" (click)="tirarFoto()">Remover</button>
+      </div>
+    </div>
+
     <label class="cf-label" for="mp-nome">Nome</label>
     <input id="mp-nome" name="nome" class="cf-field" [(ngModel)]="rascunho.nome" maxlength="40" placeholder="Como te chamam">
 
@@ -235,9 +248,15 @@
     <textarea id="mp-bio" name="bio" class="cf-field" rows="3" [(ngModel)]="rascunho.bio" maxlength="160"
       placeholder="Conta um pouco de você"></textarea>
 
-    <div class="sheet-acoes">
-      <button type="button" class="cf-btn cf-btn--ghost" (click)="editando = false">Cancelar</button>
-      <button type="submit" class="cf-btn" [disabled]="salvando">{{ salvando ? 'Salvando…' : 'Salvar' }}</button>
+    <span class="cf-label">Redes sociais</span>
+    <div class="links">
+      <label *ngFor="let r of redesEditaveis" class="link-linha">
+        <ion-icon [name]="r.icone"></ion-icon>
+        <input [name]="'rede-' + r.id" class="cf-field" [(ngModel)]="rascunho.redes[r.id]" [placeholder]="r.nome + ' (' + r.dica + ')'"
+          autocapitalize="off" spellcheck="false">
+      </label>
     </div>
   </form>
 </section>
+
+<app-ajuda *ngIf="ajuda" papel="publico" (fechar)="ajuda = false"></app-ajuda>

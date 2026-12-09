@@ -1,0 +1,32 @@
+<div class="aj-tela" role="dialog" aria-modal="true" aria-label="Ajuda" appFechaNoVoltar (voltar)="fechar.emit()">
+  <header class="aj-topo">
+    <button type="button" class="aj-btn" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
+    <b>Ajuda</b>
+    <span></span>
+  </header>
+
+  <div class="aj-conteudo">
+    <section class="aj-intro">
+      <app-logo class="aj-logo"></app-logo>
+      <p>O <b>CONNECT</b> conecta quem está no evento com quem está no palco. A galera pede música, manda recados, fotos e
+        presentes que aparecem no telão; o artista comanda tudo ao vivo; e o estabelecimento acompanha e participa.</p>
+      <p class="aj-dica">Sem baixar nada: é só escanear o QR code do evento.</p>
+    </section>
+
+    <section class="aj-secao">
+      <div class="aj-sec-topo">
+        <span class="aj-sec-ic"><ion-icon [name]="secao.icone"></ion-icon></span>
+        <span class="aj-sec-txt"><b>O que você pode fazer</b><small>{{ secao.sub }}</small></span>
+      </div>
+      <ul class="aj-itens">
+        <li *ngFor="let it of secao.itens">
+          <span class="aj-it-ic"><ion-icon [name]="it.icone + '-outline'"></ion-icon></span>
+          <span><b>{{ it.titulo }}</b><small>{{ it.texto }}</small></span>
+        </li>
+      </ul>
+    </section>
+
+    <p class="aj-rodape">Dúvida ou problema? Fale com a gente pelo perfil oficial do CONNECT ou leia os
+      <a href="/termos" target="_blank" rel="noopener">Termos</a> e a <a href="/privacidade" target="_blank" rel="noopener">Privacidade</a>.</p>
+  </div>
+</div>

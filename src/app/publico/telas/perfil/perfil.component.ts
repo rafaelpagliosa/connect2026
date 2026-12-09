@@ -23,6 +23,9 @@ import { PresenteService } from '../../services/presente.service';
 })
 export class PerfilComponent implements OnInit {
 
+  /** Tela de Ajuda aberta. */
+  ajuda = false;
+
   constructor(
     private envio: EnvioService,
     private router: Router,

@@ -53,7 +53,7 @@
         <span class="k-sub">em {{ publicacoesPerfil }} {{ publicacoesPerfil === 1 ? 'publicação' : 'publicações' }}</span>
       </article>
       <article class="kpi">
-        <span class="k-ic"><ion-icon name="eye"></ion-icon></span>
+        <span class="k-ic"><ion-icon name="play-circle"></ion-icon></span>
         <small>Views nos stories</small>
         <b>{{ vistosStories | number }}</b>
         <span class="k-sub">{{ storiesAtivos }} {{ storiesAtivos === 1 ? 'story no ar' : 'stories no ar' }}</span>
@@ -93,10 +93,10 @@
         <span class="k-sub">viram ou curtiram o que você postou</span>
       </article>
       <article class="kpi">
-        <span class="k-ic"><ion-icon name="heart"></ion-icon></span>
-        <small>Curtidas nas publicações</small>
-        <b>{{ curtidasPerfil | number }}</b>
-        <span class="k-sub">em {{ publicacoesPerfil }} {{ publicacoesPerfil === 1 ? 'publicação' : 'publicações' }}</span>
+        <span class="k-ic"><ion-icon name="eye"></ion-icon></span>
+        <small>Visualizações nas publicações</small>
+        <b>{{ vistasPub | number }}</b>
+        <span class="k-sub">{{ curtidasPerfil | number }} {{ curtidasPerfil === 1 ? 'curtida' : 'curtidas' }} em {{ publicacoesPerfil }} {{ publicacoesPerfil === 1 ? 'publicação' : 'publicações' }}</span>
       </article>
       <article class="kpi">
         <span class="k-ic"><ion-icon name="eye"></ion-icon></span>

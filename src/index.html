@@ -56,16 +56,16 @@
         <defs>
           <!-- a mesma faixa do logo: diagonal ciano → verde, atravessa e espera -->
           <linearGradient id="bootR" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="34" y2="50">
-            <stop offset="0" stop-color="#22C3EE" stop-opacity="0"></stop>
-            <stop offset=".45" stop-color="#22C3EE" stop-opacity=".95"></stop>
-            <stop offset=".55" stop-color="#7CFF5B" stop-opacity=".95"></stop>
-            <stop offset="1" stop-color="#7CFF5B" stop-opacity="0"></stop>
+            <stop offset=".3" stop-color="#22C3EE" stop-opacity="0"></stop>
+            <stop offset=".38" stop-color="#22C3EE" stop-opacity="1"></stop>
+            <stop offset=".62" stop-color="#7CFF5B" stop-opacity="1"></stop>
+            <stop offset=".7" stop-color="#7CFF5B" stop-opacity="0"></stop>
             <animateTransform attributeName="gradientTransform" type="translate" dur="2.4s" repeatCount="indefinite"
               values="-70 0; 230 0; 230 0" keyTimes="0; .55; 1"></animateTransform>
           </linearGradient>
           <g id="bootT">
             <text fill="currentColor" stroke="currentColor" x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs" font-family="Anton, Impact, sans-serif" font-size="67" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke">CONNECT</text>
-            <text x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs" font-family="Anton, Impact, sans-serif" font-size="67" stroke-width="2.6" stroke-linejoin="round" paint-order="stroke" fill="url(#bootR)" stroke="url(#bootR)">CONNECT</text>
+            <text x="0.8" y="48.6" textLength="194.5" lengthAdjust="spacingAndGlyphs" font-family="Anton, Impact, sans-serif" font-size="67" fill="url(#bootR)">CONNECT</text>
           </g>
         </defs>
         <use href="#bootT"></use>
@@ -89,6 +89,14 @@
         var l = document.querySelector('.boot-logo'); var ok = function () { l && l.classList.add('pronto'); };
         try { document.fonts.load('67px Anton').then(ok, ok); } catch (e) { ok(); }
         setTimeout(ok, 1200);
+        // teste de dev: a abertura fica parada; um botão discreto volta pro app
+        if (/[?&]ver-carregamento/.test(location.search)) {
+          document.documentElement.classList.add('hydrated'); // o Ionic esconde a página até iniciar
+          var s = document.createElement('a');
+          s.href = '/adm'; s.textContent = 'Sair do teste';
+          s.style.cssText = 'position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%);padding:8px 16px;border-radius:999px;border:1px solid rgba(127,127,127,.35);color:inherit;opacity:.6;font:500 13px system-ui,sans-serif;text-decoration:none;z-index:9';
+          document.querySelector('.boot').appendChild(s);
+        }
       })();
     </script>
   </app-root>

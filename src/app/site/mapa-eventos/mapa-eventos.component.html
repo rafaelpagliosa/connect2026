@@ -4,7 +4,9 @@
 
     <!-- topo de vidro flutuando sobre o mapa -->
     <header class="topo">
-      <button type="button" class="vidro-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+      <!-- logado: o menu de baixo já leva pra todo lugar, sem voltar -->
+      <span *ngIf="logado" class="vidro-vazio"></span>
+      <button *ngIf="!logado" type="button" class="vidro-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
       <div class="topo-centro">
         <b>Eventos no mapa</b>
         <small>

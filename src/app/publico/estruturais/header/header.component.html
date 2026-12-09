@@ -1,8 +1,10 @@
 <header class="cf-header">
   <!-- Esquerda: na entrada, voltar pra home do CONNECT; dentro do evento, o logo -->
-  <button *ngIf="isInicioRoute; else marca" type="button" class="header-btn voltar" (click)="voltarHome()" aria-label="Voltar">
+  <span *ngIf="isInicioRoute && semVoltar"></span>
+  <button *ngIf="isInicioRoute && !semVoltar" type="button" class="header-btn voltar" (click)="voltarHome()" aria-label="Voltar">
     <ion-icon name="chevron-back"></ion-icon>
   </button>
+  <ng-container *ngIf="!isInicioRoute"><ng-container *ngTemplateOutlet="marca"></ng-container></ng-container>
   <ng-template #marca>
     <button type="button" class="brand" (click)="irParaHome()" aria-label="Ir para a home do evento">
       <app-logo class="brand-logo" [modo]="tipo"></app-logo>

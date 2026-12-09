@@ -4,6 +4,9 @@
     <button *ngIf="ehDono" direita type="button" (click)="abrirTelao()" aria-label="Abrir telão (nova aba)">
       <ion-icon name="tv-outline"></ion-icon>
     </button>
+    <button *ngIf="!ehDono" direita type="button" class="topo-ic" (click)="painelModeracao = true" aria-label="Moderação do evento" title="Você modera este evento">
+      <ion-icon name="shield-checkmark"></ion-icon>
+    </button>
     <button direita type="button" class="topo-ic" (click)="notifsAbertas = true" aria-label="Notificações">
       <ion-icon name="notifications-outline"></ion-icon>
       <span *ngIf="totalNotifs" class="topo-badge">{{ totalNotifs > 9 ? '9+' : totalNotifs }}</span>
@@ -118,12 +121,34 @@
       </div>
 
 
+      <!-- relatório (pronto pra mandar no WhatsApp) -->
+      <button type="button" class="rs-card rs-mod" (click)="relatorioAberto = true">
+        <span class="rs-mod-ic"><ion-icon name="stats-chart"></ion-icon></span>
+        <span class="rs-mod-txt"><b>Relatório do evento</b><small>{{ ehDono ? 'Público, pico, músicas e quem mais participou' : 'Seu estabelecimento no evento: visualizações, curtidas, mesas e garçom' }} · pronto pra compartilhar</small></span>
+        <ion-icon name="chevron-forward" class="rs-mod-seta"></ion-icon>
+      </button>
+
       <!-- parceiro também modera -->
       <button type="button" class="rs-card rs-mod" (click)="painelModeracao = true">
         <span class="rs-mod-ic"><ion-icon name="shield-checkmark"></ion-icon></span>
-        <span class="rs-mod-txt"><b>Moderação</b><small>{{ ehDono ? 'Veja quem está silenciado e o registro do que os moderadores fizeram.' : 'Você também modera: apague recados na aba Recados, veja quem está silenciado e o registro.' }}</small></span>
+        <span class="rs-mod-txt"><b>Moderação</b><small>{{ ehDono ? 'Veja quem está silenciado e o registro do que os moderadores fizeram.' : 'Você também modera: apague recados, tire fotos do ar (aqui embaixo ou no story), silencie e veja o registro.' }}</small></span>
         <ion-icon name="chevron-forward" class="rs-mod-seta"></ion-icon>
       </button>
+
+      <!-- parceiro: fotos da galera (moderação, igual ao artista) -->
+      <div *ngIf="!ehDono" class="rs-card">
+        <h3 class="rs-titulo">Fotos da galera <small>{{ fotos.length }} · toque no ✕ pra tirar do ar</small></h3>
+        <div *ngIf="fotos.length" class="fm-grade">
+          <div *ngFor="let f of fotos" class="fm-item">
+            <img [src]="f.imagem" [alt]="'Foto de ' + f.nome" loading="lazy">
+            <span class="fm-nome">{{ f.nome }}</span>
+            <button type="button" class="fm-x" (click)="tirarFoto(f)" [attr.aria-label]="'Tirar do ar a foto de ' + f.nome">
+              <ion-icon name="close"></ion-icon>
+            </button>
+          </div>
+        </div>
+        <p *ngIf="!fotos.length" class="rs-sem-st"><ion-icon name="images-outline"></ion-icon> Ninguém mandou foto ainda.</p>
+      </div>
 
       <!-- músicas (show) -->
       <div *ngIf="evento.tipo === 'show'" class="rs-card">
@@ -151,7 +176,10 @@
           </header>
           <img *ngIf="pb.imagem" class="rs-pub-img" [src]="pb.imagem" alt="" loading="lazy">
           <p *ngIf="pb.texto" class="rs-pub-txt">{{ pb.texto }}</p>
-          <footer class="rs-pub-pe"><ion-icon name="heart"></ion-icon> {{ pb.curtidas.length }} {{ pb.curtidas.length === 1 ? 'curtida' : 'curtidas' }}</footer>
+          <footer class="rs-pub-pe">
+            <span *ngIf="pb.autorId === conta?.id"><ion-icon name="eye"></ion-icon> {{ pb.vistos?.length || 0 }} {{ pb.vistos?.length === 1 ? 'visualização' : 'visualizações' }}</span>
+            <span><ion-icon name="heart"></ion-icon> {{ pb.curtidas.length }} {{ pb.curtidas.length === 1 ? 'curtida' : 'curtidas' }}</span>
+          </footer>
         </article>
       </div>
     </section>
@@ -214,7 +242,7 @@
           <span class="rec-topo-ic"><ion-icon name="chatbubbles"></ion-icon></span>
           <span class="rec-topo-txt">
             <b>Recados da galera</b>
-            <small>{{ recados.length }} {{ recados.length === 1 ? 'recado' : 'recados' }}<span class="rec-dica-pc"> · toque num recado pra fixar, marcar visto ou apagar</span></small>
+            <small>{{ recados.length }} {{ recados.length === 1 ? 'recado' : 'recados' }}<span class="rec-dica-pc"> · toque num recado pra responder, fixar ou apagar</span></small>
           </span>
           <button *ngIf="naoVistos" type="button" class="rec-novos" (click)="marcarTodosVistos()" title="Marcar todos como vistos">
             <span class="rec-novos-n">{{ naoVistos }}</span> novos <ion-icon name="checkmark-done"></ion-icon>
@@ -239,6 +267,7 @@
                 <app-online [codigo]="codigo" [pessoa]="r.participanteId"></app-online>
               </span>
               <div class="rec-col">
+                <div class="rec-balao-wrap">
                 <button type="button" class="rec-balao" (click)="$event.stopPropagation(); recSel = recSel === r.id ? undefined : r.id"
                   [attr.aria-expanded]="recSel === r.id" [attr.aria-label]="'Recado de ' + r.nome + ': ' + r.texto">
                   <span class="rec-quem"><b [style.color]="corDe(r.nome, true)">{{ r.nome }}</b><span class="rec-mesa" [class.equipe]="papelRecado(r)">{{ papelRecado(r) || 'mesa ' + r.mesa }}</span>
@@ -248,13 +277,14 @@
                     <small>{{ r.criadoEm | tempo }}</small>
                     <ion-icon *ngIf="foiVisto(r)" name="checkmark-done" class="rec-lido" aria-label="visto"></ion-icon>
                   </span>
-                  <span *ngIf="r.curtidas.length" class="rec-curt"><ion-icon name="heart"></ion-icon>{{ r.curtidas.length }}</span>
                 </button>
+                <!-- curtir sempre à vista (um toque) -->
+                <button type="button" class="rec-curt" [class.on]="curtiRecado(r)" (click)="$event.stopPropagation(); curtirRecadoOrg(r)"
+                  [attr.aria-pressed]="curtiRecado(r)" [attr.aria-label]="(curtiRecado(r) ? 'Descurtir' : 'Curtir') + ' recado de ' + r.nome">
+                  <ion-icon [name]="curtiRecado(r) ? 'heart' : 'heart-outline'"></ion-icon><span *ngIf="r.curtidas.length">{{ r.curtidas.length }}</span>
+                </button>
+                </div>
                 <span class="rec-acoes" (click)="$event.stopPropagation()">
-                  <button type="button" class="rec-ac" [class.on]="curtiRecado(r)" (click)="curtirRecadoOrg(r); recSel = undefined"
-                    [attr.aria-pressed]="curtiRecado(r)" [attr.aria-label]="curtiRecado(r) ? 'Descurtir recado' : 'Curtir recado'">
-                    <ion-icon [name]="curtiRecado(r) ? 'heart' : 'heart-outline'"></ion-icon>{{ curtiRecado(r) ? 'Curtido' : 'Curtir' }}
-                  </button>
                   <button *ngIf="!encerrado" type="button" class="rec-ac" (click)="responderRecado(r); recSel = undefined" aria-label="Responder recado">
                     <ion-icon name="arrow-undo-outline"></ion-icon>Responder
                   </button>
@@ -806,29 +836,13 @@
       </div>
 
       <!-- Personalizar o telão -->
-      <div *ngIf="ehDono" class="org-card tc">
-        <div class="tl-topo">
-          <span class="tl-icone"><ion-icon name="color-wand-outline"></ion-icon></span>
-          <span class="tl-info">
-            <b>Personalizar o telão</b>
-            <span>Escolha o que aparece. O telão aberto muda na hora.</span>
-          </span>
-        </div>
-
-        <!-- prévia (esquema) -->
-        <div class="tc-previa" [class.esq]="telaoCfg.canto === 'esquerda'" aria-hidden="true">
-          <span class="tcp-fundo">{{ telaoCfg.fundo === 'video' ? (donoEvento?.videoTelao ? 'vídeo do artista' : 'fotos (sem vídeo no perfil)') : telaoCfg.fundo === 'fotos' ? 'fotos da galera' : 'capa do evento' }}</span>
-          <span class="tcp-artista"><i></i>{{ donoEvento?.nome || 'Artista' }}</span>
-          <span *ngIf="telaoCfg.musica && evento.tipo === 'show'" class="tcp-musica"><ion-icon name="volume-high"></ion-icon> tocando agora</span>
-          <span *ngIf="telaoCfg.aoVivo" class="tcp-lateral"><b>{{ evento.tipo === 'show' ? 'Recados' : 'Ao vivo' }}</b><i></i><i></i><i></i></span>
-          <span *ngIf="telaoCfg.qr" class="tcp-qr"><ion-icon name="qr-code"></ion-icon></span>
-          <span class="tcp-extras">
-            <ion-icon *ngIf="telaoCfg.presentes && temPresentes" name="gift"></ion-icon>
-            <ion-icon *ngIf="telaoCfg.reacoes" name="happy"></ion-icon>
-            <ion-icon *ngIf="telaoCfg.album && temFotos" name="images"></ion-icon>
-          </span>
-        </div>
-
+      <details *ngIf="ehDono" class="org-card acc tc">
+        <summary class="acc-topo">
+          <span class="acc-ic"><ion-icon name="color-wand-outline"></ion-icon></span>
+          <span class="acc-txt"><b>Personalizar o telão</b><small>Fundo, recados no canto, música, fotos, presentes e QR</small></span>
+          <ion-icon name="chevron-down" class="acc-seta"></ion-icon>
+        </summary>
+        <div class="acc-corpo">
         <span class="tc-rotulo">Fundo</span>
         <div class="tc-seg" role="radiogroup" aria-label="Fundo do telão">
           <button *ngFor="let f of fundosTelao" type="button" role="radio" [attr.aria-checked]="telaoCfg.fundo === f.id"
@@ -875,12 +889,17 @@
           <span class="tc-op"><ion-icon name="flash-outline"></ion-icon><span><b>Superchat <em>em breve</em></b><small>Mensagem paga em destaque no telão</small></span></span>
           <span class="cf-switch"></span>
         </div>
-      </div>
+        </div>
+      </details>
 
       <!-- Fotos da galera (moderação: o que aparece na capa e no telão) -->
-      <div class="org-card fotos-mod">
-        <b>Fotos da galera <small class="meta">· {{ fotos.length }}</small></b>
-        <span class="meta">Passam na capa, nos stories da festa e no telão. Toque no ✕ pra tirar uma do ar.</span>
+      <details class="org-card acc fotos-mod">
+        <summary class="acc-topo">
+          <span class="acc-ic"><ion-icon name="images-outline"></ion-icon></span>
+          <span class="acc-txt"><b>Fotos da galera <small class="meta">· {{ fotos.length }}</small></b><small>Passam na capa, nos stories e no telão. Toque no ✕ pra tirar do ar.</small></span>
+          <ion-icon name="chevron-down" class="acc-seta"></ion-icon>
+        </summary>
+        <div class="acc-corpo">
         <div *ngIf="fotos.length" class="fm-grade">
           <div *ngFor="let f of fotos" class="fm-item">
             <img [src]="f.imagem" [alt]="'Foto de ' + f.nome" loading="lazy">
@@ -892,7 +911,8 @@
         </div>
         <app-skeleton *ngIf="!pronto('fotos')" tipo="grade" [itens]="6"></app-skeleton>
       <p *ngIf="pronto('fotos') && !fotos.length" class="org-vazio">Ninguém mandou foto ainda.</p>
-      </div>
+        </div>
+      </details>
 
       <!-- Finalizar / evento finalizado -->
       <div *ngIf="evento.encerradoEm; else aindaAberto" class="org-card finalizado">
@@ -922,7 +942,7 @@
       <ng-template #aindaAberto>
         <div class="org-card">
           <button type="button" class="switch-linha" (click)="alternarAoVivo()">
-            <span>Evento ao vivo</span>
+            <span class="sl-txt"><b>Selo "Ao vivo"</b><small>Mostra que o evento está rolando agora: avisa quem te segue e marca no mapa e no story. Não fecha nada.</small></span>
             <span class="cf-switch" [class.on]="evento.aoVivo"></span>
           </button>
           <button type="button" class="rel-link" (click)="relatorioAberto = true">
@@ -934,18 +954,21 @@
       </ng-template>
 
       <!-- Recursos: o dono escolhe o que o público vai ter nesse evento -->
-      <div class="org-card recursos">
-        <div class="recursos-topo">
-          <b>Recursos do evento</b>
-          <span>Desligue o que você não quer usar. O público deixa de ver na hora.</span>
-        </div>
+      <details class="org-card acc recursos">
+        <summary class="acc-topo">
+          <span class="acc-ic"><ion-icon name="options-outline"></ion-icon></span>
+          <span class="acc-txt"><b>Recursos do evento</b><small>Desligue o que não quer usar. O público deixa de ver na hora.</small></span>
+          <ion-icon name="chevron-down" class="acc-seta"></ion-icon>
+        </summary>
+        <div class="acc-corpo">
         <button type="button" *ngFor="let r of recursosDoTipo" class="recurso" [class.off]="!ligado(r.id)"
           (click)="alternarRecurso(r)" [disabled]="salvandoRecurso" [attr.aria-pressed]="ligado(r.id)">
           <span class="recurso-icone"><ion-icon [name]="r.icone"></ion-icon></span>
           <span class="recurso-texto"><b>{{ r.nome }}</b><small>{{ r.desc }}</small></span>
           <span class="cf-switch" [class.on]="ligado(r.id)"></span>
         </button>
-      </div>
+        </div>
+      </details>
 
       <ng-template [ngIf]="!evento.encerradoEm">
         <div class="org-card finalizar">
@@ -958,7 +981,14 @@
           </button>
         </div>
       </ng-template>
-      <form class="org-card org-form" (ngSubmit)="salvarEvento()" autocomplete="off">
+      <details class="org-card acc">
+        <summary class="acc-topo">
+          <span class="acc-ic"><ion-icon name="create-outline"></ion-icon></span>
+          <span class="acc-txt"><b>Dados do evento</b><small>Nome, local, mapa, data, hora, descrição e capa</small></span>
+          <ion-icon name="chevron-down" class="acc-seta"></ion-icon>
+        </summary>
+        <div class="acc-corpo">
+        <form class="org-form" (ngSubmit)="salvarEvento()" autocomplete="off">
         <div>
           <label class="cf-label" for="g-titulo">Nome</label>
           <input id="g-titulo" name="titulo" class="cf-field" [(ngModel)]="tituloEv" maxlength="60">
@@ -995,7 +1025,9 @@
           </div>
         </div>
         <button type="submit" class="cf-btn cf-btn--block">Salvar</button>
-      </form>
+        </form>
+        </div>
+      </details>
       <div class="org-card compartilhar">
         <span class="cf-label">Número pro público digitar</span>
         <span class="org-codigo">#{{ evento.codigo }}</span>
@@ -1138,10 +1170,10 @@
   </section>
 </div>
 
-<app-relatorio-evento *ngIf="relatorioAberto && codigo" [codigo]="codigo" (fechar)="relatorioAberto = false"></app-relatorio-evento>
+<app-relatorio-evento *ngIf="relatorioAberto && codigo" [codigo]="codigo" [parceiroId]="ehDono ? null : conta?.id" (fechar)="relatorioAberto = false"></app-relatorio-evento>
 
 <app-painel-moderador *ngIf="painelModeracao" [codigo]="codigo" (fechar)="painelModeracao = false"></app-painel-moderador>
 
 <!-- stories do resumo (parceiro) em tela cheia -->
 <app-modal-stories *ngIf="storiesAbertosResumo" appFechaNoVoltar (voltar)="fecharStoriesResumo()" [stories]="storiesAbertosResumo"
-  [startIndex]="0" modo="" (fechar)="fecharStoriesResumo()"></app-modal-stories>
+  [startIndex]="0" modo="" [idEvento]="codigo" [alvo]="alvoStoriesResumo" (fechar)="fecharStoriesResumo()"></app-modal-stories>

@@ -1,0 +1,130 @@
+.topo {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  height: var(--cf-header-h);
+  padding: env(safe-area-inset-top) 8px 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--cf-border);
+  background: var(--cf-glass);
+  backdrop-filter: saturate(160%) blur(20px);
+  -webkit-backdrop-filter: saturate(160%) blur(20px);
+}
+
+.topo-titulo {
+  display: flex;
+  justify-content: center;
+  font-weight: 700;
+  font-size: 16px;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.topo-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 22px;
+  cursor: pointer;
+}
+
+.pc-eventos {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  margin: 4px 0 16px;
+}
+
+.pc-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 2px;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.pc-ev {
+  appearance: none;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 10px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  text-align: left;
+  font: inherit;
+  cursor: pointer;
+
+  &:active { transform: scale(.99); }
+}
+
+.pc-capa {
+  flex-shrink: 0;
+  width: 52px;
+  height: 52px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  color: var(--cf-muted);
+  font-size: 20px;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.pc-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+
+  b { font-size: 14.5px; }
+  small { color: var(--cf-muted); font-size: 12.5px; }
+}
+
+.pc-aovivo {
+  margin-left: 6px;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: #ef4444;
+  color: #fff;
+  font: 700 10px var(--cf-font-body);
+  font-style: normal;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
+
+.pc-seta { flex-shrink: 0; color: var(--cf-muted); }
+
+.pc-vazio {
+  margin: 0;
+  padding: 14px;
+  border: 1px dashed var(--cf-border);
+  border-radius: var(--cf-radius);
+  color: var(--cf-muted);
+  font-size: 13px;
+  text-align: center;
+}
+
+.topo-logo { display: block; height: 20px; }
+
+// lista de posts aberta: por cima do menu de baixo
+.posts-tela { z-index: 950; }

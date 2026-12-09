@@ -25,6 +25,9 @@ import { SessaoService } from '../../core/sessao.service';
 })
 export class ContaPerfilComponent implements OnInit, OnDestroy {
 
+  /** Tela de Ajuda aberta. */
+  ajuda = false;
+
   constructor(
     private envio: EnvioService,
     private backend: BackendService,
@@ -193,7 +196,7 @@ export class ContaPerfilComponent implements OnInit, OnDestroy {
     const arq = input.files?.[0];
     input.value = '';
     if (!arq) return;
-    this.foto = await reduzirImagem(arq, 320, true, 0.82);
+    this.foto = await reduzirImagem(arq, 640, true, 0.9);
     this.emoji = undefined;
   }
 

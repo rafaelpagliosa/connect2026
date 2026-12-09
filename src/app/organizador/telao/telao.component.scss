@@ -42,7 +42,6 @@
 
 .acesso-logo {
   height: 30px;
-  --cf-logo-peso: 1.2;
 }
 
 .acesso-label {
@@ -173,7 +172,6 @@
 
 .topo-logo {
   height: 3.4vh;
-  --cf-logo-peso: 1.4;
 }
 
 .topo-titulo {
@@ -1269,15 +1267,16 @@
 }
 
 .qc-marca {
-  display: inline-flex;
-  align-items: center;
-  gap: .5em;
-  font-size: 1.15em;
-  font-weight: 700;
-  color: #ddd;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 1vh;
+
+  small { display: block; line-height: 1; font-size: 1.35vh; font-weight: 800; letter-spacing: .22em; color: rgba(255, 255, 255, .6); }
 }
 
-.qc-logo { height: 2.6vh; --cf-logo-peso: 1.3; }
+// marca em destaque: CONNECT grande, com o brilho passando
+.qc-logo { display: block; height: 4.6vh; width: auto; filter: drop-shadow(0 .4vh 1.2vh rgba(0, 0, 0, .45)); }
 .qc-sub { font-size: .95em; color: #aaa; }
 
 .qc-id {

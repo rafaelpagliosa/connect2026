@@ -1,3 +1,4 @@
+import { reduzirImagem } from '../../core/imagem';
 import { Injectable } from '@angular/core';
 import { Subject } from 'rxjs';
 
@@ -90,31 +91,9 @@ export class PerfilService {
     this.mudou.next();
   }
 
-  /** Reduz a foto escolhida pra 320x320 (recorte central) e devolve como data URL. */
+  /** Reduz a foto escolhida pra até 640x640 (recorte central) e devolve como data URL. */
   reduzirFoto(arquivo: File): Promise<string> {
-    return new Promise((resolve, reject) => {
-      const leitor = new FileReader();
-      leitor.onerror = reject;
-      leitor.onload = () => {
-        const img = new Image();
-        img.onerror = reject;
-        img.onload = () => {
-          const lado = 320;
-          const corte = Math.min(img.width, img.height);
-          const canvas = document.createElement('canvas');
-          canvas.width = lado;
-          canvas.height = lado;
-          canvas.getContext('2d')!.drawImage(
-            img,
-            (img.width - corte) / 2, (img.height - corte) / 2, corte, corte,
-            0, 0, lado, lado
-          );
-          resolve(canvas.toDataURL('image/jpeg', 0.82));
-        };
-        img.src = leitor.result as string;
-      };
-      leitor.readAsDataURL(arquivo);
-    });
+    return reduzirImagem(arquivo, 640, true, 0.9);
   }
 
   /** Mesas que têm alguém (incluindo você), em ordem de número. */

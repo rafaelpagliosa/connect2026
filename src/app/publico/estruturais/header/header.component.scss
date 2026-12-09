@@ -37,8 +37,7 @@
 
 .brand-logo {
   // escala com a tela pra nunca encostar no número do evento (centro)
-  height: clamp(17px, 5.4vw, 21px);
-  --cf-logo-peso: .9;
+  height: clamp(17px, 5.4vw, 20px);
 }
 
 // na tela de entrada o logo grande já está no conteúdo
@@ -110,7 +109,6 @@
 .logo-centro {
   justify-self: center;
   height: 20px;
-  --cf-logo-peso: .9;
 }
 
 // aviso "evento finalizado"

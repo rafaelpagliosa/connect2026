@@ -397,6 +397,11 @@ export class HomeComponent implements OnInit, OnDestroy {
     return pub.curtidas.includes(this.eu);
   }
 
+  /** O post ficou na tela: conta a visualização pro autor (uma vez por pessoa). */
+  marcarVista(pub: Publicacao): void {
+    this.backend.verPublicacao(pub, String(this.idEvento), this.eu);
+  }
+
   curtir(pub: Publicacao): void {
     this.backend.curtirPublicacao(pub.id, this.eu);
   }

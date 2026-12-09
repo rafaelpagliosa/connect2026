@@ -1,0 +1,129 @@
+<div class="cf-page perfil-conta">
+  <header class="topo">
+    <button type="button" class="topo-btn" (click)="voltar()" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <span class="topo-titulo"><app-logo class="topo-logo"></app-logo></span>
+    <span></span>
+  </header>
+
+  <main class="cf-wrap">
+    <app-skeleton *ngIf="!dono && carregando" tipo="lista" [itens]="3"></app-skeleton>
+    <p *ngIf="!dono && !carregando" class="sem-posts">Não achamos esse perfil.</p>
+
+    <section class="cf-profile" *ngIf="dono">
+      <div class="cf-profile-top">
+        <span class="cf-avatar" [class.com-story]="storiesDono.length" [class.story-visto]="storiesDono.length && !temStoryNovo"
+          (click)="abrirStories()" [attr.role]="storiesDono.length ? 'button' : null"
+          [attr.aria-label]="storiesDono.length ? 'Ver stories de ' + dono.nome : null">
+          <img *ngIf="dono.foto" [src]="dono.foto" [alt]="'Foto de ' + dono.nome">
+          <span *ngIf="!dono.foto" class="cf-avatar-ini grande">{{ dono.emoji || inicial(dono.nome) }}</span>
+        </span>
+        <div class="cf-profile-stats">
+          <div><b>{{ publicacoes.length }}</b><span>posts</span></div>
+          <div><b>{{ seguidores }}</b><span>{{ seguidores === 1 ? 'seguidor' : 'seguidores' }}</span></div>
+          <div><b>{{ totalEventos }}</b><span>{{ totalEventos === 1 ? 'evento' : 'eventos' }}</span></div>
+        </div>
+      </div>
+
+      <div class="cf-profile-id">
+        <h1 class="cf-profile-name">{{ dono.nome }} <ion-icon class="cf-verified" name="checkmark-circle"></ion-icon></h1>
+        <span class="cf-profile-handle">{{ papel }}{{ dono.handle ? ' · @' + dono.handle : '' }}</span>
+      </div>
+
+      <p *ngIf="dono.bio" class="cf-profile-bio">{{ dono.bio }}</p>
+
+      <div class="redes-links" *ngIf="redes.length">
+        <a *ngFor="let r of redes" [href]="link(r.id)" target="_blank" rel="noopener" class="rede" [attr.aria-label]="r.nome">
+          <ion-icon [name]="r.icone"></ion-icon>
+        </a>
+      </div>
+
+      <button *ngIf="!souDono && !ehConnect" type="button" class="cf-btn cf-btn--block seguir-btn" [class.seguindo]="sigo" (click)="alternarSeguir()">
+        <ion-icon [name]="sigo ? 'checkmark' : 'person-add'"></ion-icon> {{ sigo ? 'Seguindo' : 'Seguir' }}
+      </button>
+    </section>
+
+    <!-- próximos eventos -->
+    <section *ngIf="dono && !ehConnect" class="pc-eventos">
+      <h2 class="pc-titulo"><ion-icon name="calendar-outline"></ion-icon> Próximos eventos</h2>
+      <button type="button" *ngFor="let e of proximos; trackBy: trackEv" class="pc-ev" (click)="abrirEvento(e)">
+        <span class="pc-capa">
+          <img *ngIf="e.capa" [src]="e.capa" alt="" loading="lazy">
+          <ion-icon *ngIf="!e.capa" name="musical-notes"></ion-icon>
+        </span>
+        <span class="pc-txt">
+          <b>{{ e.titulo }} <i *ngIf="aoVivo(e)" class="pc-aovivo">AO VIVO</i></b>
+          <small>{{ quando(e) }}{{ e.local ? ' · ' + e.local : '' }}</small>
+        </span>
+        <ion-icon class="pc-seta" name="chevron-forward"></ion-icon>
+      </button>
+      <p *ngIf="!proximos.length" class="pc-vazio">Sem evento marcado por enquanto.{{ sigo ? ' Você recebe um aviso quando marcar.' : '' }}</p>
+    </section>
+
+    <section *ngIf="dono">
+      <div class="cf-tabs">
+        <span class="cf-tab on"><ion-icon name="grid-outline"></ion-icon> Publicações</span>
+      </div>
+      <div class="cf-grid grade">
+        <button type="button" *ngFor="let pub of publicacoes" class="cf-grid-item" [class.texto]="!pub.imagem"
+          (click)="abrirPost(pub)" [attr.aria-label]="pub.texto">
+          <img *ngIf="pub.imagem" [src]="pub.imagem" alt="" loading="lazy">
+          <span *ngIf="!pub.imagem" class="tile-texto">{{ pub.texto }}</span>
+          <span class="cf-grid-likes"><ion-icon name="heart"></ion-icon> {{ pub.curtidas.length }}</span>
+        </button>
+      </div>
+      <p *ngIf="publicacoes.length === 0" class="sem-posts">Ainda sem publicações.</p>
+    </section>
+  </main>
+
+  <app-menu-conta></app-menu-conta>
+</div>
+
+<!-- publicações abertas (estilo feed), começando pela tocada -->
+<div *ngIf="postsAbertos && dono" class="posts-tela" appFechaNoVoltar (voltar)="postsAbertos = false" role="dialog" aria-modal="true" aria-label="Publicações">
+  <header class="posts-topo">
+    <button type="button" class="posts-voltar" (click)="postsAbertos = false" aria-label="Voltar"><ion-icon name="chevron-back"></ion-icon></button>
+    <div class="posts-titulo">
+      <small>{{ dono.handle }}</small>
+      <b>Publicações</b>
+    </div>
+    <span></span>
+  </header>
+
+  <div class="posts-lista">
+    <article *ngFor="let pub of publicacoes" class="cf-post" [id]="'post-' + pub.id">
+      <header class="cf-post-head">
+        <span class="cf-avatar">
+          <img *ngIf="dono.foto" [src]="dono.foto" alt="">
+          <span *ngIf="!dono.foto" class="cf-avatar-ini">{{ dono.emoji || inicial(dono.nome) }}</span>
+        </span>
+        <div class="cf-post-author">
+          <span class="cf-post-name">{{ dono.nome }} <ion-icon class="cf-verified" name="checkmark-circle"></ion-icon></span>
+          <span class="cf-post-meta">{{ papel }} · {{ pub.criadoEm | tempo }}</span>
+        </div>
+      </header>
+
+      <div *ngIf="pub.imagem" class="post-media" (dblclick)="curtirDuplo(pub)">
+        <img appProporcao [src]="pub.imagem" alt="">
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+      <div *ngIf="!pub.imagem" class="post-cartaz" (dblclick)="curtirDuplo(pub)">
+        <p>{{ pub.texto }}</p>
+        <ion-icon *ngIf="coracao === pub.id" class="big-heart" name="heart"></ion-icon>
+      </div>
+
+      <div class="cf-post-actions">
+        <button type="button" class="cf-action" [class.on]="curti(pub)" (click)="curtir(pub)" [attr.aria-pressed]="curti(pub)" aria-label="Curtir">
+          <ion-icon [name]="curti(pub) ? 'heart' : 'heart-outline'"></ion-icon>
+        </button>
+      </div>
+
+      <div class="cf-post-body">
+        <b>{{ pub.curtidas.length }} {{ pub.curtidas.length === 1 ? 'curtida' : 'curtidas' }}</b><br>
+        <ng-container *ngIf="pub.imagem && pub.texto"><b>{{ dono.nome }}</b> {{ pub.texto }}</ng-container>
+      </div>
+    </article>
+  </div>
+</div>
+
+<app-modal-stories *ngIf="storiesAbertos" appFechaNoVoltar (voltar)="storiesAbertos = null" [stories]="storiesAbertos" [startIndex]="inicioStories"
+  idEvento="" modo="" [alvo]="null" (visto)="marcarVisto($event)" (fechar)="storiesAbertos = null"></app-modal-stories>

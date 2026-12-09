@@ -1,3 +1,4 @@
+import { REDES } from '../../core/exemplos';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -7,7 +8,7 @@ import { Aparencia, AparenciaService, CORES, CorDestaque, TamanhoTexto, TemaEsco
 import { BackendService } from '../../core/backend.service';
 import { DialogoService } from '../../core/dialogo.service';
 import { reduzirImagem } from '../../core/imagem';
-import { Evento, NOMES_TIPO, NivelSelo, PerfilSalvo, dataEvento, paraHandle, seloPara, situacaoEvento } from '../../core/modelos';
+import { Evento, NOMES_TIPO, NivelSelo, PerfilSalvo, Redes, dataEvento, paraHandle, seloPara, situacaoEvento } from '../../core/modelos';
 import { EnvioService } from '../../core/envio.service';
 import { SupabaseService } from '../../core/supabase.service';
 
@@ -43,11 +44,23 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
   carregando = true;
   perfil: PerfilSalvo | null = null;
   historico: Participacao[] = [];
+  ajuda = false;
 
   editando = false;
   salvando = false;
   erroHandle = '';
-  rascunho = { nome: '', handle: '', bio: '', foto: undefined as string | undefined };
+  rascunho = { nome: '', handle: '', bio: '', foto: undefined as string | undefined, redes: {} as Redes };
+
+  /** Redes que o público pode mostrar no perfil (WhatsApp fica de fora: é o número pessoal). */
+  readonly redesEditaveis = REDES.filter(r => r.id !== 'whatsapp');
+
+  get redesPerfil() {
+    return REDES.filter(r => this.perfil?.redes?.[r.id]);
+  }
+
+  linkRede(id: keyof Redes): string {
+    return REDES.find(r => r.id === id)!.link(this.perfil?.redes?.[id] || '');
+  }
   private fotoMudou = false;
 
   private sub?: Subscription;
@@ -143,7 +156,8 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
   }
 
   abrirEvento(e: Evento): void {
-    this.router.navigate(['/evento/inicio'], { queryParams: { codigo: e.codigo } });
+    // já entrou nesse evento: vai direto (o guard confere; se não achar, cai na entrada)
+    this.router.navigate(['/evento', e.codigo, 'home']);
   }
 
   trackEv = (_: number, h: Participacao) => h.evento.codigo;
@@ -155,6 +169,7 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
       handle: this.perfil?.handle || '',
       bio: this.perfil?.bio || '',
       foto: this.perfil?.foto,
+      redes: { ...(this.perfil?.redes || {}) },
     };
     this.fotoMudou = false;
     this.erroHandle = '';
@@ -166,7 +181,7 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
     const arq = input.files?.[0];
     input.value = '';
     if (!arq) return;
-    this.rascunho.foto = await reduzirImagem(arq, 600, true);
+    this.rascunho.foto = await reduzirImagem(arq, 640, true, 0.9);
     this.fotoMudou = true;
   }
 
@@ -192,6 +207,7 @@ export class MeuPerfilComponent implements OnInit, OnDestroy {
       nome,
       handle: h || undefined,
       bio: this.rascunho.bio.trim(),
+      redes: Object.fromEntries(Object.entries(this.rascunho.redes).map(([k, v]) => [k, String(v || '').trim()]).filter(([, v]) => v)) as Redes,
       ...(this.fotoMudou ? { foto: this.rascunho.foto || '' } : {}),
     };
     // a tela já mostra o perfil novo; o banco grava por trás (a foto sobe sem travar)

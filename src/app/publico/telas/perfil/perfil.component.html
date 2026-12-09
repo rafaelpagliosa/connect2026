@@ -71,6 +71,9 @@
         <ion-icon name="information-circle-outline"></ion-icon><span>Sobre</span>
         <ion-icon class="seta" name="chevron-forward"></ion-icon>
       </button>
+      <button type="button" class="opcao" (click)="ajuda = true">
+        <ion-icon name="help-circle-outline"></ion-icon><span>Ajuda</span>
+      </button>
       <button type="button" class="opcao danger" (click)="sair()">
         <ion-icon name="log-out-outline"></ion-icon><span>Sair do evento</span>
       </button>
@@ -114,11 +117,6 @@
         </button>
       </div>
 
-      <span class="cf-label emojis-label">ou escolhe um avatar</span>
-      <div class="emojis">
-        <button type="button" *ngFor="let e of emojis" class="emoji-btn" [class.on]="rascunho.emoji === e"
-          (click)="escolherEmoji(e)" [attr.aria-pressed]="rascunho.emoji === e">{{ e }}</button>
-      </div>
     </div>
 
     <div class="campo">
@@ -166,3 +164,5 @@
     </div>
   </form>
 </div>
+
+<app-ajuda *ngIf="ajuda" papel="publico" (fechar)="ajuda = false"></app-ajuda>

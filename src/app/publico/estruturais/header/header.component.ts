@@ -1,4 +1,4 @@
-import { Component, DoCheck, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Component, DoCheck, ElementRef, Input, OnDestroy, OnInit } from '@angular/core';
 import { PresencaService } from '../../../core/presenca.service';
 import { NavegacaoService } from '../../../core/navegacao.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -95,6 +95,8 @@ export class HeaderComponent implements OnInit, OnDestroy, DoCheck {
   isDarkTheme: boolean = false;
   theme: string | null = null;
   isInicioRoute: boolean = false;
+  /** Entrada com a pessoa logada: o menu de baixo já leva pra todo lugar, sem botão de voltar. */
+  @Input() semVoltar = false;
   presenteAberto = false;
 
   /** Mensagens privadas ligadas nesse evento? */

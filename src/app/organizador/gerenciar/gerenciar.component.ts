@@ -156,7 +156,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     const doTipo = porTipo[this.evento!.tipo].filter(a => !(a in ABA_RECURSO) || recursoLigado(this.evento, ABA_RECURSO[a]!));
     // as conversas (equipe + privado) abrem pelo ícone do topo, não pela barra
     // Home (feed do evento: stories, números, músicas e publicações) primeiro, igual ao parceiro
-    return ['resumo', ...doTipo, 'publico', 'publicar', 'parceiros', 'evento'];
+    // "Evento" (telão, ao vivo, finalizar) fica na barra, não escondido no "Mais"
+    return ['resumo', ...doTipo.slice(0, 2), 'evento', ...doTipo.slice(2), 'publico', 'publicar', 'parceiros'];
   }
 
   // -------------------------------------------------------- telão personalizado
@@ -741,6 +742,8 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   fileiraResumo: { id: string; nome: string; foto?: string; emoji?: string; tag: string; views: number; stories: StoryItem[]; meu?: boolean }[] = [];
   /** Stories da bolinha aberta em tela cheia (null = fechado). */
   storiesAbertosResumo: StoryItem[] | null = null;
+  /** Stories da galera (fotos): liga o escudo de moderar no visualizador. */
+  alvoStoriesResumo: 'foto' | null = null;
 
   private montarStoriesResumo(): void {
     const ev = this.evento;
@@ -779,7 +782,10 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   /** Toque num círculo: o meu sem story abre a criação; o resto abre o visualizador. */
   tocarStoryResumo(x: { stories: StoryItem[]; meu?: boolean }): void {
     if (x.meu && !x.stories.length) this.novoStoryParceiro();
-    else this.storiesAbertosResumo = x.stories;
+    else {
+      this.alvoStoriesResumo = (x as any).tag ? null : 'foto';   // sem tag = galera
+      this.storiesAbertosResumo = x.stories;
+    }
   }
 
   novoStoryParceiro(ev?: Event): void {
@@ -1270,7 +1276,11 @@ export class GerenciarComponent implements OnInit, OnDestroy {
   fotos: FotoEvento[] = [];
 
   async tirarFoto(f: FotoEvento): Promise<void> {
-    if (await this.dialogo.confirmar(`Tirar do ar a foto de ${f.nome}? Ela some da capa, dos stories e do telão.`)) this.backend.apagarFoto(f.id);
+    if (!await this.dialogo.confirmar(`Tirar do ar a foto de ${f.nome}? Ela some da capa, dos stories e do telão.`)) return;
+    if (this.ehDono) { this.backend.apagarFoto(f.id); return; }
+    // parceiro: pela moderação (fica no registro)
+    try { await this.backend.moderarApagar(this.codigo, 'foto', f.id); }
+    catch (e: any) { this.envio.aviso(e?.message || 'Não deu pra tirar a foto agora.', 'erro'); }
   }
 
   // ------------------------------------------------------------- telão

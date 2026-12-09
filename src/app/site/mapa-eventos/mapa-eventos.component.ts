@@ -5,6 +5,7 @@ import { Subscription } from 'rxjs';
 import * as L from 'leaflet';
 
 import { SessaoService } from '../../core/sessao.service';
+import { AvisosSeguindoService } from '../../core/avisos-seguindo.service';
 import { EnvioService } from '../../core/envio.service';
 import { BackendService } from '../../core/backend.service';
 import { Conta, Evento, NOMES_TIPO, TipoEvento, dataEvento, diaCurto, situacaoEvento } from '../../core/modelos';
@@ -47,7 +48,13 @@ export class MapaEventosComponent implements AfterViewInit, OnDestroy {
   private tamanho?: ResizeObserver;
 
   constructor(private backend: BackendService, private router: Router,
-    private nav: NavegacaoService, private zone: NgZone, private sessao: SessaoService, private envio: EnvioService) { }
+    private nav: NavegacaoService, private zone: NgZone, private sessao: SessaoService, private envio: EnvioService,
+    private avisos: AvisosSeguindoService) { }
+
+  /** Logado (público ou conta): tem o menu de baixo, então some o voltar. */
+  get logado(): boolean {
+    return !!this.sessao.conta || this.avisos.contaPublica;
+  }
 
   ngAfterViewInit(): void {
     this.zone.runOutsideAngular(() => {

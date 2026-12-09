@@ -1,13 +1,14 @@
 <div class="cf-page seguindo">
   <header class="topo">
     <span></span>
-    <span class="topo-titulo">Seguindo</span>
+    <span class="topo-titulo"><app-logo class="topo-logo"></app-logo></span>
     <button type="button" class="topo-btn" (click)="trocarTema()" [attr.aria-label]="escuro ? 'Modo claro' : 'Modo escuro'">
       <ion-icon [name]="escuro ? 'sunny-outline' : 'moon-outline'"></ion-icon>
     </button>
   </header>
 
   <main class="cf-wrap conteudo">
+    <h1 class="pg-titulo">Seguindo</h1>
     <app-skeleton *ngIf="carregando" tipo="lista" [itens]="4"></app-skeleton>
 
     <!-- ============================================================ sem conta -->
@@ -88,12 +89,12 @@
       <!-- ============================================================ QUEM EU SIGO -->
       <section *ngIf="contas.length && aba === 'contas'" class="lista">
         <div *ngFor="let c of contas; trackBy: trackConta" class="conta">
-          <span class="av-foto">
+          <span class="av-foto" role="button" (click)="abrirPerfil(c)" [attr.aria-label]="'Ver perfil de ' + c.nome">
             <img *ngIf="c.foto" [src]="c.foto" alt="">
             <span *ngIf="!c.foto" class="ini">{{ c.emoji || inicial(c.nome) }}</span>
           </span>
           <span class="av-txt">
-            <b>{{ c.nome }}</b>
+            <b class="av-nome" role="button" (click)="abrirPerfil(c)">{{ c.nome }}</b>
             <small>{{ c.handle ? '@' + c.handle + ' · ' : '' }}{{ papel(c) }}</small>
             <ng-container *ngIf="proximoDe(c) as p; else semShow">
               <button type="button" class="prox" (click)="abrirEvento(p)"><ion-icon name="calendar-outline"></ion-icon> {{ quando(p) }} · {{ p.titulo }}</button>

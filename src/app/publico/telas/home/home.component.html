@@ -340,7 +340,7 @@
       </div>
     </article>
 
-    <article *ngFor="let pub of publicacoes" class="cf-post">
+    <article *ngFor="let pub of publicacoes" class="cf-post" appVistoNaTela (visto)="marcarVista(pub)">
       <header class="cf-post-head">
         <button type="button" class="cf-avatar avatar-btn" (click)="abrirAutor(pub)" [attr.aria-label]="'Perfil de ' + autor(pub)?.nome">
           <img *ngIf="autor(pub)?.foto" [src]="autor(pub)?.foto" alt="" loading="lazy">

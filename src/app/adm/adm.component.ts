@@ -310,7 +310,7 @@ export class AdmComponent implements OnInit, OnDestroy {
     input.value = '';
     if (!arquivo) return;
     try {
-      const url = await reduzirImagem(arquivo, alvo === 'perfil' ? 400 : 1080, alvo === 'perfil');
+      const url = await reduzirImagem(arquivo, alvo === 'perfil' ? 640 : 1080, alvo === 'perfil');
       if (alvo === 'post') this.novoPost.imagem = url;
       else if (alvo === 'story') this.novoStory.imagem = url;
       else this.perfilConnect.foto = url;

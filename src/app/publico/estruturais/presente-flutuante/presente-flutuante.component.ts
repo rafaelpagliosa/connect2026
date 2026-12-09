@@ -1,4 +1,4 @@
-import { Component, EventEmitter, HostListener, OnInit, Output } from '@angular/core';
+import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, OnDestroy, OnInit, Output } from '@angular/core';
 
 /** Posição guardada no aparelho (vale pra todas as telas do evento). */
 const CHAVE = 'cf-presente-pos';
@@ -39,7 +39,12 @@ interface Pos { lado: 'esq' | 'dir'; y: number } // y = fração da altura (0..1
   `],
     standalone: false
 })
-export class PresenteFlutuanteComponent implements OnInit {
+export class PresenteFlutuanteComponent implements OnInit, AfterViewInit, OnDestroy {
+  constructor(private el: ElementRef<HTMLElement>) { }
+
+  /** Topo do campo de enviar desta tela (recados, chat, mensagens); 0 = a tela não tem. */
+  private topoCampo = 0;
+  private vigia?: ReturnType<typeof setInterval>;
   @Output() abrir = new EventEmitter<void>();
 
   x = 0;
@@ -52,6 +57,24 @@ export class PresenteFlutuanteComponent implements OnInit {
     this.posicionar(ler());
   }
 
+  // a tela tem campo de enviar embaixo? o botão sobe pra cima dele (nas outras volta pro lugar)
+  ngAfterViewInit(): void {
+    const medir = () => {
+      const pagina = this.el.nativeElement.closest('.ion-page') || document;
+      const campo = pagina.querySelector<HTMLElement>('form.composer, form.dm-escrever');
+      const topo = campo && campo.offsetParent ? campo.getBoundingClientRect().top : 0;
+      if (Math.abs(topo - this.topoCampo) < 2) return;
+      this.topoCampo = topo;
+      this.posicionar(ler());
+    };
+    setTimeout(medir, 300);
+    this.vigia = setInterval(medir, 1200);   // campo aparece/some (conversa aberta, teclado)
+  }
+
+  ngOnDestroy(): void {
+    if (this.vigia) clearInterval(this.vigia);
+  }
+
   // mudou de lugar em outra tela (o Ionic mantém várias vivas): acompanha
   @HostListener('window:cf-presente-pos')
   @HostListener('window:resize')
@@ -62,12 +85,19 @@ export class PresenteFlutuanteComponent implements OnInit {
   /** Limites: fica entre o topo (cabeçalho) e a barra de baixo. */
   private limites() {
     const topo = 76 + MARGEM;
-    const baixo = window.innerHeight - TAM - (window.innerWidth >= 1024 ? 24 : 92);
+    let baixo = window.innerHeight - TAM - (window.innerWidth >= 1024 ? 24 : 92);
+    if (this.topoCampo > 0) baixo = Math.min(baixo, this.topoCampo - TAM - 12);
     return { topo, baixo: Math.max(topo, baixo), esq: MARGEM, dir: window.innerWidth - TAM - MARGEM };
   }
 
   private posicionar(p: Pos): void {
     const l = this.limites();
+    // com campo de enviar: fica logo acima dele, do lado escolhido
+    if (this.topoCampo > 0 && !this.arrastando) {
+      this.x = p.lado === 'esq' ? l.esq : l.dir;
+      this.y = l.baixo;
+      return;
+    }
     this.x = p.lado === 'esq' ? l.esq : l.dir;
     this.y = Math.round(l.topo + (l.baixo - l.topo) * Math.min(1, Math.max(0, p.y)));
   }

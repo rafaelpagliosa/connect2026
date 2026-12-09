@@ -87,6 +87,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
   alcancados = 0;
   /** Parceiro: pessoas diferentes que entraram nos eventos dele. */
   pessoasUnicas = 0;
+  /** Parceiro: visualizações das publicações dele (cada pessoa conta uma vez por post). */
+  vistasPub = 0;
   seguidores = 0;
 
   private sub?: Subscription;
@@ -247,7 +249,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       this.storiesParceiro = [...stories].reverse()
         .map(st => ({ rotulo: this.resumo(st.texto || '', 'Story'), sub: this.quandoFoi(st.criadoEm), valor: st.vistos.length, imagem: st.imagem || undefined }));
       this.maxStory = Math.max(1, ...this.storiesParceiro.map(b => b.valor));
-      this.alcancados = new Set([...todas.flatMap(p => p.curtidas), ...stories.flatMap(st => st.vistos)]).size;
+      this.vistasPub = todas.reduce((a, p) => a + (p.vistos?.length || 0), 0);
+      this.alcancados = new Set([...todas.flatMap(p => [...p.curtidas, ...(p.vistos || [])]), ...stories.flatMap(st => st.vistos)]).size;
     }
   }
 

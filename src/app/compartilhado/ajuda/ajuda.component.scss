@@ -1,0 +1,176 @@
+.aj-tela {
+  position: fixed;
+  inset: 0;
+  height: 100dvh;
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  background: var(--cf-bg);
+  color: var(--cf-text);
+  animation: ajSobe .22s ease both;
+}
+
+@keyframes ajSobe { from { opacity: 0; transform: translateY(16px); } }
+
+.aj-topo {
+  flex-shrink: 0;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  height: var(--cf-header-h, 56px);
+  padding: env(safe-area-inset-top) 8px 0;
+  display: grid;
+  grid-template-columns: 44px 1fr 44px;
+  align-items: center;
+  border-bottom: 1px solid var(--cf-border);
+
+  b { text-align: center; font-size: 16px; }
+}
+
+.aj-btn {
+  appearance: none;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font-size: 24px;
+  cursor: pointer;
+}
+
+.aj-conteudo {
+  flex: 1;
+  // sem o min-height: 0 o flex não deixa a lista encolher e a rolagem não acontece
+  min-height: 0;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior: contain;
+  touch-action: pan-y;
+  width: 100%;
+  max-width: var(--cf-app-w);
+  margin: 0 auto;
+  padding: 18px 16px calc(28px + env(safe-area-inset-bottom));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.aj-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  padding: 18px 16px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+  text-align: center;
+
+  p { margin: 0; font-size: 14px; line-height: 1.5; color: var(--cf-text); }
+}
+
+.aj-logo { height: 26px; }
+.aj-dica { color: var(--cf-muted) !important; font-size: 13px !important; }
+
+.aj-secao {
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface);
+  overflow: hidden;
+}
+
+.aj-sec-topo {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 14px 16px;
+  border: 0;
+  background: none;
+  color: var(--cf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.aj-sec-ic {
+  flex-shrink: 0;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  background: var(--cf-surface-2);
+  color: var(--cf-accent-text, var(--cf-primary));
+  font-size: 20px;
+}
+
+.aj-sec-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+
+  b { font-size: 15px; }
+  small { color: var(--cf-muted); font-size: 12.5px; }
+}
+
+.aj-voce {
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--cf-surface-2);
+  color: var(--cf-accent-text, var(--cf-primary));
+  font: 700 10px var(--cf-font-body);
+  font-style: normal;
+  text-transform: uppercase;
+  letter-spacing: .04em;
+  vertical-align: middle;
+}
+
+.aj-seta { flex-shrink: 0; color: var(--cf-muted); transition: transform .2s; }
+.aberta .aj-seta { transform: rotate(180deg); }
+
+.aj-itens {
+  list-style: none;
+  margin: 0;
+  padding: 4px 16px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  border-top: 1px solid var(--cf-border);
+  padding-top: 14px;
+
+  li { display: flex; gap: 12px; align-items: flex-start; }
+  li > span:last-child { display: flex; flex-direction: column; gap: 2px; }
+  b { font-size: 14px; }
+  small { color: var(--cf-muted); font-size: 13px; line-height: 1.45; }
+}
+
+.aj-it-ic {
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  background: var(--cf-surface-2);
+  font-size: 17px;
+}
+
+.aj-rodape {
+  margin: 4px 0 0;
+  color: var(--cf-muted);
+  font-size: 12.5px;
+  text-align: center;
+  line-height: 1.5;
+
+  a { color: var(--cf-accent-text, var(--cf-primary)); }
+}
+
+// os blocos não encolhem: a lista cresce e a área rola
+.aj-conteudo > * { flex-shrink: 0; }

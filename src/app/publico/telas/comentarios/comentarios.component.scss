@@ -229,3 +229,24 @@
 
 // escudo do moderador (ao lado da bandeira de denunciar)
 .c-moderar ion-icon { color: #8b85ff; }
+
+// tag de quem é da equipe (parceiro / artista), visível pra todo mundo
+.c-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  margin-left: 6px;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: rgba(16, 185, 129, .14);
+  color: #059669;
+  font: 700 10.5px var(--cf-font-body);
+  letter-spacing: .02em;
+  vertical-align: middle;
+
+  ion-icon { font-size: 11px; }
+
+  &.artista { background: var(--cf-accent-soft, rgba(168, 85, 247, .14)); color: var(--cf-accent-text, #9333ea); }
+}
+
+:host-context(body.dark) .c-tag:not(.artista) { color: #34d399; }

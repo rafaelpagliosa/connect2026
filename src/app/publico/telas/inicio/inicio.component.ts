@@ -1,3 +1,5 @@
+import { AvisosSeguindoService } from '../../../core/avisos-seguindo.service';
+import { filter, firstValueFrom, map, race, startWith, timer } from 'rxjs';
 import { Component, OnInit } from '@angular/core';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
@@ -28,8 +30,14 @@ export class InicioComponent implements OnInit {
     private route: ActivatedRoute,
     private toastController: ToastController,
     private perfilService: PerfilService,
-    private backend: BackendService
+    private backend: BackendService,
+    private avisosSeguindo: AvisosSeguindoService,
   ) { }
+
+  /** Conta do público logada (mostra o menu de baixo e tira o voltar). */
+  get logado(): boolean {
+    return this.avisosSeguindo.contaPublica;
+  }
 
   /** Evento encontrado pelo código (define se pede mesa, etc.). */
   evento?: Evento;
@@ -117,7 +125,12 @@ export class InicioComponent implements OnInit {
           this.codigo = '';
           return;
         }
-        this.antesDoDia().then(antes => { if (!antes) this.irParaPerfil(); });
+        this.antesDoDia().then(async antes => {
+          if (antes) return;
+          // quem já entrou nesse evento (link, QR, histórico) não preenche tudo de novo
+          if (await this.jaEntrou(codigo)) this.irParaEvento();
+          else this.irParaPerfil();
+        });
       }
     });
   }
@@ -158,6 +171,16 @@ export class InicioComponent implements OnInit {
     }
   }
 
+  /** Já passou pela entrada desse evento? Espera a lista do banco chegar (até 4s). */
+  private async jaEntrou(codigo: string): Promise<boolean> {
+    const entrou = () => !!this.perfilService.obter(codigo)?.aceitouPrivacidade;
+    if (entrou() || this.backend.pronto('participantes', codigo)) return entrou();
+    return firstValueFrom(race(
+      this.backend.mudou$.pipe(startWith(null), filter(() => entrou() || this.backend.pronto('participantes', codigo)), map(() => entrou())),
+      timer(4000).pipe(map(() => entrou())),
+    ));
+  }
+
   private irParaPerfil(): void {
     this.evento = this.backend.evento(this.codigo);
     const salvo = this.perfilService.obter(this.codigo);
@@ -167,13 +190,21 @@ export class InicioComponent implements OnInit {
       this.aceitouPrivacidade = !!salvo.aceitouPrivacidade;
       this.nascimento = salvo.nascimento || '';
     } else {
-      this.preencherDaConta();
+      // conta já conhecida e evento sem mesa: entra direto, sem formulário
+      this.preencherDaConta().then(() => { if (this.rapido && !this.pedeMesa) this.confirmarPerfil(); });
     }
     this.etapa = 'perfil';
   }
 
   /** Perfil salvo na conta (foto, avatar e redes vão junto pro evento). */
   daConta: PerfilSalvo | null = null;
+  /** Pediu pra conferir/trocar nome e data (sai do modo rápido). */
+  mostrarTudo = false;
+
+  /** Logado com nome e nascimento na conta: só pede o que muda por evento (a mesa). */
+  get rapido(): boolean {
+    return !this.mostrarTudo && !!this.daConta?.nome && !!this.daConta?.nascimento && this.aceitouPrivacidade;
+  }
 
   /** Com conta: o formulário já vem preenchido com o perfil salvo. */
   private async preencherDaConta(): Promise<void> {
@@ -212,6 +243,7 @@ export class InicioComponent implements OnInit {
       this.erroAceite && 'o aceite da Política de Privacidade',
     ].filter(Boolean);
 
+    if (faltando.length && this.rapido && (this.erroNome || this.erroNascimento || this.erroAceite)) this.mostrarTudo = true;
     if (faltando.length) {
       const toast = await this.toastController.create({
         message: `Falta ${faltando.join(', ')}.`,

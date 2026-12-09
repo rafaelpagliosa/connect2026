@@ -23,6 +23,11 @@ const routes: Routes = [
     path: 'seguindo',
     loadChildren: () => import('./site/site-seguindo.module').then(m => m.SiteSeguindoModule)
   },
+  // Perfil público de artista / parceiro fora de evento
+  {
+    path: 'perfil',
+    loadChildren: () => import('./site/site-perfil-conta.module').then(m => m.SitePerfilContaModule)
+  },
   // Termos de uso e Política de privacidade
   {
     path: 'termos',

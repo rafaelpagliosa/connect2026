@@ -83,7 +83,6 @@
 
   .rodape-logo {
     height: 15px;
-    --cf-logo-peso: 0;
   }
 }
 
@@ -340,4 +339,48 @@
   color: var(--cf-muted);
 
   ion-icon { flex-shrink: 0; font-size: 18px; color: var(--cf-accent-text); }
+}
+
+// conta conhecida: "Entrando como …"
+.quem {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--cf-border);
+  border-radius: var(--cf-radius);
+  background: var(--cf-surface-2);
+}
+
+.quem-foto {
+  flex-shrink: 0;
+  width: 42px;
+  height: 42px;
+  display: grid;
+  place-items: center;
+  overflow: hidden;
+  border-radius: 50%;
+  background: var(--cf-surface);
+  font-weight: 700;
+
+  img { width: 100%; height: 100%; object-fit: cover; }
+}
+
+.quem-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  small { color: var(--cf-muted); font-size: 12px; }
+  b { font-size: 15px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+}
+
+.quem-trocar {
+  appearance: none;
+  border: 0;
+  background: none;
+  color: var(--cf-accent-text);
+  font: 600 14px var(--cf-font-body);
+  cursor: pointer;
 }

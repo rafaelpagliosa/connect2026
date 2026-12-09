@@ -1,5 +1,5 @@
 <div class="cf-page inicio-page tela-form">
-  <app-header></app-header>
+  <app-header [semVoltar]="logado && etapa === 'codigo'"></app-header>
 
   <!-- Passo 1: código -->
   <!-- Errou o número várias vezes: joguinho enquanto espera -->
@@ -55,12 +55,23 @@
           <span>{{ quando }}{{ evento.local ? ' · ' + evento.local : '' }}</span>
         </span>
       </div>
-      <h1 class="titulo">Quem é você?</h1>
-      <p class="sub">{{ pedeMesa ? 'Seu nome aparece nos recados e no mapa das mesas, pra galera te achar.' : 'Seu nome aparece quando você participa do evento.' }}</p>
+      <h1 class="titulo">{{ rapido ? (pedeMesa ? 'Qual a sua mesa?' : 'Tudo pronto!') : 'Quem é você?' }}</h1>
+      <p *ngIf="rapido" class="sub">Seus dados já estão salvos na conta. Só falta a mesa deste evento.</p>
+      <p *ngIf="!rapido" class="sub">{{ pedeMesa ? 'Seu nome aparece nos recados e no mapa das mesas, pra galera te achar.' : 'Seu nome aparece quando você participa do evento.' }}</p>
     </section>
 
     <form class="cf-card entrar cf-rise" style="--d: .06s" (ngSubmit)="confirmarPerfil()" autocomplete="off">
-      <div class="campo">
+      <!-- conta conhecida: mostra quem está entrando, sem pedir tudo de novo -->
+      <div *ngIf="rapido" class="quem">
+        <span class="quem-foto">
+          <img *ngIf="daConta?.foto" [src]="daConta!.foto" alt="">
+          <span *ngIf="!daConta?.foto">{{ daConta?.emoji || (nome || '?').charAt(0).toUpperCase() }}</span>
+        </span>
+        <span class="quem-txt"><small>Entrando como</small><b>{{ nome }}</b></span>
+        <button type="button" class="quem-trocar" (click)="mostrarTudo = true">Trocar</button>
+      </div>
+
+      <div class="campo" *ngIf="!rapido">
         <label class="cf-label" for="nome">Seu nome</label>
         <input type="text" id="nome" name="nome" class="cf-field" [class.is-error]="erroNome" [(ngModel)]="nome"
           placeholder="Como te chamam?" maxlength="24" (focus)="erroNome = false" autocapitalize="words">
@@ -73,7 +84,7 @@
           placeholder="Ex.: 7">
       </div>
 
-      <div class="campo">
+      <div class="campo" *ngIf="!rapido">
         <label class="cf-label" for="nascimento">Data de nascimento</label>
         <input type="date" id="nascimento" name="nascimento" class="cf-field" [class.is-error]="erroNascimento"
           [(ngModel)]="nascimento" (focus)="erroNascimento = false; menorDeIdade = false" min="1900-01-01" [max]="maxNascimento">
@@ -86,9 +97,9 @@
         <app-semaforo-escolha [(valor)]="semaforo"></app-semaforo-escolha>
       </div>
 
-      <p *ngIf="daConta" class="da-conta"><ion-icon name="person-circle-outline"></ion-icon> Preenchido com o perfil da sua conta. Confira e entre.</p>
+      <p *ngIf="daConta && !rapido" class="da-conta"><ion-icon name="person-circle-outline"></ion-icon> Preenchido com o perfil da sua conta. Confira e entre.</p>
 
-      <label class="aceite" [class.is-error]="erroAceite">
+      <label *ngIf="!rapido" class="aceite" [class.is-error]="erroAceite">
         <input type="checkbox" name="aceite" [(ngModel)]="aceitouPrivacidade" (ngModelChange)="erroAceite = false">
         <span class="aceite-box"><ion-icon name="checkmark"></ion-icon></span>
         <span class="aceite-texto">
@@ -109,6 +120,8 @@
     <app-carregamento [message]="'Carregando informações do evento...'"></app-carregamento>
   </main>
 
+  <!-- logado: menu de baixo (Início, Mapa, Entrar no evento, Seguindo, Perfil); some no formulário de nome/mesa -->
+  <app-menu-conta *ngIf="etapa === 'codigo'"></app-menu-conta>
 </div>
 
 <!-- leitor de QR code (tela cheia) -->

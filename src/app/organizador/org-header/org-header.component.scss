@@ -48,8 +48,7 @@
   padding-left: 8px;
 
   .logo {
-    height: 18px;
-    --cf-logo-peso: .8;
+    height: 20px;
   }
 }
 
@@ -115,7 +114,6 @@
 .logo-centro {
   display: block;
   height: 20px;
-  --cf-logo-peso: .8;
   // o título é 800 (negrito): sem isso o texto do logo herda e engorda
   font-weight: 400;
 }

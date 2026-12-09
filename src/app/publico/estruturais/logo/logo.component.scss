@@ -18,6 +18,10 @@
 .connect {
   font-family: 'Anton', 'Impact', sans-serif;
   font-size: 67px; // altura das maiúsculas = altura total do logo
+  // a Anton só tem um peso: se herdar negrito do pai, o navegador engorda o logo
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0;
   fill: currentColor;
   // contorno arredondado: deixa a Anton mais gorda e com cantos redondos, igual ao original
   stroke: currentColor;
@@ -69,3 +73,6 @@
 // faixa do reflexo: segue a cor de destaque (Configurações → Aparência)
 .r1 { stop-color: var(--cf-reflexo-1, #22C3EE); }
 .r2 { stop-color: var(--cf-reflexo-2, #7CFF5B); }
+
+// o brilho fica só no miolo das letras (sem contorno): passa nítido, sem efeito de borrão
+.connect.reflexo { stroke: none; }

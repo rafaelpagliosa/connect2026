@@ -155,7 +155,7 @@
   <aside *ngIf="!vencedor && cfg.qr" class="qr-card">
     <span class="qc-qr"><img *ngIf="qrUrl" [src]="qrUrl" alt="QR code pra entrar no evento"></span>
     <span class="qc-txt">
-      <span class="qc-marca">Entra no <app-logo [modo]="evento.tipo" [claro]="true" class="qc-logo"></app-logo></span>
+      <span class="qc-marca"><app-logo modo="" [claro]="true" [reflexo]="true" class="qc-logo"></app-logo></span>
       <span class="qc-sub">{{ momento === 'fotos' ? 'Manda tua foto pelo app' : 'Aponta a câmera ou digite' }}</span>
       <b class="qc-id">#{{ evento.codigo }}</b>
     </span>

@@ -10,18 +10,18 @@ import { Perfil, PerfilService } from '../../services/perfil.service';
 /** Abas da barra de baixo para cada tipo de evento (o Perfil é fixo no fim). */
 const ABAS: Record<TipoEvento, { rota: string; icone: string; label: string }[]> = {
   show: [
-    { rota: 'home', icone: 'home', label: 'Início' },
+    { rota: 'home', icone: 'home', label: 'Home' },
     { rota: 'comentarios', icone: 'chatbubble-ellipses', label: 'Recados' },
     { rota: 'fotos', icone: 'add-circle', label: 'Fotos' },
     { rota: 'musicas', icone: 'musical-notes', label: 'Músicas' },
   ],
   palestra: [
-    { rota: 'home', icone: 'home', label: 'Início' },
+    { rota: 'home', icone: 'home', label: 'Home' },
     { rota: 'chat', icone: 'chatbubbles', label: 'Chat' },
     { rota: 'enquetes', icone: 'stats-chart', label: 'Enquetes' },
   ],
   humor: [
-    { rota: 'home', icone: 'home', label: 'Início' },
+    { rota: 'home', icone: 'home', label: 'Home' },
     { rota: 'reacoes', icone: 'happy', label: 'Reações' },
     { rota: 'temas', icone: 'bulb', label: 'Temas' },
   ],

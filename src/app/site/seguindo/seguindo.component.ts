@@ -1,3 +1,4 @@
+import { abrirEventoDeFora } from '../../core/entrar-evento';
 import { Component, OnDestroy, OnInit } from '@angular/core';
 import { Router } from '@angular/router';
 import { Subscription, debounceTime } from 'rxjs';
@@ -116,7 +117,12 @@ export class SeguindoComponent implements OnInit, OnDestroy {
 
   // ------------------------------------------------------------ ações
   abrirEvento(e: Evento): void {
-    this.router.navigate(['/evento/inicio'], { queryParams: { codigo: e.codigo } });
+    abrirEventoDeFora(e, this.backend, this.router, this.envio);
+  }
+
+
+  abrirPerfil(c: Conta): void {
+    this.router.navigate(['/perfil', c.id]);
   }
 
   async alternarSeguir(c: Conta): Promise<void> {

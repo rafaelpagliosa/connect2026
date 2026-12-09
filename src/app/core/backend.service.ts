@@ -908,7 +908,9 @@ export class BackendService {
   /** Eu modero esse evento? (moderador escolhido ou o próprio dono) */
   souModerador(codigo: string): boolean {
     const eu = this.supabase.usuarioId;
-    return this.ehModerador(codigo, eu || undefined) || (!!eu && this.evento(codigo)?.donoId === eu);
+    const ev = this.evento(codigo);
+    // dono, moderador nomeado ou parceiro do evento (o parceiro também modera)
+    return this.ehModerador(codigo, eu || undefined) || (!!eu && (ev?.donoId === eu || !!ev?.parceiros.includes(eu)));
   }
 
   /** Dono, parceiro ou moderador: o moderador não mexe neles. */
@@ -1454,6 +1456,30 @@ export class BackendService {
     this.salvar();
     return s;
   }
+
+  /** A publicação ficou na tela do feed: conta 1 visualização dessa pessoa (uma vez só; o autor não conta). */
+  verPublicacao(pub: Publicacao, codigo: string, pessoaId: string): void {
+    if (!pessoaId || pub.autorId === pessoaId || pub.id.startsWith('tmp-')) return;
+    if ((pub.vistos || []).includes(pessoaId) || this.pubsVistasAgora.has(pub.id)) return;
+    this.pubsVistasAgora.add(pub.id);
+    if (!this.socialNoSupabase) {
+      const p = this.db.publicacoes.find(x => x.id === pub.id);
+      if (p) {
+        p.vistos = [...(p.vistos || []), pessoaId];
+        if (codigo) p.vistosEvento = { ...(p.vistosEvento || {}), [codigo]: (p.vistosEvento?.[codigo] || 0) + 1 };
+        this.salvar();
+      }
+      return;
+    }
+    const eu = this.supabase.usuarioId;
+    if (!eu) return;
+    this.supabase.cliente.from('publicacao_vistos')
+      .upsert({ publicacao_id: pub.id, pessoa_id: eu, codigo: codigo || null }, { ignoreDuplicates: true })
+      .then(({ error }) => { if (error && !/does not exist|schema cache/i.test(error.message)) console.warn('[Supabase] visualização não marcada:', error.message); });
+  }
+
+  /** Publicações que já marquei nesta sessão (não manda de novo). */
+  private pubsVistasAgora = new Set<string>();
 
   verStory(id: string, pessoaId: string): void {
     if (this.socialNoSupabase) return this.verStoryRemoto(id);
@@ -2061,6 +2087,9 @@ export class BackendService {
   private async buscarSocial(): Promise<void> {
     const sb = this.supabase.cliente;
     const codigos = [...this.pubsRemotas.keys()];
+    // visualizações das publicações: consulta separada (se o script 042 não rodou, só fica sem o número)
+    const vistosPub = sb.from('publicacao_vistos').select('publicacao_id, pessoa_id, codigo').limit(20000)
+      .then(r => r, () => ({ data: null, error: true } as any));
     const [pubs, prontas, st] = await Promise.all([
       codigos.length
         ? sb.from('publicacoes').select('*, publicacao_curtidas(participante_id)').in('codigo', codigos).order('criado_em', { ascending: false })
@@ -2081,10 +2110,23 @@ export class BackendService {
       }
       return;
     }
+    const vp = await vistosPub;
+    const vistosPorPub = new Map<string, string[]>();
+    const vistosEvPorPub = new Map<string, Record<string, number>>();
+    if (!vp.error) for (const v of vp.data || []) {
+      vistosPorPub.set(v.publicacao_id, [...(vistosPorPub.get(v.publicacao_id) || []), v.pessoa_id]);
+      if (v.codigo) {
+        const m = vistosEvPorPub.get(v.publicacao_id) || {};
+        m[v.codigo] = (m[v.codigo] || 0) + 1;
+        vistosEvPorPub.set(v.publicacao_id, m);
+      }
+    }
     const paraPub = (x: any): Publicacao => ({
       id: x.id, codigo: x.codigo ?? '', autorId: x.autor_id, texto: x.texto, imagem: x.imagem || undefined, promo: x.promo,
       visivel: x.visivel !== false, tipos: x.tipos || undefined,
       curtidas: (x.publicacao_curtidas || []).map((c: any) => c.participante_id), criadoEm: Date.parse(x.criado_em),
+      vistos: vistosPorPub.get(x.id) || [],
+      vistosEvento: vistosEvPorPub.get(x.id) || {},
     });
     const porEvento = new Map<string, Publicacao[]>(codigos.map(c => [c, []]));
     for (const x of pubs.data || []) porEvento.get(x.codigo)?.push(paraPub(x));

@@ -21,6 +21,8 @@ interface Barra { inicio: number; qtd: number; entradas: number; altura: number;
 })
 export class RelatorioEventoComponent implements OnChanges, OnDestroy {
   @Input() codigo = '';
+  /** Relatório do PARCEIRO: soma a seção "seu estabelecimento no evento" (publicações, stories, mesas, garçom). */
+  @Input() parceiroId?: string | null;
   @Output() fechar = new EventEmitter<void>();
 
   constructor(private backend: BackendService, private envio: EnvioService) { }
@@ -47,6 +49,8 @@ export class RelatorioEventoComponent implements OnChanges, OnDestroy {
   pessoas: { nome: string; qtd: number; foto?: string; emoji?: string }[] = [];
   presentes: { emoji: string; nome: string; qtd: number }[] = [];
   recadoTop?: { nome: string; texto: string; curtidas: number };
+  /** Números do parceiro neste evento. */
+  marca?: { nome: string; publicacoes: number; vistas: number; curtidas: number; vistasStories: number; mesas: number; chamados: number; atendidos: number };
 
   private sub?: Subscription;
 
@@ -161,6 +165,27 @@ export class RelatorioEventoComponent implements OnChanges, OnDestroy {
     }
     this.presentes = [...pres.values()].sort((a, b) => b.qtd - a.qtd);
 
+    // ------------------------------------------------ parceiro: o estabelecimento no evento
+    this.marca = undefined;
+    if (this.parceiroId) {
+      const pid = this.parceiroId;
+      const galera = new Set(participantes.map(p => p.id));
+      const doEvento = this.backend.publicacoes(c).filter(p => p.autorId === pid);
+      const doPerfil = this.backend.publicacoesDoPerfil(pid).filter(p => p.visivel !== false);
+      const pubs = [...doEvento, ...doPerfil];
+      const chamados = this.backend.chamadosGarcom(c);
+      this.marca = {
+        nome: this.backend.conta(pid)?.nome || 'Seu estabelecimento',
+        publicacoes: pubs.length,
+        vistas: pubs.reduce((a, p) => a + (p.vistosEvento?.[c] || 0), 0),
+        curtidas: pubs.reduce((a, p) => a + p.curtidas.filter(id => galera.has(id)).length, 0),
+        vistasStories: this.backend.stories(pid).reduce((a, s) => a + s.vistos.filter(id => galera.has(id)).length, 0),
+        mesas: new Set(participantes.map(p => p.mesa).filter(m => m != null)).size,
+        chamados: chamados.length,
+        atendidos: chamados.filter(x => x.status === 'atendido').length,
+      };
+    }
+
     // ------------------------------------------------ recado mais curtido
     const top = ev.tipo === 'show' ? [...this.backend.recados(c)].sort((a, b) => b.curtidas.length - a.curtidas.length)[0] : undefined;
     this.recadoTop = top && top.curtidas.length ? { nome: top.nome, texto: top.texto, curtidas: top.curtidas.length } : undefined;
@@ -210,6 +235,15 @@ export class RelatorioEventoComponent implements OnChanges, OnDestroy {
     const e = this.evento!;
     const l = [`📊 Relatório CONNECT — ${e.titulo}`, e.local ? `📍 ${e.local}${this.dataEvento ? ' · ' + this.dataEvento : ''}` : '', ''];
     l.push(`👥 ${this.publico} pessoas no app · ${this.engajados}% participaram`);
+    if (this.marca) {
+      const m = this.marca;
+      l.push('', `🏠 ${m.nome} no evento:`);
+      l.push(`👁️ ${m.vistas} visualizações nas publicações · ❤️ ${m.curtidas} curtidas da galera`);
+      if (m.vistasStories) l.push(`▶️ ${m.vistasStories} views nos stories`);
+      if (m.mesas) l.push(`🪑 ${m.mesas} mesas ocupadas`);
+      if (m.chamados) l.push(`🙋 ${m.chamados} chamados do garçom (${m.atendidos} atendidos)`);
+      l.push('');
+    }
     l.push(`⚡ ${this.interacoes} interações${this.pico ? ` · pico às ${this.pico.rotulo}` : ''}`);
     this.numeros.forEach(n => l.push(`• ${n.valor} ${n.rotulo}`));
     if (this.musicas.length) { l.push('', '🎵 Mais pedidas:'); this.musicas.slice(0, 3).forEach((m, i) => l.push(`${i + 1}. ${m.musica} — ${m.artista} (${m.pedidos}x)`)); }

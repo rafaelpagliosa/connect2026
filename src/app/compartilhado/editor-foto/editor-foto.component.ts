@@ -1,3 +1,4 @@
+import { reduzirComQualidade } from '../../core/imagem';
 import { AfterViewInit, Component, ElementRef, EventEmitter, HostListener, Input, OnDestroy, Output, ViewChild } from '@angular/core';
 
 /**
@@ -268,11 +269,7 @@ export class EditorFotoComponent implements AfterViewInit, OnDestroy {
 
   private reduzir(img: CanvasImageSource & { width: number; height: number }, max: number): HTMLCanvasElement {
     const e = Math.min(1, max / Math.max(img.width, img.height));
-    const c = document.createElement('canvas');
-    c.width = Math.max(1, Math.round(img.width * e));
-    c.height = Math.max(1, Math.round(img.height * e));
-    c.getContext('2d')!.drawImage(img, 0, 0, c.width, c.height);
-    return c;
+    return reduzirComQualidade(img, 0, 0, img.width, img.height, img.width * e, img.height * e);
   }
 
   /** Fontes do editor vêm do Google só quando o editor abre. */
@@ -525,6 +522,7 @@ export class EditorFotoComponent implements AfterViewInit, OnDestroy {
     ctx.clip();
     const dx = r.x + (r.w - g.dw) / 2 + this.pan.x * g.folgaX;
     const dy = r.y + (r.h - g.dh) / 2 + this.pan.y * g.folgaY;
+    ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(foto, dx, dy, g.dw, g.dh);
     if (this.ajustes.vinheta > 0) {
       const cx = r.x + r.w / 2, cy = r.y + r.h / 2, raio = Math.hypot(r.w, r.h) / 2;

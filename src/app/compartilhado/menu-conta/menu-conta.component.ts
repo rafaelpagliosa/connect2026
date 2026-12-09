@@ -144,7 +144,7 @@ interface ItemMenu { rota: string; rotulo: string; icone: string; }
         backdrop-filter: none;
         -webkit-backdrop-filter: none;
       }
-      .mc-logo { display: block; height: 22px; margin: 4px 10px 24px; }
+      .mc-logo { display: block; height: 20px; margin: 4px 10px 24px; }
       .mc-tab {
         flex: none;
         height: 40px;

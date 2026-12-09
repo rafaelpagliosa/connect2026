@@ -310,6 +310,10 @@ export interface Publicacao {
   visivel?: boolean;   // do perfil: aparece nos eventos? (false = oculta)
   tipos?: TipoEvento[]; // só do CONNECT: em quais tipos de evento aparece (vazio = todos)
   curtidas: string[];  // ids de participantes
+  /** Quem viu (cada pessoa conta uma vez). Só o autor recebe a lista do banco. */
+  vistos?: string[];
+  /** Visualizações por evento em que a pessoa viu (codigo → quantas). */
+  vistosEvento?: Record<string, number>;
   criadoEm: number;
 }
 
