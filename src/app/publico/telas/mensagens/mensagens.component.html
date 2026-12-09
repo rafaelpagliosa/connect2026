@@ -19,12 +19,12 @@
     <ng-container *ngIf="pessoaId && !naConversaDoArtista; else tituloLista">
       <div class="dm-quem">
         <span class="cf-avatar dm-av">
-          <img *ngIf="outra?.foto" [src]="outra?.foto" alt="">
-          <span *ngIf="!outra?.foto" class="cf-avatar-ini">{{ outra?.emoji || inicial(outraNome) }}</span>
+          <img *ngIf="outra?.foto || parceiroAberto?.foto" [src]="outra?.foto || parceiroAberto?.foto" alt="">
+          <span *ngIf="!outra?.foto && !parceiroAberto?.foto" class="cf-avatar-ini">{{ outra?.emoji || parceiroAberto?.emoji || inicial(outraNome) }}</span>
           <app-semaforo class="no-avatar" [codigo]="codigo" [pessoa]="pessoaId"></app-semaforo><app-online [codigo]="codigo" [pessoa]="pessoaId"></app-online>
         </span>
         <span class="dm-quem-texto">
-          <b>{{ outraNome }}</b>
+          <b>{{ outraNome }} <span *ngIf="parceiroAberto" class="dm-selo-artista dm-selo-parceiro"><ion-icon name="location"></ion-icon> Parceiro</span></b>
           <small>{{ outra?.mesa ? 'Mesa ' + outra?.mesa + ' · ' : '' }}Evento #{{ codigo }}</small>
         </span>
       </div>
@@ -54,6 +54,21 @@
       <span *ngIf="artistaNaoLidas" class="conversa-badge">{{ artistaNaoLidas }}</span>
     </button>
 
+    <!-- parceiros do evento: conversa fixa -->
+    <button type="button" *ngFor="let pc of parceiros" class="conversa conversa-artista" [class.nova]="conversaCom(pc.id)?.naoLidas" (click)="abrir(pc.id)">
+      <span class="cf-avatar">
+        <img *ngIf="pc.foto" [src]="pc.foto" alt="">
+        <span *ngIf="!pc.foto" class="cf-avatar-ini">{{ pc.emoji || inicial(pc.nome) }}</span>
+      </span>
+      <span class="conversa-texto">
+        <b>{{ pc.nome }} <span class="dm-selo-artista dm-selo-parceiro"><ion-icon name="location"></ion-icon> Parceiro</span></b>
+        <small *ngIf="conversaCom(pc.id) as cv">{{ cv.ultima.de === eu ? 'Você: ' : '' }}{{ cv.ultima.texto }} · {{ cv.ultima.criadoEm | tempo }}</small>
+        <small *ngIf="!conversaCom(pc.id)">Fale com o {{ pc.nome }} por aqui</small>
+      </span>
+      <span *ngIf="conversaCom(pc.id)?.naoLidas" class="conversa-badge">{{ conversaCom(pc.id)?.naoLidas }}</span>
+      <ion-icon *ngIf="!conversaCom(pc.id)?.naoLidas" name="pin" class="conversa-pin" aria-label="fixada"></ion-icon>
+    </button>
+
     <button type="button" *ngFor="let c of conversas" class="conversa" [class.nova]="c.naoLidas" (click)="abrir(c.pessoaId)">
       <span class="cf-avatar">
         <img *ngIf="c.foto" [src]="c.foto" alt="">
@@ -67,7 +82,7 @@
       <span *ngIf="c.naoLidas" class="conversa-badge">{{ c.naoLidas }}</span>
     </button>
 
-    <div *ngIf="!conversas.length && !doArtista.length" class="dm-vazio">
+    <div *ngIf="!conversas.length && !doArtista.length && !parceiros.length" class="dm-vazio">
       <span class="dm-vazio-icone"><ion-icon name="paper-plane-outline"></ion-icon></span>
       <b>Nenhuma conversa ainda</b>
       <span>Chama alguém do evento no privado. Também dá pra tocar no nome da pessoa nos recados, músicas e mesas.</span>
@@ -111,7 +126,9 @@
     <button type="button" class="cf-btn cf-btn--sm cf-btn--ghost" (click)="desbloquear()">Desbloquear</button>
   </div>
 
-  <form *ngIf="pessoaId && !naConversaDoArtista && !bloqueada" class="dm-escrever" (ngSubmit)="enviar()" autocomplete="off">
+  <p *ngIf="pessoaId" class="so-fim aviso-so-ver"><ion-icon name="flag-outline"></ion-icon> O evento acabou: a conversa fica aqui pra ler.</p>
+  <p *ngIf="parceiroAberto?.aceitaMensagens === false" class="dm-bloqueada"><span><ion-icon name="notifications-off-outline"></ion-icon> {{ outraNome }} não está recebendo mensagens agora.</span></p>
+  <form *ngIf="pessoaId && !naConversaDoArtista && !bloqueada && parceiroAberto?.aceitaMensagens !== false" class="dm-escrever so-aberto" (ngSubmit)="enviar()" autocomplete="off">
     <input name="texto" class="cf-field" [(ngModel)]="texto" placeholder="Mensagem…" maxlength="500" enterkeyhint="send">
     <button type="submit" class="dm-enviar" [disabled]="!texto.trim()" aria-label="Enviar"><ion-icon name="paper-plane"></ion-icon></button>
   </form>

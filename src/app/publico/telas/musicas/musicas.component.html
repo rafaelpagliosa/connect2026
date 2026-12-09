@@ -5,10 +5,11 @@
     <section class="cf-head cf-rise">
       <span class="cf-eyebrow"><ion-icon name="musical-notes"></ion-icon> Pedidos de música</span>
       <h1 class="cf-h1">Pedir música</h1>
-      <p class="cf-lead">Busque a música e toque em Pedir: vai direto pro {{ artista }}. Dê hype nos pedidos da galera.</p>
+      <p class="cf-lead so-aberto">Busque a música e toque em Pedir: vai direto pro {{ artista }}. Dê hype nos pedidos da galera.</p>
     </section>
 
-    <form class="busca cf-rise" style="--d: .06s" (ngSubmit)="buscar()" role="search">
+    <p class="so-fim aviso-so-ver"><ion-icon name="flag-outline"></ion-icon> O evento acabou: os pedidos ficam aqui pra ver, mas não dá mais pra pedir.</p>
+    <form class="busca cf-rise so-aberto" style="--d: .06s" (ngSubmit)="buscar()" role="search">
       <ion-icon class="busca-icon" name="search"></ion-icon>
       <input *ngIf="tipoBusca === 'musica'" type="search" name="consulta" class="cf-field busca-field"
         [(ngModel)]="consulta" (ngModelChange)="digitouBusca()" placeholder="Busque a música ou o artista"
@@ -18,7 +19,7 @@
       </button>
     </form>
 
-    <p class="como-pedir">
+    <p class="como-pedir so-aberto">
       <ion-icon name="create-outline"></ion-icon>
       <span>Não achou na busca?</span>
       <button type="button" class="link-digitar" (click)="abrirDigitar()">Pedir digitando o nome</button>
@@ -31,11 +32,11 @@
     </div>
 
     <!-- Resultados -->
-    <section *ngIf="!buscando && faixas.length > 0 && tipoBusca === 'musica'" class="resultados">
+    <section *ngIf="!buscando && faixas.length > 0 && tipoBusca === 'musica'" class="resultados so-aberto">
       <h2 class="cf-h2 resultados-titulo">Resultados <span>{{ faixas.length }}</span></h2>
 
       <!-- no topo: se a música certa não aparecer, já dá pra pedir com o nome digitado -->
-      <button type="button" class="pedir-digitado no-topo" (click)="pedirDigitado()">
+      <button type="button" class="pedir-digitado no-topo so-aberto" (click)="pedirDigitado()">
         <ion-icon name="create-outline"></ion-icon>
         <span>Não achou? Pedir “<b>{{ ultimaConsulta }}</b>” assim mesmo</span>
         <ion-icon name="add" class="mais"></ion-icon>
@@ -74,7 +75,7 @@
     <div *ngIf="!buscando && buscou && faixas.length === 0" class="estado">
       <ion-icon name="sad-outline" class="estado-icon"></ion-icon>
       Não achamos nada com “{{ ultimaConsulta }}”.
-      <button type="button" class="cf-btn cf-btn--sm" (click)="pedirDigitado()">
+      <button type="button" class="cf-btn cf-btn--sm so-aberto" (click)="pedirDigitado()">
         <ion-icon name="add"></ion-icon> Pedir “{{ ultimaConsulta }}” assim mesmo
       </button>
     </div>
@@ -83,7 +84,7 @@
     <section *ngIf="!buscando && !buscou" class="pedidos">
       <h2 class="cf-h2 pedidos-titulo">Pedidos da galera</h2>
       <app-skeleton *ngIf="!pronto" tipo="lista" [itens]="5"></app-skeleton>
-      <div *ngIf="pronto && pedidosGalera.length === 0" class="estado">Ninguém pediu ainda. Busca uma música aí em cima!</div>
+      <div *ngIf="pronto && pedidosGalera.length === 0" class="estado">Ninguém pediu ainda.<span class="so-aberto"> Busca uma música aí em cima!</span></div>
 
       <article *ngFor="let p of pedidosGalera; trackBy: trackPedido" class="cf-post pedido">
         <header class="cf-post-head">
@@ -103,7 +104,7 @@
           </div>
           <button *ngIf="souModerador && !p.meu && p.status === 'fila'" type="button" class="ped-moderar" (click)="moderarPedido(p)" aria-label="Moderar pedido">
             <ion-icon name="shield-checkmark-outline"></ion-icon></button>
-          <button *ngIf="p.status !== 'recusada'" type="button" class="hype" [class.on]="p.hypado" (click)="hype(p.id)"
+          <button *ngIf="p.status !== 'recusada'" type="button" class="hype so-trava" [class.on]="p.hypado" (click)="hype(p.id)"
             [attr.aria-pressed]="p.hypado" [attr.aria-label]="'Dar hype em ' + p.musica">
             <ion-icon [name]="p.hypado ? 'flame' : 'flame-outline'"></ion-icon>
             <small>{{ p.hypes }}</small>
@@ -114,7 +115,7 @@
   </main>
 
   <!-- Barra da lista -->
-  <button type="button" *ngIf="listaSelecionada.length > 0 && !modalAberto" class="lista-bar" (click)="abrirModal()">
+  <button type="button" *ngIf="listaSelecionada.length > 0 && !modalAberto" class="lista-bar so-aberto" (click)="abrirModal()">
     <span class="lista-count">{{ listaSelecionada.length }}</span>
     <span class="lista-text">Sua lista de pedidos</span>
     <span class="lista-ver">Ver <ion-icon name="chevron-up"></ion-icon></span>

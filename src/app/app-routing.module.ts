@@ -18,6 +18,11 @@ const routes: Routes = [
     path: 'eu',
     loadChildren: () => import('./site/site-meu-perfil.module').then(m => m.SiteMeuPerfilModule)
   },
+  // Quem a conta do público segue + avisos dos shows deles
+  {
+    path: 'seguindo',
+    loadChildren: () => import('./site/site-seguindo.module').then(m => m.SiteSeguindoModule)
+  },
   // Termos de uso e Política de privacidade
   {
     path: 'termos',

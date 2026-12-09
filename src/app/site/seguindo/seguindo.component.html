@@ -1,0 +1,112 @@
+<div class="cf-page seguindo">
+  <header class="topo">
+    <span></span>
+    <span class="topo-titulo">Seguindo</span>
+    <button type="button" class="topo-btn" (click)="trocarTema()" [attr.aria-label]="escuro ? 'Modo claro' : 'Modo escuro'">
+      <ion-icon [name]="escuro ? 'sunny-outline' : 'moon-outline'"></ion-icon>
+    </button>
+  </header>
+
+  <main class="cf-wrap conteudo">
+    <app-skeleton *ngIf="carregando" tipo="lista" [itens]="4"></app-skeleton>
+
+    <!-- ============================================================ sem conta -->
+    <section *ngIf="!carregando && !logado" class="sem-conta">
+      <ion-icon name="heart-circle-outline"></ion-icon>
+      <h1>Siga seus artistas</h1>
+      <p>Com uma conta você segue artistas e lugares e fica sabendo quando eles marcam show, quando é hoje e quando entram ao vivo.</p>
+      <button type="button" class="cf-btn cf-btn--block" (click)="entrar()">Entrar</button>
+      <button type="button" class="cf-btn cf-btn--ghost cf-btn--block" (click)="criar()">Criar conta</button>
+    </section>
+
+    <ng-container *ngIf="!carregando && logado">
+      <!-- abas -->
+      <nav class="abas" role="tablist" aria-label="Seguindo">
+        <button type="button" role="tab" class="aba" [class.on]="aba === 'avisos'" [attr.aria-selected]="aba === 'avisos'" (click)="aba = 'avisos'">
+          <ion-icon name="notifications-outline"></ion-icon> Avisos
+          <i *ngIf="novos.size" class="aba-qtd">{{ novos.size }}</i>
+        </button>
+        <button type="button" role="tab" class="aba" [class.on]="aba === 'contas'" [attr.aria-selected]="aba === 'contas'" (click)="aba = 'contas'">
+          <ion-icon name="people-outline"></ion-icon> Quem eu sigo
+          <i *ngIf="contas.length" class="aba-qtd neutro">{{ contas.length }}</i>
+        </button>
+      </nav>
+
+      <!-- ninguém seguido ainda -->
+      <section *ngIf="!contas.length" class="vazio">
+        <ion-icon name="heart-outline"></ion-icon>
+        <h2>Você ainda não segue ninguém</h2>
+        <p>Toque em <b>Seguir</b> no cartão do artista, no mapa de eventos. Os shows dele vão aparecer aqui.</p>
+        <button type="button" class="cf-btn cf-btn--sm" routerLink="/mapa"><ion-icon name="map-outline"></ion-icon> Achar no mapa</button>
+      </section>
+
+      <!-- ============================================================ AVISOS -->
+      <ng-container *ngIf="contas.length && aba === 'avisos'">
+        <p *ngIf="!avisos.length && !agenda.length" class="nada">
+          <ion-icon name="calendar-clear-outline"></ion-icon>
+          Nenhum show marcado por quem você segue. Assim que marcarem, avisamos aqui.
+        </p>
+
+        <section *ngIf="avisos.length" class="lista">
+          <button type="button" *ngFor="let a of avisos; trackBy: trackAviso" class="aviso" [ngClass]="a.tipo" [class.novo]="novos.has(a.id)"
+            (click)="abrirEvento(a.evento)">
+            <span class="av-foto">
+              <img *ngIf="a.conta.foto" [src]="a.conta.foto" alt="">
+              <span *ngIf="!a.conta.foto" class="ini">{{ a.conta.emoji || inicial(a.conta.nome) }}</span>
+              <i class="av-tag" aria-hidden="true">
+                <span *ngIf="a.tipo === 'aovivo'" class="cf-live-dot"></span>
+                <ion-icon *ngIf="a.tipo !== 'aovivo'" [name]="a.tipo === 'novo' ? 'sparkles' : 'calendar'"></ion-icon>
+              </i>
+            </span>
+            <span class="av-txt">
+              <b>{{ titulo(a) }}</b>
+              <small>{{ a.evento.titulo }}{{ a.evento.local ? ' · ' + a.evento.local : '' }}</small>
+              <small class="av-quando">{{ nomesTipo[a.evento.tipo] }} · {{ quando(a.evento) }}</small>
+            </span>
+            <span *ngIf="a.tipo === 'aovivo' || a.tipo === 'hoje'" class="av-entrar">Entrar</span>
+            <i *ngIf="novos.has(a.id)" class="ponto-novo" aria-label="Novo"></i>
+          </button>
+        </section>
+
+        <section *ngIf="agenda.length" class="lista">
+          <h2 class="secao"><ion-icon name="calendar-outline"></ion-icon> Próximos eventos</h2>
+          <button type="button" *ngFor="let e of agenda; trackBy: trackEv" class="ev" (click)="abrirEvento(e)">
+            <span class="ev-capa">
+              <img *ngIf="e.capa" [src]="e.capa" alt="">
+              <ion-icon *ngIf="!e.capa" name="musical-notes"></ion-icon>
+            </span>
+            <span class="ev-txt">
+              <b>{{ e.titulo }}</b>
+              <small>{{ donoDe(e)?.nome }}{{ e.local ? ' · ' + e.local : '' }}</small>
+              <small class="av-quando">{{ quando(e) }}</small>
+            </span>
+            <ion-icon class="ev-seta" name="chevron-forward"></ion-icon>
+          </button>
+        </section>
+      </ng-container>
+
+      <!-- ============================================================ QUEM EU SIGO -->
+      <section *ngIf="contas.length && aba === 'contas'" class="lista">
+        <div *ngFor="let c of contas; trackBy: trackConta" class="conta">
+          <span class="av-foto">
+            <img *ngIf="c.foto" [src]="c.foto" alt="">
+            <span *ngIf="!c.foto" class="ini">{{ c.emoji || inicial(c.nome) }}</span>
+          </span>
+          <span class="av-txt">
+            <b>{{ c.nome }}</b>
+            <small>{{ c.handle ? '@' + c.handle + ' · ' : '' }}{{ papel(c) }}</small>
+            <ng-container *ngIf="proximoDe(c) as p; else semShow">
+              <button type="button" class="prox" (click)="abrirEvento(p)"><ion-icon name="calendar-outline"></ion-icon> {{ quando(p) }} · {{ p.titulo }}</button>
+            </ng-container>
+            <ng-template #semShow><small class="av-quando">Sem evento marcado</small></ng-template>
+          </span>
+          <button type="button" class="seguir" [class.on]="sigo(c)" (click)="alternarSeguir(c)" [attr.aria-pressed]="sigo(c)">
+            {{ sigo(c) ? 'Seguindo' : 'Seguir' }}
+          </button>
+        </div>
+      </section>
+    </ng-container>
+  </main>
+
+  <app-menu-conta></app-menu-conta>
+</div>

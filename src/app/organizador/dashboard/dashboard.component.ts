@@ -3,7 +3,7 @@ import { Router } from '@angular/router';
 import { Subscription } from 'rxjs';
 
 import { BackendService } from '../../core/backend.service';
-import { Conta, Evento, NOMES_TIPO, dataEvento, situacaoEvento } from '../../core/modelos';
+import { Conta, Evento, NOMES_TIPO, Publicacao, dataEvento, situacaoEvento } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
 
 interface LinhaEvento {
@@ -23,13 +23,15 @@ interface Fa {
   melhorQtd: number;
 }
 
-interface Barra { rotulo: string; valor: number; icone?: string; sub?: string; }
+interface Barra { rotulo: string; valor: number; icone?: string; sub?: string; imagem?: string; }
 
 type Periodo = '30' | '90' | 'tudo';
 
 /**
- * /conta/dashboard — números do artista: público, interações, fãs mais
- * engajados, músicas mais pedidas e o desempenho de cada evento.
+ * /conta/dashboard — PRIMEIRA tela de quem organiza (artista, palestrante,
+ * comediante e parceiro): público, interações, fãs mais engajados, músicas
+ * mais pedidas e o desempenho de cada evento. O parceiro vê os eventos em
+ * que é parceiro.
  */
 @Component({
     selector: 'app-dashboard',
@@ -74,6 +76,19 @@ export class DashboardComponent implements OnInit, OnDestroy {
   musicas: Barra[] = [];
   maxMusica = 1;
 
+  // ---- parceiro: o que importa é gente e visualização do que ele posta
+  /** Curtidas de cada publicação (promoções nos eventos + publicações do perfil). */
+  pubsParceiro: Barra[] = [];
+  maxPub = 1;
+  /** Visualizações de cada story no ar. */
+  storiesParceiro: Barra[] = [];
+  maxStory = 1;
+  /** Pessoas diferentes que viram um story ou curtiram uma publicação. */
+  alcancados = 0;
+  /** Parceiro: pessoas diferentes que entraram nos eventos dele. */
+  pessoasUnicas = 0;
+  seguidores = 0;
+
   private sub?: Subscription;
 
   ngOnInit(): void {
@@ -98,8 +113,12 @@ export class DashboardComponent implements OnInit, OnDestroy {
     this.router.navigate(['/conta/evento', e.codigo]);
   }
 
+  get ehParceiro(): boolean {
+    return this.sessao.conta?.papel === 'parceiro';
+  }
+
   criar(): void {
-    this.router.navigate(['/conta/evento-novo']);
+    this.router.navigate([this.ehParceiro ? '/conta/nova' : '/conta/evento-novo']);
   }
 
   /** Altura (%) da barra no gráfico; nunca some de vez. */
@@ -135,7 +154,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
     if (!this.conta) return;
     const contaId = this.conta.id;
 
-    const eventos = this.backend.eventosDaConta(contaId).filter(e => e.donoId === contaId && this.noPeriodo(e));
+    // artista: os eventos que ele criou · parceiro (bar/casa): os eventos em que ele é parceiro
+    const eventos = this.backend.eventosDaConta(contaId)
+      .filter(e => (this.ehParceiro ? e.parceiros.includes(contaId) : e.donoId === contaId) && this.noPeriodo(e));
     const fas = new Map<string, Fa>();
     const origens = new Map<string, Barra>();
     const musicas = new Map<string, Barra>();
@@ -184,6 +205,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       };
     });
 
+    this.pessoasUnicas = new Set(eventos.flatMap(e => this.backend.participantes(e.codigo).map(p => p.id))).size;
+    this.seguidores = this.backend.totalSeguidores(contaId);
     this.totalEventos = this.linhas.length;
     this.aoVivo = this.linhas.filter(l => l.noAr).length;
     this.publico = this.linhas.reduce((a, l) => a + l.publico, 0);
@@ -209,5 +232,31 @@ export class DashboardComponent implements OnInit, OnDestroy {
     const stories = this.backend.stories(contaId);
     this.storiesAtivos = stories.length;
     this.vistosStories = stories.reduce((a, s) => a + s.vistos.length, 0);
+
+    if (this.ehParceiro) {
+      const minhas = new Map<string, Publicacao>();
+      for (const p of pubs) minhas.set(p.id, p);
+      for (const e of eventos) for (const p of this.backend.publicacoes(e.codigo)) if (p.autorId === contaId) minhas.set(p.id, p);
+      const todas = [...minhas.values()];
+      this.publicacoesPerfil = todas.length;
+      this.curtidasPerfil = todas.reduce((a, p) => a + p.curtidas.length, 0);
+      this.pubsParceiro = todas
+        .map(p => ({ rotulo: this.resumo(p.texto, p.imagem ? 'Publicação com foto' : 'Publicação'), sub: this.quandoFoi(p.criadoEm), valor: p.curtidas.length, imagem: p.imagem }))
+        .sort((a, b) => b.valor - a.valor).slice(0, 6);
+      this.maxPub = Math.max(1, ...this.pubsParceiro.map(b => b.valor));
+      this.storiesParceiro = [...stories].reverse()
+        .map(st => ({ rotulo: this.resumo(st.texto || '', 'Story'), sub: this.quandoFoi(st.criadoEm), valor: st.vistos.length, imagem: st.imagem || undefined }));
+      this.maxStory = Math.max(1, ...this.storiesParceiro.map(b => b.valor));
+      this.alcancados = new Set([...todas.flatMap(p => p.curtidas), ...stories.flatMap(st => st.vistos)]).size;
+    }
+  }
+
+  private resumo(texto: string, padrao: string): string {
+    const t = (texto || '').trim().replace(/\s+/g, ' ');
+    return t ? (t.length > 38 ? t.slice(0, 36) + '…' : t) : padrao;
+  }
+
+  private quandoFoi(ms: number): string {
+    return new Date(ms).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short' });
   }
 }

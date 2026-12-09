@@ -212,7 +212,7 @@ export class CompletarComponent {
     try {
       await this.backend.salvarCadastro(dados);
       this.envio.enviado(this.editando ? 'Dados atualizados' : 'Cadastro completo!', { sub: this.editando ? undefined : 'Bem-vindo ao CONNECT', icone: 'checkmark-done' });
-      this.router.navigateByUrl(this.editando ? '/conta/perfil' : '/conta', { replaceUrl: true });
+      this.router.navigateByUrl(this.editando ? '/conta/perfil' : '/conta/dashboard', { replaceUrl: true });
     } catch (e: any) {
       this.erro = e.message;
     } finally {

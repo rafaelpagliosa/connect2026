@@ -22,7 +22,7 @@ import { SessaoService } from '../../core/sessao.service';
         <span class="pm-grip" aria-hidden="true"></span>
         <header class="pm-topo">
           <span class="pm-escudo"><ion-icon name="shield-checkmark"></ion-icon></span>
-          <span><b>Moderação do evento</b><small>{{ souDono ? 'Você é o organizador' : 'Você é moderador(a) deste evento' }}</small></span>
+          <span><b>Moderação do evento</b><small>{{ souDono ? 'Você é o organizador' : souParceiro ? 'Você é parceiro: modera o evento' : 'Você é moderador(a) deste evento' }}</small></span>
           <button type="button" class="pm-x" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
         </header>
 
@@ -81,7 +81,7 @@ import { SessaoService } from '../../core/sessao.service';
             <li><ion-icon name="flag-outline"></ion-icon> Coisa grave (ameaça, menor de idade, golpe)? Apague e use “Denunciar”, que vai pra equipe do CONNECT.</li>
           </ul>
 
-          <button *ngIf="!souDono" type="button" class="cf-btn cf-btn--ghost cf-btn--block pm-sair" (click)="sairDoCargo()">
+          <button *ngIf="!souDono && !souParceiro" type="button" class="cf-btn cf-btn--ghost cf-btn--block pm-sair" (click)="sairDoCargo()">
             <ion-icon name="log-out-outline"></ion-icon> Deixar de ser moderador
           </button>
         </div>
@@ -154,6 +154,8 @@ export class PainelModeradorComponent implements OnInit, OnDestroy {
 
   get eu(): string { return this.sessao.pessoaId; }
   get souDono(): boolean { return this.backend.evento(this.codigo)?.donoId === this.eu; }
+  /** Parceiro do evento: modera sempre (não tem cargo pra sair). */
+  get souParceiro(): boolean { return !!this.backend.evento(this.codigo)?.parceiros.includes(this.eu as string); }
 
   ngOnInit(): void {
     this.sub = this.backend.aoVivo(() => 0).subscribe(() => this.atualizar());

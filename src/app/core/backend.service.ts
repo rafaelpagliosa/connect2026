@@ -5,7 +5,7 @@ import { map } from 'rxjs/operators';
 
 import {
   CadastroCompleto, Conta, Db, Enquete, Evento, Mensagem, Papel, Participante, Pedido, Presente, Publicacao, Reacao, Recado, DURACAO_STORY_MS, FotoEvento, PerguntaRapida, Sorteio, Story, StatusPedido, Tema, TipoEvento, novoId, MensagemPrivada, ChamadoGarcom, StatusChamado, AlvoReacao, EstiloStory, Recurso, Semaforo, recursoLigado, PerfilSalvo,
-  MensagemArtista, MensagemEquipe, AcaoModeracao, TipoModeravel } from './modelos';
+  MensagemArtista, MensagemEquipe, AcaoModeracao, TipoModeravel, ConfigTelao } from './modelos';
 import { VERSAO_DB, criarSeed } from './seed';
 import { Capacitor } from '@capacitor/core';
 import { EnvioService } from './envio.service';
@@ -326,6 +326,7 @@ export class BackendService {
         id: r.id, nome: r.nome, papel: r.papel, handle: r.handle, bio: r.bio || '',
         foto: r.foto || undefined, emoji: r.emoji || undefined, redes: r.redes || {},
         videoTelao: r.video_telao || undefined,
+        aceitaMensagens: r.aceita_mensagens !== false,
         email: r.id === this.supabase.contaId ? meuEmail : '', senha: '',
         criadoEm: Date.parse(r.criado_em),
       });
@@ -341,6 +342,7 @@ export class BackendService {
         donoId: r.dono_id, parceiros: parceiros.get(r.codigo) || [], aoVivo: r.ao_vivo, criadoEm: Date.parse(r.criado_em),
         encerradoEm: r.encerrado_em ? Date.parse(r.encerrado_em) : undefined,
         recursos: r.recursos && Object.keys(r.recursos).length ? r.recursos : undefined,
+        telao: r.telao && Object.keys(r.telao).length ? r.telao : undefined,
       });
     }
     this.zone.run(() => {
@@ -459,6 +461,22 @@ export class BackendService {
       else if (fotoAntiga !== foto) await this.supabase.apagarImagem(fotoAntiga);
       await this.buscarContasEventos();
     })();
+  }
+
+  /** Parceiro liga/desliga as mensagens do público no privado. */
+  async definirAceitaMensagens(contaId: string, aceita: boolean): Promise<void> {
+    const conta = this.conta(contaId);
+    if (!conta) return;
+    const antes = conta.aceitaMensagens;
+    conta.aceitaMensagens = aceita;
+    this.mudou$.next();
+    if (!this.contasNoSupabase) { this.salvar(); return; }
+    const { error } = await this.supabase.cliente.from('perfis').update({ aceita_mensagens: aceita }).eq('id', contaId);
+    if (error) {
+      conta.aceitaMensagens = antes;
+      this.mudou$.next();
+      throw new Error(/aceita_mensagens|column|schema cache/i.test(error.message) ? 'Falta rodar o script supabase/040 no banco.' : error.message);
+    }
   }
 
   // ------------------------------------------------------------ vídeo do telão
@@ -600,6 +618,21 @@ export class BackendService {
         ? 'Rode o script 019 no Supabase pra poder escolher os recursos do evento.' : error.message);
     }
     await this.buscarContasEventos();
+  }
+
+  /** Dono personaliza o telão do evento (o telão aberto muda na hora). */
+  async salvarTelao(codigo: string, telao: ConfigTelao): Promise<void> {
+    const ev = this.evento(codigo) || this.erro('Evento não encontrado.');
+    const antes = ev.telao;
+    ev.telao = { ...telao };
+    this.mudou$.next();
+    if (!this.contasNoSupabase) { this.salvar(); return; }
+    const { error } = await this.supabase.cliente.from('eventos').update({ telao }).eq('codigo', codigo);
+    if (error) {
+      ev.telao = antes;
+      this.mudou$.next();
+      this.erro(/telao|schema cache|column/i.test(error.message) ? 'Falta rodar o script supabase/041 no banco.' : error.message);
+    }
   }
 
   /** Adiciona parceiro pelo e-mail (assíncrono no Supabase). */

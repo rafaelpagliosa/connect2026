@@ -128,7 +128,7 @@ export class EntrarComponent {
     try {
       const conta = await this.backend.entrarConta(this.email, this.senha);
       this.sessao.entrar(conta);
-      this.router.navigateByUrl('/conta', { replaceUrl: true }); // o login não fica no histórico
+      this.router.navigateByUrl('/conta/dashboard', { replaceUrl: true }); // o login não fica no histórico
     } catch (e: any) {
       this.erro = e.message;
     } finally {
@@ -173,7 +173,7 @@ export class EntrarComponent {
         nome: this.nome, email: this.email, senha: this.senha, papel: this.papel, handle: this.handle,
       });
       this.sessao.entrar(conta);
-      this.router.navigateByUrl('/conta', { replaceUrl: true }); // o login não fica no histórico
+      this.router.navigateByUrl('/conta/dashboard', { replaceUrl: true }); // o login não fica no histórico
     } catch (e: any) {
       this.erro = e.message;
     } finally {

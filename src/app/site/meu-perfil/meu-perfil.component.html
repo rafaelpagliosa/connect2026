@@ -58,12 +58,6 @@
         </div>
       </section>
 
-      <!-- sua conta -->
-      <section class="conta-card">
-        <span class="conta-ic"><ion-icon name="person-circle-outline"></ion-icon></span>
-        <span class="conta-txt"><small><span class="ponto-on"></span> Conectado</small><b>{{ perfil?.handle ? '@' + perfil?.handle : email }}</b></span>
-        <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="sair()">Sair</button>
-      </section>
 
       <!-- histórico -->
       <section class="historico">
@@ -107,9 +101,6 @@
           <ion-icon name="document-text-outline"></ion-icon><span>Termos e privacidade</span>
           <ion-icon class="seta" name="open-outline"></ion-icon>
         </a>
-        <button type="button" class="opcao danger" (click)="sair()">
-          <ion-icon name="log-out-outline"></ion-icon><span>Sair da conta</span>
-        </button>
       </section>
     </ng-container>
 
@@ -207,18 +198,9 @@
     </ng-container>
   </main>
 
-  <!-- menu de baixo (fora de evento) -->
-  <nav class="tabbar" aria-label="Navegação">
-    <button type="button" class="tab" routerLink="/" aria-label="Início"><ion-icon name="home-outline"></ion-icon></button>
-    <button type="button" class="tab" routerLink="/mapa" aria-label="Eventos no mapa"><ion-icon name="map-outline"></ion-icon></button>
-    <button type="button" class="tab" routerLink="/evento" aria-label="Entrar no evento"><ion-icon name="qr-code-outline"></ion-icon></button>
-    <button type="button" class="tab active" (click)="tela = 'perfil'" aria-label="Seu perfil" aria-current="page">
-      <span class="tab-avatar">
-        <img *ngIf="perfil?.foto" [src]="perfil?.foto" alt="">
-        <span *ngIf="!perfil?.foto" [class.emoji]="perfil?.emoji">{{ perfil?.emoji || inicial }}</span>
-      </span>
-    </button>
-  </nav>
+  <!-- menu de baixo (conta logada) -->
+  <app-menu-conta></app-menu-conta>
+
 </div>
 
 <!-- editar perfil -->

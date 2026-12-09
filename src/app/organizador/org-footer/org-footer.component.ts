@@ -40,7 +40,7 @@ export class OrgFooterComponent {
 
   ir(rota: string): void {
     // aba → aba não empilha; o voltar de qualquer aba leva pra Meus eventos
-    this.nav.aba(rota, '/conta');
+    this.nav.aba(rota, '/conta/dashboard');
   }
 
   inicial(): string {

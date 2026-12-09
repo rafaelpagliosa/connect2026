@@ -43,7 +43,8 @@
   </div>
 
   <!-- campo de mensagem, travado acima da barra -->
-  <form class="composer" (ngSubmit)="enviar()" autocomplete="off">
+  <p class="so-fim aviso-so-ver"><ion-icon name="flag-outline"></ion-icon> O evento acabou: dá pra ver tudo, mas não dá mais pra mandar.</p>
+  <form class="composer so-aberto" (ngSubmit)="enviar()" autocomplete="off">
     <!-- fileira de emojis (abre no coração) -->
     <div *ngIf="reagindo" class="reacoes-barra" role="toolbar" aria-label="Reagir">
       <button type="button" *ngFor="let e of emojisReacao" class="reacao-btn" (click)="reagir(e)" [attr.aria-label]="'Reagir com ' + e">{{ e }}</button>

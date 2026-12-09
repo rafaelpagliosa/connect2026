@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../core/backend.service';
-import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
 import {
   AdesivoStory, CORES_TEXTO_STORY, EMOJIS_STORY, PosStory, Conta, EstiloStory, Evento, FILTROS_STORY, FONTES_STORY, FUNDOS_STORY, FiltroStory, FonteStory,
@@ -35,7 +34,6 @@ export class NovaComponent implements OnInit {
   /** O que está criando: publicação (feed/perfil) ou story (24h). */
   modo: 'publicacao' | 'story' = 'publicacao';
 
-  readonly exemplos = IMAGENS_EXEMPLO;
 
   conta?: Conta;
   imagem?: string;
@@ -173,7 +171,7 @@ export class NovaComponent implements OnInit {
   ionViewWillEnter(): void {
     this.modo = this.route.snapshot.queryParamMap.get('tipo') === 'story' ? 'story' : 'publicacao';
     this.texto = '';
-    this.imagem = this.modo === 'story' ? this.exemplos[0].url : undefined;
+    this.imagem = undefined; // story começa no fundo colorido (sem imagem pronta)
     this.estilo = this.estiloPadrao();
     this.sel = undefined;
     this.aba = 'fundo';
@@ -182,7 +180,6 @@ export class NovaComponent implements OnInit {
 
   trocarModo(m: 'publicacao' | 'story'): void {
     this.modo = m;
-    if (m === 'story' && !this.imagem) this.imagem = this.exemplos[0].url;
   }
 
   async publicarStory(): Promise<void> {
@@ -199,7 +196,9 @@ export class NovaComponent implements OnInit {
       return;
     }
     this.envio.enviado('Story no ar por 24h', { sub: 'Aparece nos stories dos seus eventos', icone: 'add-circle' });
-    this.router.navigateByUrl('/conta/perfil');
+    // veio de dentro de um evento (início do parceiro): volta pra lá
+    const volta = this.route.snapshot.queryParamMap.get('volta');
+    this.router.navigateByUrl(volta && /^\/conta\/evento\/[\w-]+$/.test(volta) ? volta : '/conta/perfil');
   }
 
   get ehParceiro(): boolean {

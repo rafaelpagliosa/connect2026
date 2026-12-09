@@ -34,6 +34,8 @@ export interface Conta {
   redes?: Redes;
   /** Vídeo curto (loop, sem som) que vira o fundo do telão nos eventos do artista. */
   videoTelao?: string;
+  /** Parceiro: aceita mensagens do público no privado (padrão: sim). */
+  aceitaMensagens?: boolean;
   criadoEm: number;
 }
 
@@ -56,6 +58,45 @@ export interface Evento {
   criadoEm: number;
   /** Recursos que o dono desligou ({ recados: false }). O que não está aqui = ligado. */
   recursos?: Partial<Record<Recurso, boolean>>;
+  /** Como o telão aparece (o que não estiver aqui usa o padrão). */
+  telao?: ConfigTelao;
+}
+
+/** O que aparece no telão do evento (o artista personaliza no painel). */
+export interface ConfigTelao {
+  /** Fundo: vídeo do artista (se tiver), fotos da galera passando ou só a capa. */
+  fundo?: 'video' | 'fotos' | 'capa';
+  /** De tempos em tempos o álbum de fotos da galera ocupa a tela. */
+  album?: boolean;
+  /** Foto nova aparece em destaque assim que chega. */
+  fotoNova?: boolean;
+  /** Recados (show) ou o que está rolando (palestra/humor) num canto da tela. */
+  aoVivo?: boolean;
+  canto?: 'direita' | 'esquerda';
+  /** Show: música tocando agora + as próximas da fila. */
+  musica?: boolean;
+  /** Presente chegando: fogos + o presente em destaque. */
+  presentes?: boolean;
+  /** Reações da galera viram emojis subindo. */
+  reacoes?: boolean;
+  /** QR pra galera entrar (canto de baixo). */
+  qr?: boolean;
+}
+
+/** Config do telão com os padrões preenchidos. */
+export function configTelao(ev: Evento | undefined | null): Required<ConfigTelao> {
+  const t = ev?.telao || {};
+  return {
+    fundo: t.fundo || 'video',
+    album: t.album !== false,
+    fotoNova: t.fotoNova !== false,
+    aoVivo: t.aoVivo ?? ev?.tipo !== 'show',   // no show o padrão era o telão só do artista
+    canto: t.canto || 'direita',
+    musica: t.musica === true,
+    presentes: t.presentes !== false,
+    reacoes: t.reacoes !== false,
+    qr: t.qr !== false,
+  };
 }
 
 /** Recursos do evento que o dono pode ligar/desligar. */

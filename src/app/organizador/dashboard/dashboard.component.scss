@@ -185,7 +185,7 @@
   width: 100%;
   max-width: 36px;
   border-radius: 4px 4px 0 0;
-  background: var(--cf-grad);
+  background: var(--cf-primary);
   transition: height .6s var(--cf-ease), filter .15s;
 
   &.vivo { box-shadow: 0 0 0 2px var(--cf-surface), 0 0 0 3px var(--cf-hot); }
@@ -256,6 +256,16 @@
   ion-icon { flex-shrink: 0; color: var(--cf-muted); }
 }
 
+// miniatura do story / da publicação (parceiro)
+.b-mini {
+  flex-shrink: 0;
+  width: 34px;
+  height: 34px;
+  border-radius: 8px;
+  object-fit: cover;
+  background: var(--cf-surface-2);
+}
+
 .b-dupla {
   display: flex;
   flex-direction: column;
@@ -274,7 +284,7 @@
   border-radius: 4px;
   background: var(--cf-surface-2);
 
-  i { display: block; height: 100%; border-radius: 4px; background: var(--cf-grad); transition: width .6s var(--cf-ease); }
+  i { display: block; height: 100%; border-radius: 4px; background: var(--cf-primary); transition: width .6s var(--cf-ease); }
 }
 
 // ------------------------------------------------------------ fãs
@@ -409,6 +419,8 @@
 // ------------------------------------------------------------ PC
 @media (min-width: 1024px) {
   .kpis { grid-template-columns: repeat(5, 1fr); }
+  .kpis.parceiro { grid-template-columns: repeat(4, 1fr); }
+  .kpis.parceiro .kpi.destaque { grid-column: span 2; b { font-size: 34px; } }
   .kpi.destaque { grid-column: auto; b { font-size: 28px; } }
   .grade { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .card.largo { grid-column: 1 / -1; }

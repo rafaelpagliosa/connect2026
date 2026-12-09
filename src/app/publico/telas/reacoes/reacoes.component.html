@@ -21,7 +21,8 @@
     </section>
 
     <!-- Botões -->
-    <section class="botoes">
+    <p class="so-fim aviso-so-ver"><ion-icon name="flag-outline"></ion-icon> O evento acabou: as reações ficaram registradas aqui.</p>
+    <section class="botoes so-aberto">
       <button type="button" *ngFor="let b of botoes" class="reacao" (click)="reagir(b.emoji)"
         [attr.aria-label]="b.nome">
         <span class="reacao-emoji">{{ b.emoji }}</span>

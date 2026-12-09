@@ -1307,3 +1307,70 @@
 
 // vídeo: no palestra/humor a coluna "Ao vivo" sobe e libera o canto
 .telao.tem-video:not(.modo-show) .lateral { align-self: start; }
+
+// ================================================================ personalizado pelo artista
+// recados/ao vivo no canto (show agora pode ter) · em qual lado · sem a coluna
+.telao.modo-show.com-lateral .palco { grid-template-columns: 1fr 27vw; }
+.telao.sem-lateral .palco { grid-template-columns: 1fr; }
+.telao.com-lateral.lateral-esq .palco { grid-template-columns: 27vw 1fr; }
+.telao.com-lateral.lateral-esq .lateral { order: -1; padding-bottom: 0; }
+.telao.tem-video.com-lateral.lateral-esq .palco { grid-template-columns: auto 1fr; }
+// recados à esquerda: o artista fica do lado do QR (direita) e sobe pra não ficar embaixo dele
+.telao.com-lateral.lateral-esq:not(.sem-qr) .artista { padding-bottom: 24vh; }
+.telao.sem-qr .lateral { padding-bottom: 0; }
+
+// música tocando agora + próximas (show)
+.musica-telao {
+  align-self: flex-start;
+  width: min(46vw, 820px);
+  display: flex;
+  flex-direction: column;
+  gap: 1.4vh;
+  padding: 2vh 1.6vw;
+  border: 1px solid rgba(255, 255, 255, .14);
+  border-radius: 2vh;
+  background: rgba(5, 5, 10, .55);
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  color: #fff;
+}
+
+.mt-agora { display: flex; align-items: center; gap: 1.2vw; }
+
+.mt-ic {
+  flex-shrink: 0;
+  width: 6.4vh;
+  height: 6.4vh;
+  display: grid;
+  place-items: center;
+  border-radius: 1.6vh;
+  background: var(--cf-grad);
+  color: #0B0B0F;
+  font-size: 3.4vh;
+}
+
+.mt-txt {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+
+  small { font-size: 1.5vh; font-weight: 800; letter-spacing: .14em; color: rgba(255, 255, 255, .7); }
+  b { font-size: 3.6vh; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  span { font-size: 1.9vh; color: rgba(255, 255, 255, .75); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+}
+
+.mt-fila {
+  margin: 0;
+  padding: 1.2vh 0 0;
+  list-style: none;
+  border-top: 1px solid rgba(255, 255, 255, .12);
+  display: flex;
+  flex-direction: column;
+  gap: .9vh;
+
+  li { display: flex; align-items: center; gap: 1vw; font-size: 2vh; }
+}
+
+.mt-pos { width: 3.2vh; height: 3.2vh; flex-shrink: 0; display: grid; place-items: center; border-radius: 50%; background: rgba(255, 255, 255, .12); font-weight: 800; font-size: 1.6vh; }
+.mt-nome { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: rgba(255, 255, 255, .75); b { color: #fff; } }
+.mt-hype { flex-shrink: 0; display: inline-flex; align-items: center; gap: .3vw; color: #FF9A3D; font-weight: 800; }

@@ -53,6 +53,14 @@ export class ComentariosComponent implements OnInit, OnDestroy {
   /** Recado aberto nas ações de moderação. */
   moderando: AlvoModeracao | null = null;
 
+  /** Recado do artista ou de um parceiro: mostra isso no lugar da mesa. */
+  papelEquipe(id: string): string {
+    const ev = this.backend.evento(this.idEvento);
+    if (!ev) return '';
+    if (id === ev.donoId) return 'Artista';
+    return ev.parceiros.includes(id) ? 'Parceiro' : '';
+  }
+
   /** Eu modero esse evento? (moderador escolhido pelo artista) */
   get souModerador(): boolean {
     return this.backend.souModerador(String(this.idEvento));

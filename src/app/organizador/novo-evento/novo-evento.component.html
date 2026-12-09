@@ -19,10 +19,6 @@
       </label>
     </div>
 
-    <div class="capas" appSetas>
-      <button type="button" *ngFor="let c of capas" class="capa-op" [class.on]="capa === c.url" (click)="capa = c.url"
-        [attr.aria-label]="'Capa ' + c.nome"><img [src]="c.url" alt=""></button>
-    </div>
 
     <form class="org-form" (ngSubmit)="criar()" autocomplete="off">
       <span class="cf-label">Tipo de evento</span>

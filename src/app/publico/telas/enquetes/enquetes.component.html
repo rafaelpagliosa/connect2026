@@ -26,7 +26,7 @@
         <h2 class="pergunta">{{ e.pergunta }}</h2>
 
         <div class="opcoes">
-          <button type="button" *ngFor="let o of e.opcoes" class="opcao" [class.minha]="meuVoto(e) === o.id"
+          <button type="button" *ngFor="let o of e.opcoes" class="opcao so-trava" [class.minha]="meuVoto(e) === o.id"
             [class.resultado]="mostraResultado(e)" [class.vence]="mostraResultado(e) && vencedora(e, o.id)"
             [disabled]="!e.aberta" (click)="votar(e, o.id)" [attr.aria-pressed]="meuVoto(e) === o.id">
             <span class="barra" [style.width.%]="mostraResultado(e) ? pct(e, o.id) : 0"></span>

@@ -141,7 +141,7 @@
         </span>
       </span>
 
-      <button *ngIf="perfil.mesa && garcomAtivo" type="button" class="mc-garcom" (click)="$event.stopPropagation(); roteamento('mesas')"
+      <button *ngIf="perfil.mesa && garcomAtivo" type="button" class="mc-garcom so-aberto" (click)="$event.stopPropagation(); roteamento('mesas')"
         aria-label="Chamar o garçom">
         <ion-icon name="restaurant-outline"></ion-icon><span>Garçom</span>
       </button>
@@ -203,7 +203,7 @@
               <span class="top-title">{{ p.musica }}</span>
               <span class="top-artist">{{ p.artista }} · pedida por {{ p.nome }}</span>
             </div>
-            <button type="button" class="like" [class.on]="hypei(p)" (click)="hype(p)" [attr.aria-pressed]="hypei(p)"
+            <button type="button" class="like so-trava" [class.on]="hypei(p)" (click)="hype(p)" [attr.aria-pressed]="hypei(p)"
               [attr.aria-label]="'Hype em ' + p.musica">
               <ion-icon [name]="hypei(p) ? 'flame' : 'flame-outline'"></ion-icon>
               <small>{{ p.hypes.length }}</small>
@@ -248,7 +248,7 @@
 
       <div class="cf-post-body sorteio-acao">
         <ng-container *ngIf="sorteio.status === 'aberto'">
-          <button *ngIf="!participando" type="button" class="cf-btn cf-btn--block" (click)="participar()">
+          <button *ngIf="!participando" type="button" class="cf-btn cf-btn--block so-aberto" (click)="participar()">
             <ion-icon name="ticket"></ion-icon> Participar do sorteio
           </button>
           <span *ngIf="participando" class="sorteio-ok"><ion-icon name="checkmark-circle"></ion-icon> Você está concorrendo. Boa sorte!</span>

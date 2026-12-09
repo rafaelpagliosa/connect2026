@@ -3,6 +3,8 @@
     <header class="lt-topo">
       <span class="lt-ic"><ion-icon name="document-text"></ion-icon></span>
       <span class="lt-quem"><b>{{ musica }}</b><small>{{ artista }}</small></span>
+      <a class="lt-btn lt-cifra" [href]="linkCifra" target="_blank" rel="noopener" title="Abrir a cifra no Cifra Club (nova aba)"
+        aria-label="Ver cifra no Cifra Club"><ion-icon name="musical-notes"></ion-icon>Cifra</a>
       <button type="button" class="lt-btn" (click)="tamanho = tamanho > 14 ? tamanho - 2 : tamanho" aria-label="Diminuir letra">A-</button>
       <button type="button" class="lt-btn" (click)="tamanho = tamanho < 30 ? tamanho + 2 : tamanho" aria-label="Aumentar letra">A+</button>
       <button type="button" class="lt-btn" (click)="fechar.emit()" aria-label="Fechar"><ion-icon name="close"></ion-icon></button>
@@ -15,6 +17,7 @@
         <ion-icon name="sad-outline"></ion-icon>
         <span>Não achamos a letra dessa.</span>
         <a class="cf-btn cf-btn--sm" [href]="linkBusca" target="_blank" rel="noopener">Procurar na internet</a>
+        <a class="cf-btn cf-btn--sm cf-btn--ghost" [href]="linkCifra" target="_blank" rel="noopener"><ion-icon name="musical-notes"></ion-icon> Ver cifra</a>
       </div>
 
       <!-- sincronizada: cada verso com o tempo -->

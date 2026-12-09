@@ -17,6 +17,11 @@ export class LetraComponent implements OnInit, OnDestroy {
   @Input() artista = '';
   @Output() fechar = new EventEmitter<void>();
 
+  /** Busca da cifra no Cifra Club (abre o site deles; não copiamos a cifra). */
+  get linkCifra(): string {
+    return 'https://www.cifraclub.com.br/?q=' + encodeURIComponent(`${this.musica} ${this.artista}`.trim());
+  }
+
   carregando = true;
   letra: Letra | null = null;
   tamanho = 18;

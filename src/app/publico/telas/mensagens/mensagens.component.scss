@@ -461,3 +461,7 @@
   color: var(--cf-muted);
   text-align: center;
 }
+
+// parceiro (o bar/a casa) — conversa fixa no topo
+.dm-selo-parceiro { background: linear-gradient(135deg, #FF9A3D, #FF3D7F) !important; color: #fff !important; }
+.conversa-pin { flex-shrink: 0; color: var(--cf-muted); font-size: 15px; transform: rotate(45deg); }

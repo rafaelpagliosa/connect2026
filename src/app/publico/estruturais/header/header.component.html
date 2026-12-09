@@ -86,4 +86,4 @@
 </div>
 
 <!-- Resposta rápida (Sim/Não) abre sozinha em qualquer tela da palestra/humor -->
-<app-resposta-rapida *ngIf="!isInicioRoute && idEvento && tipo && tipo !== 'show'" [codigo]="idEvento"></app-resposta-rapida>
+<app-resposta-rapida *ngIf="!isInicioRoute && idEvento && tipo && tipo !== 'show' && !finalizado" [codigo]="idEvento"></app-resposta-rapida>

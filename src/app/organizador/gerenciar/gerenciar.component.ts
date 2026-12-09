@@ -6,13 +6,16 @@ import { Subscription, interval, merge } from 'rxjs';
 
 import { BackendService } from '../../core/backend.service';
 import { DialogoService } from '../../core/dialogo.service';
-import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
-import { FotoEvento, Participante, idade, aniversarioHoje, situacaoEvento, diaCurto, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema, dataEvento, MOTIVOS_RECUSA, InfoRecurso, RECURSOS_POR_TIPO, Recurso, recursoLigado, ChamadoGarcom, StatusChamado, MensagemArtista, MensagemEquipe } from '../../core/modelos';
+import { StoryItem } from '../../publico/estruturais/modal-stories/modal-stories.component';
+import { FotoEvento, Participante, idade, aniversarioHoje, situacaoEvento, diaCurto, Conta, Enquete, Evento, Mensagem, NOMES_PAPEL, NOMES_TIPO, Pedido, PerguntaRapida, Presente, Publicacao, Recado, Sorteio, StatusPedido, Tema, dataEvento, MOTIVOS_RECUSA, InfoRecurso, RECURSOS_POR_TIPO, Recurso, recursoLigado, ChamadoGarcom, StatusChamado, MensagemArtista, MensagemEquipe, MensagemPrivada, ConfigTelao, configTelao } from '../../core/modelos';
 import { EnvioService } from '../../core/envio.service';
 import { SessaoService } from '../../core/sessao.service';
 
-type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'garcom' | 'publico' | 'publicar' | 'equipe' | 'parceiros' | 'evento';
+/** Item do painel de notificações (mesmo padrão do evento do público). */
+interface NotifOrg { id: string; icone: string; cor: 'brand' | 'quente' | 'verde' | 'roxo'; texto: string; quando: number; nova: boolean; qtd?: number; aba: Aba; conversa?: string }
+
+type Aba = 'pedidos' | 'recados' | 'presentes' | 'chat' | 'enquetes' | 'reacoes' | 'temas' | 'rapida' | 'sorteio' | 'garcom' | 'publico' | 'publicar' | 'equipe' | 'parceiros' | 'evento' | 'resumo';
 
 /** Aba que depende de um recurso (se o dono desligar, a aba some). */
 const ABA_RECURSO: Partial<Record<Aba, Recurso>> = {
@@ -22,13 +25,13 @@ const ABA_RECURSO: Partial<Record<Aba, Recurso>> = {
 
 const ROTULOS: Record<Aba, string> = {
   pedidos: 'Pedidos', recados: 'Recados', presentes: 'Presentes', chat: 'Chat', enquetes: 'Enquetes',
-  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', garcom: 'Garçom', publico: 'Público', publicar: 'Publicar', equipe: 'Equipe', parceiros: 'Parceiros', evento: 'Evento',
+  reacoes: 'Reações', temas: 'Temas', rapida: 'Rápida', sorteio: 'Sorteio', garcom: 'Garçom', publico: 'Público', publicar: 'Publicar', equipe: 'Conversas', parceiros: 'Parceiros', evento: 'Evento', resumo: 'Home',
 };
 
 /**
  * Painel do evento pra quem organiza.
  *  - dono: módulo do tipo (show/palestra/humor) + publicar + parceiros + config
- *  - parceiro: garçom (show) + publicar promoções
+ *  - parceiro: home (stories, números, músicas e publicações) + recados (show, pode mandar) + garçom (show) + publicar + equipe
  */
 @Component({
     selector: 'app-gerenciar',
@@ -54,10 +57,9 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     pedidos: 'musical-notes-outline', recados: 'chatbubbles-outline', presentes: 'gift-outline', chat: 'chatbox-ellipses-outline',
     enquetes: 'bar-chart-outline', reacoes: 'happy-outline', temas: 'bulb-outline', rapida: 'flash-outline', sorteio: 'ticket-outline',
     publico: 'people-circle-outline', garcom: 'restaurant-outline',
-    publicar: 'megaphone-outline', equipe: 'chatbubbles', parceiros: 'people-outline', evento: 'settings-outline',
+    publicar: 'megaphone-outline', equipe: 'chatbubbles', parceiros: 'people-outline', evento: 'settings-outline', resumo: 'home-outline',
   };
   readonly nomesTipo = NOMES_TIPO;
-  readonly imagensExemplo = IMAGENS_EXEMPLO;
 
   codigo = '';
   conta?: Conta;
@@ -123,7 +125,7 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }
 
     this.ehDono = this.evento.donoId === this.conta.id;
-    this.abas = this.ehDono ? this.abasDoDono() : (this.evento.tipo === 'show' ? ['equipe', 'garcom', 'publicar'] : ['equipe', 'publicar']);
+    this.abas = this.ehDono ? this.abasDoDono() : (this.evento.tipo === 'show' ? ['resumo', 'recados', 'garcom', 'publicar'] : ['resumo', 'publicar']);
     this.aba = this.abas[0];
     this.tituloEv = this.evento.titulo;
     this.localEv = this.evento.local;
@@ -152,9 +154,37 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     };
     // abas de recurso desligado somem (o dono liga de novo na aba "Evento")
     const doTipo = porTipo[this.evento!.tipo].filter(a => !(a in ABA_RECURSO) || recursoLigado(this.evento, ABA_RECURSO[a]!));
-    // chat da equipe: só quando já tem parceiro no evento
-    const equipe: Aba[] = this.evento!.parceiros.length ? ['equipe'] : [];
-    return [...doTipo, 'publico', 'publicar', ...equipe, 'parceiros', 'evento'];
+    // as conversas (equipe + privado) abrem pelo ícone do topo, não pela barra
+    // Home (feed do evento: stories, números, músicas e publicações) primeiro, igual ao parceiro
+    return ['resumo', ...doTipo, 'publico', 'publicar', 'parceiros', 'evento'];
+  }
+
+  // -------------------------------------------------------- telão personalizado
+  readonly fundosTelao: { id: 'video' | 'fotos' | 'capa'; nome: string; icone: string }[] = [
+    { id: 'video', nome: 'Vídeo', icone: 'videocam-outline' },
+    { id: 'fotos', nome: 'Fotos', icone: 'images-outline' },
+    { id: 'capa', nome: 'Capa', icone: 'image-outline' },
+  ];
+
+  get telaoCfg(): Required<ConfigTelao> {
+    return configTelao(this.evento);
+  }
+
+  get temFotos(): boolean {
+    return recursoLigado(this.evento, 'fotos');
+  }
+
+  get temPresentes(): boolean {
+    return this.evento?.tipo === 'show' && recursoLigado(this.evento, 'presentes');
+  }
+
+  async mudarTelao(patch: ConfigTelao): Promise<void> {
+    if (!this.evento) return;
+    try {
+      await this.backend.salvarTelao(this.codigo, { ...this.telaoCfg, ...patch });
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu pra salvar o telão.', 'erro');
+    }
   }
 
   // -------------------------------------------------------- recursos
@@ -191,6 +221,12 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
     this.publicacoes = this.backend.publicacoes(c);
     this.fotos = this.backend.fotos(c);
+    this.montarStoriesResumo();
+    // conversa aberta com alguém do público: marca como lidas
+    if (this.conta && this.conversaAberta && this.conversaAberta !== 'equipe'
+      && this.backend.privadas(c).some(m => m.de === this.conversaAberta && m.para === this.conta!.id && !m.lida)) {
+      this.backend.marcarPrivadasLidas(c, this.conta.id, this.conversaAberta);
+    }
     if (this.conta) this.prontas = this.backend.publicacoesDoPerfil(this.conta.id);
     this.sorteios = this.backend.sorteios(c);   // sorteio vale pra todos os tipos (show também)
     if (this.evento.tipo !== 'show') {
@@ -627,6 +663,11 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     }
   }
 
+  /** Evento finalizado: ninguém manda mais nada (o banco também barra). */
+  get encerrado(): boolean {
+    return situacaoEvento(this.evento) === 'finalizado';
+  }
+
   get noAr(): boolean {
     return situacaoEvento(this.evento) === 'aberto' && !!this.evento?.aoVivo;
   }
@@ -645,6 +686,192 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
   get totalPublico(): number {
     return this.backend.participantes(this.codigo).length;
+  }
+
+  // ------------------------------------------------------------ resumo (parceiro)
+  /** Quem comanda o evento (artista). */
+  get donoEvento(): Conta | undefined {
+    return this.backend.conta(this.evento?.donoId);
+  }
+
+  /** Mesas com alguém sentado. */
+  get mesasOcupadas(): number {
+    return new Set(this.backend.participantes(this.codigo).map(p => p.mesa).filter(m => m != null)).size;
+  }
+
+  // ------------------------------------------------ mapa das mesas (toque no número de mesas)
+  mapaMesasAberto = false;
+
+  /** Mesas com gente (ilustrativo: a posição não é a do salão), em ordem de número. */
+  get mapaMesas(): { numero: number; pessoas: Participante[]; chamando: boolean }[] {
+    const por = new Map<number, Participante[]>();
+    for (const p of this.backend.participantes(this.codigo)) {
+      if (p.mesa == null) continue;
+      por.set(Number(p.mesa), [...(por.get(Number(p.mesa)) || []), p]);
+    }
+    const chamando = new Set(this.chamadosAtivos.map(c => Number(c.mesa)));
+    return [...por.entries()].sort((a, b) => a[0] - b[0])
+      .map(([numero, pessoas]) => ({ numero, pessoas, chamando: chamando.has(numero) }));
+  }
+
+  /** Posição (%) do assento k numa mesa redonda com n lugares visíveis. */
+  assento(k: number, n: number): { x: number; y: number } {
+    const ang = (-90 + (360 / Math.max(n, 1)) * k) * Math.PI / 180;
+    return { x: 50 + 41 * Math.cos(ang), y: 50 + 41 * Math.sin(ang) };
+  }
+
+  get chamadosTotal(): number {
+    return this.backend.chamadosGarcom(this.codigo).length;
+  }
+
+  /** Tudo que a galera fez no evento (pedidos, recados, fotos, curtidas…). */
+  get interacoesEvento(): number {
+    let n = 0;
+    this.backend.interacoesDoEvento(this.codigo).forEach(v => n += v);
+    return n;
+  }
+
+  /** Quem interagiu pelo menos uma vez. */
+  get pessoasInteragiram(): number {
+    return this.backend.interacoesDoEvento(this.codigo).size;
+  }
+
+  // ------------------------------------------------ stories do evento (resumo)
+  /** Fileira igual à da home do público: uma bolinha por pessoa (artista, você, galera). */
+  fileiraResumo: { id: string; nome: string; foto?: string; emoji?: string; tag: string; views: number; stories: StoryItem[]; meu?: boolean }[] = [];
+  /** Stories da bolinha aberta em tela cheia (null = fechado). */
+  storiesAbertosResumo: StoryItem[] | null = null;
+
+  private montarStoriesResumo(): void {
+    const ev = this.evento;
+    if (!ev || this.storiesAbertosResumo) return; // não troca a lista com o visualizador aberto
+    const fileira: typeof this.fileiraResumo = [];
+    // eu primeiro (pra criar story), depois o artista e os parceiros
+    const contas = [...new Set([...(this.conta ? [this.conta.id] : []), ev.donoId, ...ev.parceiros])];
+    for (const id of contas) {
+      const c = this.backend.conta(id);
+      const sts = this.backend.stories(id);
+      const meu = id === this.conta?.id;
+      if (!sts.length && !meu) continue; // o parceiro sempre vê o próprio círculo (pra criar story)
+      fileira.push({ meu,
+        id, nome: meu ? 'Seu story' : (c?.nome || ''), foto: c?.foto, emoji: c?.emoji,
+        tag: id === ev.donoId ? 'artista' : 'parceiro',
+        views: sts.reduce((a, st) => a + st.vistos.length, 0),
+        stories: sts.map(st => ({ id: st.id, title: c?.nome || '', img: st.imagem, texto: st.texto, estilo: st.estilo, avatar: c?.foto, emoji: c?.emoji, criadoEm: st.criadoEm, autorId: id })),
+      });
+    }
+    // galera: as fotos de cada pessoa viram os stories dela (mais recente primeiro)
+    const porPessoa = new Map<string, FotoEvento[]>();
+    for (const f of [...this.fotos].sort((a, b) => a.criadoEm - b.criadoEm)) {
+      porPessoa.set(f.participanteId, [...(porPessoa.get(f.participanteId) || []), f]);
+    }
+    const galera = [...porPessoa.entries()].map(([pid, fs]) => {
+      const quem = this.backend.participante(pid, this.codigo);
+      return {
+        id: pid, nome: quem?.nome || fs[0].nome, foto: quem?.foto || fs[fs.length - 1].imagem, emoji: quem?.emoji, tag: '',
+        views: fs.reduce((a, f) => a + f.vistos.length, 0), ultimo: fs[fs.length - 1].criadoEm,
+        stories: fs.map(f => ({ id: f.id, title: f.nome, img: f.imagem, avatar: quem?.foto, emoji: quem?.emoji, criadoEm: f.criadoEm, autorId: pid })),
+      };
+    }).sort((a, b) => b.ultimo - a.ultimo);
+    this.fileiraResumo = [...fileira, ...galera];
+  }
+
+  /** Toque num círculo: o meu sem story abre a criação; o resto abre o visualizador. */
+  tocarStoryResumo(x: { stories: StoryItem[]; meu?: boolean }): void {
+    if (x.meu && !x.stories.length) this.novoStoryParceiro();
+    else this.storiesAbertosResumo = x.stories;
+  }
+
+  novoStoryParceiro(ev?: Event): void {
+    ev?.stopPropagation();
+    this.router.navigate(['/conta/nova'], { queryParams: { tipo: 'story', volta: '/conta/evento/' + this.codigo } });
+  }
+
+  /** Músicas: tocando agora primeiro, depois a fila (mais hype primeiro). */
+  get musicasResumo(): Pedido[] {
+    return this.pedidos.filter(p => p.status === 'tocando' || p.status === 'fila').slice(0, 6);
+  }
+
+  get tocadasResumo(): number {
+    return this.pedidos.filter(p => p.status === 'tocada').length;
+  }
+
+  /** Publicações do evento feitas pelo artista e por mim (parceiro), mais novas primeiro. */
+  get publicacoesResumo(): Publicacao[] {
+    // o feed do evento: artista + todos os parceiros (igual o público vê)
+    const ids = [this.evento?.donoId, ...(this.evento?.parceiros || [])].filter((x): x is string => !!x);
+    const quem = new Set(ids);
+    const doEvento = this.publicacoes.filter(p => quem.has(p.autorId));
+    // as do perfil (valem pra todo evento) também aparecem no feed do público, igual à home do evento
+    const chave = (p: Publicacao) => p.autorId + '|' + p.texto.trim() + '|' + (p.imagem || '');
+    const ja = new Set(doEvento.map(chave));
+    const doPerfil = [...quem].flatMap(id => this.backend.publicacoesDoPerfil(id))
+      .filter(p => p.visivel !== false && !ja.has(chave(p)));
+    return [...doEvento, ...doPerfil].sort((a, b) => b.criadoEm - a.criadoEm);
+  }
+
+  autorPub(p: Publicacao): Conta | undefined {
+    return this.backend.conta(p.autorId);
+  }
+
+  // ------------------------------------------------ parceiro manda recado
+  recadoParceiro = '';
+  mandandoRecado = false;
+
+  async mandarRecadoParceiro(): Promise<void> {
+    const texto = this.recadoParceiro.trim();
+    if (!texto || !this.conta || this.mandandoRecado) return;
+    this.mandandoRecado = true;
+    try {
+      const eu = { id: this.conta.id, codigo: this.codigo, nome: this.conta.nome, mesa: null, criadoEm: Date.now() } as unknown as Participante;
+      this.backend.recadar(this.codigo, eu, texto, '–');
+      this.recadoParceiro = '';
+      this.descerRecados(true);
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu pra mandar o recado.', 'erro');
+    } finally {
+      this.mandandoRecado = false;
+    }
+  }
+
+  @ViewChild('campoRecado') campoRecado?: ElementRef<HTMLInputElement>;
+
+  curtiRecado(r: Recado): boolean {
+    return !!this.conta && r.curtidas.includes(this.conta.id);
+  }
+
+  curtirRecadoOrg(r: Recado): void {
+    if (this.conta) this.backend.curtirRecado(r.id, this.conta.id);
+  }
+
+  /** Responder = recado novo marcando a pessoa (@Nome), igual a galera faz. */
+  responderRecado(r: Recado): void {
+    const marca = '@' + r.nome.trim() + ' ';
+    if (!this.recadoParceiro.startsWith(marca)) this.recadoParceiro = marca + this.recadoParceiro.replace(/^@\S+\s/, '');
+    setTimeout(() => this.campoRecado?.nativeElement.focus());
+  }
+
+  /** Recado da equipe: mostra "Artista"/"Parceiro" no lugar da mesa. */
+  papelRecado(r: Recado): string {
+    if (r.participanteId === this.evento?.donoId) return 'Artista';
+    if (this.evento?.parceiros.includes(r.participanteId)) return 'Parceiro';
+    return '';
+  }
+
+  /** Recado que eu (parceiro) mandei: posso apagar. */
+  meuRecado(r: Recado): boolean {
+    return r.participanteId === this.conta?.id;
+  }
+
+  get totalStoriesResumo(): number {
+    return this.fileiraResumo.reduce((a, x) => a + x.stories.length, 0);
+  }
+
+  trackFileiraResumo = (_: number, x: { id: string }) => x.id;
+
+  fecharStoriesResumo(): void {
+    this.storiesAbertosResumo = null;
+    setTimeout(() => this.montarStoriesResumo());
   }
 
   get restringidos(): number {
@@ -725,6 +952,16 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     return this.abasMais.includes(this.aba) ? this.aba : undefined;
   }
 
+  /** Fora da primeira aba (Home do parceiro / primeira do artista): o voltar traz pra ela antes de sair. */
+  get foraDaHome(): boolean {
+    return !!this.abas.length && (this.aba !== this.abas[0] || !!this.conversaAberta);
+  }
+
+  voltarPraHome(): void {
+    this.conversaAberta = null;
+    this.irPraAba(this.abas[0]);
+  }
+
   irPraAba(a: Aba): void {
     this.aba = a;
     this.maisAberto = false;
@@ -747,6 +984,121 @@ export class GerenciarComponent implements OnInit, OnDestroy {
     if (!this.conta || !this.textoEquipe.trim()) return;
     this.backend.enviarEquipe(this.codigo, this.conta, this.textoEquipe);
     this.textoEquipe = '';
+  }
+
+  // ------------------------------------------------- conversas (equipe fixa + público no privado)
+  /** null = lista · 'equipe' = chat da equipe · id = conversa com essa pessoa. */
+  conversaAberta: string | null = null;
+  textoPrivada = '';
+
+  get ultimaEquipe(): MensagemEquipe | undefined {
+    const e = this.equipe;
+    return e[e.length - 1];
+  }
+
+  /** Conversas no privado (parceiro ↔ público), a mais recente primeiro. */
+  get conversasOrg(): { pessoaId: string; nome: string; foto?: string; emoji?: string; mesa?: any; ultima: MensagemPrivada; naoLidas: number }[] {
+    const eu = this.conta?.id;
+    if (!eu) return [];
+    const por = new Map<string, { pessoaId: string; nome: string; foto?: string; emoji?: string; mesa?: any; ultima: MensagemPrivada; naoLidas: number }>();
+    for (const m of this.backend.privadas(this.codigo)) {
+      const outro = m.de === eu ? m.para : m.de;
+      const naoLida = m.para === eu && !m.lida ? 1 : 0;
+      const c = por.get(outro);
+      if (c) { c.ultima = m; c.naoLidas += naoLida; if (m.de === outro) c.nome = c.nome || m.deNome; continue; }
+      const p = this.backend.participante(outro, this.codigo);
+      por.set(outro, { pessoaId: outro, nome: p?.nome || (m.de === outro ? m.deNome : 'Pessoa do evento'), foto: p?.foto, emoji: p?.emoji, mesa: p?.mesa, ultima: m, naoLidas: naoLida });
+    }
+    return [...por.values()].sort((a, b) => b.ultima.criadoEm - a.ultima.criadoEm);
+  }
+
+  get privadasAbertas(): MensagemPrivada[] {
+    const eu = this.conta?.id, outro = this.conversaAberta;
+    return this.backend.privadas(this.codigo).filter(m => (m.de === eu && m.para === outro) || (m.de === outro && m.para === eu));
+  }
+
+  get pessoaConversa(): Participante | undefined {
+    return this.conversaAberta ? this.backend.participante(this.conversaAberta, this.codigo) : undefined;
+  }
+
+  get nomeConversa(): string {
+    return this.pessoaConversa?.nome || this.conversasOrg.find(c => c.pessoaId === this.conversaAberta)?.nome || 'Pessoa do evento';
+  }
+
+  abrirConversa(id: string): void {
+    this.conversaAberta = id;
+    if (this.conta) this.backend.marcarPrivadasLidas(this.codigo, this.conta.id, id);
+  }
+
+  // ------------------------------------------------- notificações do evento (sino no topo)
+  notifsAbertas = false;
+
+  /** Conversas (ícone do topo): parceiro sempre; artista quando já tem parceiro (chat da equipe). */
+  get temConversas(): boolean {
+    return !this.ehDono || !!this.evento?.parceiros.length;
+  }
+
+  get privadasNaoLidas(): number {
+    const eu = this.conta?.id;
+    return eu ? this.backend.privadas(this.codigo).filter(m => m.para === eu && !m.lida).length : 0;
+  }
+
+  get notifs(): NotifOrg[] {
+    const lista: NotifOrg[] = [];
+    const tem = (a: Aba) => this.abas.includes(a);
+    if (this.temConversas) {
+      for (const c of this.conversasOrg.filter(x => x.naoLidas)) {
+        lista.push({ id: 'dm:' + c.pessoaId, icone: 'paper-plane', cor: 'brand', nova: true, qtd: c.naoLidas, quando: c.ultima.criadoEm,
+          texto: `${c.nome} te mandou ${c.naoLidas === 1 ? 'uma mensagem' : c.naoLidas + ' mensagens'}: “${c.ultima.texto}”`, aba: 'equipe', conversa: c.pessoaId });
+      }
+      const ue = this.ultimaEquipe;
+      if (ue && ue.de !== this.conta?.id && Date.now() - ue.criadoEm < 2 * 3600e3) {
+        lista.push({ id: 'eq', icone: 'people', cor: 'roxo', nova: false, quando: ue.criadoEm,
+          texto: `${ue.deNome} na equipe: “${ue.texto}”`, aba: 'equipe', conversa: 'equipe' });
+      }
+    }
+    if (tem('garcom')) {
+      for (const ch of this.chamadosAtivos) {
+        lista.push({ id: 'garcom:' + ch.id, icone: 'hand-left', cor: 'quente', nova: ch.status === 'aberto', quando: ch.criadoEm,
+          texto: `Mesa ${ch.mesa} chamando o garçom${ch.pedido ? ': ' + ch.pedido : ''}`, aba: 'garcom' });
+      }
+    }
+    if (tem('recados') && this.naoVistos) {
+      const ult = [...this.recados].sort((a, b) => b.criadoEm - a.criadoEm)[0];
+      lista.push({ id: 'recados', icone: 'chatbubbles', cor: 'verde', nova: true, qtd: this.naoVistos, quando: ult?.criadoEm || Date.now(),
+        texto: this.naoVistos === 1 ? 'Chegou 1 recado novo da galera' : `Chegaram ${this.naoVistos} recados novos da galera`, aba: 'recados' });
+    }
+    return lista.sort((a, b) => b.quando - a.quando);
+  }
+
+  get totalNotifs(): number {
+    return this.notifs.filter(n => n.nova).reduce((a, n) => a + (n.qtd || 1), 0);
+  }
+
+  abrirNotif(n: { aba: Aba; conversa?: string }): void {
+    this.notifsAbertas = false;
+    this.irPraAba(n.aba);
+    if (n.conversa === 'equipe') this.conversaAberta = 'equipe';
+    else if (n.conversa) this.abrirConversa(n.conversa);
+    else this.conversaAberta = null;
+  }
+
+  async alternarMensagensPublico(liga: boolean): Promise<void> {
+    if (!this.conta) return;
+    try {
+      await this.backend.definirAceitaMensagens(this.conta.id, liga);
+      this.envio.aviso(liga ? 'Mensagens do público ligadas' : 'Mensagens do público desligadas');
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu pra salvar.', 'erro');
+    }
+  }
+
+  enviarPrivadaOrg(): void {
+    const t = this.textoPrivada.trim();
+    if (!this.conta || !t || !this.conversaAberta || this.conversaAberta === 'equipe') return;
+    const eu = { id: this.conta.id, codigo: this.codigo, nome: this.conta.nome, mesa: null, criadoEm: Date.now() } as unknown as Participante;
+    this.backend.enviarPrivada(this.codigo, eu, this.conversaAberta, t);
+    this.textoPrivada = '';
   }
 
   /** Mensagens rápidas (um toque). */
@@ -875,7 +1227,13 @@ export class GerenciarComponent implements OnInit, OnDestroy {
 
   async apagarRecado(r: Recado): Promise<void> {
     if (!await this.dialogo.confirmar(`Excluir o recado de ${r.nome}?\n\n"${r.texto}"`)) return;
-    await this.backend.apagarRecado(this.codigo, r.id);
+    try {
+      // parceiro modera: apaga o recado dos outros pela moderação (fica no registro)
+      if (this.ehDono || this.meuRecado(r)) await this.backend.apagarRecado(this.codigo, r.id);
+      else await this.backend.moderarApagar(this.codigo, 'recado', r.id);
+    } catch (e: any) {
+      this.envio.aviso(e?.message || 'Não deu pra apagar o recado.', 'erro');
+    }
   }
 
   // ------------------------------------------- mensagem pra uma pessoa (só de ida)

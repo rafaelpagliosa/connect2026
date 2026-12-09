@@ -3,7 +3,6 @@ import { ActivatedRoute, Router } from '@angular/router';
 import { ToastController } from '@ionic/angular';
 
 import { BackendService } from '../../core/backend.service';
-import { IMAGENS_EXEMPLO } from '../../core/exemplos';
 import { reduzirImagem } from '../../core/imagem';
 import { Conta, NOMES_TIPO, TIPO_DO_PAPEL, TipoEvento, dataEvento } from '../../core/modelos';
 import { SessaoService } from '../../core/sessao.service';
@@ -26,7 +25,6 @@ export class NovoEventoComponent implements OnInit {
   ) { }
 
   readonly nomesTipo = NOMES_TIPO;
-  readonly capas = IMAGENS_EXEMPLO.slice(0, 6);
   readonly tipos: { id: TipoEvento; icone: string; desc: string }[] = [
     { id: 'show', icone: 'musical-notes-outline', desc: 'Pedidos de música, recados, presentes' },
     { id: 'palestra', icone: 'mic-outline', desc: 'Chat ao vivo, enquetes e sorteio' },
@@ -74,10 +72,9 @@ export class NovoEventoComponent implements OnInit {
     this.ngOnInit();
   }
 
-  /** Capa sugerida conforme o tipo (até a pessoa escolher outra). */
+  /** Sem capa pronta: a pessoa sobe a foto dela (ou fica o fundo do CONNECT). */
   private capaPadrao(): string {
-    return this.tipo === 'palestra' ? 'assets/exemplos/microfone.svg'
-      : this.tipo === 'humor' ? 'assets/exemplos/risada.svg' : 'assets/exemplos/palco.svg';
+    return '';
   }
 
   escolherTipo(t: TipoEvento): void {
@@ -115,7 +112,7 @@ export class NovoEventoComponent implements OnInit {
     try {
       ev = await this.backend.criarEventoAsync(this.conta.id, {
         tipo: this.tipo, titulo: this.titulo, local: this.local.trim() || 'A definir',
-        capa: this.capa, data: this.data, hora: this.hora, descricao: this.descricao, lat: this.lat, lng: this.lng,
+        capa: this.capa || undefined, data: this.data, hora: this.hora, descricao: this.descricao, lat: this.lat, lng: this.lng,
         recursos: this.semaforo ? { semaforo: true } : undefined,
       });
     } catch (e: any) {

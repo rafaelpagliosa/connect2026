@@ -8,7 +8,8 @@
       <p class="cf-lead">Manda uma ideia e vota nas melhores. As mais votadas sobem pro topo.</p>
     </section>
 
-    <form class="sugerir" (ngSubmit)="sugerir()" autocomplete="off">
+    <p class="so-fim aviso-so-ver"><ion-icon name="flag-outline"></ion-icon> O evento acabou: os temas ficam aqui pra ver.</p>
+    <form class="sugerir so-aberto" (ngSubmit)="sugerir()" autocomplete="off">
       <input type="text" name="texto" class="cf-field" [(ngModel)]="texto" placeholder="Ex.: grupo da família no WhatsApp"
         maxlength="80" aria-label="Seu tema">
       <button type="submit" class="cf-btn" [disabled]="!texto.trim()">Enviar</button>
@@ -23,7 +24,7 @@
         </div>
         <button *ngIf="souModerador && !t.usado" type="button" class="tema-moderar" (click)="moderar(t)" aria-label="Moderar tema">
           <ion-icon name="shield-checkmark-outline"></ion-icon></button>
-        <button type="button" class="voto" [class.on]="votei(t)" [disabled]="t.usado" (click)="votar(t)"
+        <button type="button" class="voto so-trava" [class.on]="votei(t)" [disabled]="t.usado" (click)="votar(t)"
           [attr.aria-pressed]="votei(t)" [attr.aria-label]="'Votar em ' + t.texto">
           <ion-icon name="flame"></ion-icon> {{ t.votos.length }}
         </button>

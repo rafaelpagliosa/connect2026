@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component, DoCheck, ElementRef, OnDestroy, OnInit } from '@angular/core';
 import { PresencaService } from '../../../core/presenca.service';
 import { NavegacaoService } from '../../../core/navegacao.service';
 import { ActivatedRoute, Router } from '@angular/router';
@@ -22,7 +22,7 @@ let avisoModerador = '';
     styleUrls: ['./header.component.scss'],
     standalone: false
 })
-export class HeaderComponent implements OnInit, OnDestroy {
+export class HeaderComponent implements OnInit, OnDestroy, DoCheck {
 
   constructor(
     private router: Router,
@@ -31,8 +31,25 @@ export class HeaderComponent implements OnInit, OnDestroy {
     private backend: BackendService,
     private presenca: PresencaService,
     private notif: NotificacoesService,
-    private envio: EnvioService
+    private envio: EnvioService,
+    private el: ElementRef<HTMLElement>,
   ) { }
+
+  /**
+   * Evento acabou: marca a PÁGINA com "evento-fim". O que tem a classe
+   * "so-aberto" some (mandar recado, pedir música, curtir…), o que tem
+   * "so-trava" fica visível mas sem toque (hype, votos) e "so-fim" aparece
+   * (o aviso de que agora é só pra ver). O banco também recusa, isso é só a tela.
+   */
+  private fimMarcado?: boolean;
+
+  ngDoCheck(): void {
+    const fim = !this.isInicioRoute && !!this.idEvento && this.finalizado;
+    if (fim === this.fimMarcado) return;
+    this.fimMarcado = fim;
+    const pagina = this.el.nativeElement.closest('.ion-page') || this.el.nativeElement.parentElement;
+    pagina?.classList.toggle('evento-fim', fim);
+  }
 
   // ------------------------------------------------------------ moderação
   painelModeracao = false;

@@ -76,6 +76,17 @@ export class MensagensComponent implements OnInit, OnDestroy, AfterViewChecked {
     return this.doArtista[this.doArtista.length - 1];
   }
 
+  /** Parceiros do evento (o bar/a casa): conversa fixa no topo da lista. */
+  parceiros: Conta[] = [];
+  /** A conversa aberta é com um parceiro (não está na lista de participantes). */
+  parceiroAberto?: Conta;
+
+  conversaCom(id: string): Conversa | undefined {
+    return this.conversasTodas.find(c => c.pessoaId === id);
+  }
+
+  private conversasTodas: Conversa[] = [];
+
   /** Eu bloqueei a pessoa da conversa aberta? */
   bloqueada = false;
   menuAberto = false;
@@ -114,6 +125,8 @@ export class MensagensComponent implements OnInit, OnDestroy, AfterViewChecked {
     this.pessoas = this.backend.participantes(this.codigo).filter(p => p.id !== this.eu);
     this.artista = this.backend.conta(this.backend.evento(this.codigo)?.donoId);
     this.doArtista = this.backend.mensagensArtista(this.codigo).filter(m => m.para === this.eu);
+    this.parceiros = (this.backend.evento(this.codigo)?.parceiros || [])
+      .map(id => this.backend.conta(id)).filter((c): c is Conta => !!c && c.aceitaMensagens !== false);
 
     if (this.naConversaDoArtista) {
       this.outra = undefined;
@@ -126,8 +139,10 @@ export class MensagensComponent implements OnInit, OnDestroy, AfterViewChecked {
 
     if (this.pessoaId) {
       this.outra = this.backend.participante(this.pessoaId, this.codigo);
+      const ev = this.backend.evento(this.codigo);
+      this.parceiroAberto = ev?.parceiros.includes(this.pessoaId) ? this.backend.conta(this.pessoaId) : undefined;
       const ultimaDela = [...todas].reverse().find(m => m.de === this.pessoaId);
-      this.outraNome = this.outra?.nome || ultimaDela?.deNome || 'Pessoa do evento';
+      this.outraNome = this.outra?.nome || this.parceiroAberto?.nome || ultimaDela?.deNome || 'Pessoa do evento';
       this.bloqueada = this.backend.bloqueei(this.pessoaId);
       this.mensagens = todas.filter(m =>
         (m.de === this.eu && m.para === this.pessoaId) || (m.de === this.pessoaId && m.para === this.eu));
@@ -155,7 +170,10 @@ export class MensagensComponent implements OnInit, OnDestroy, AfterViewChecked {
         c.naoLidas += naoLida;
       }
     }
-    this.conversas = [...porPessoa.values()].sort((a, b) => b.ultima.criadoEm - a.ultima.criadoEm);
+    this.conversasTodas = [...porPessoa.values()].sort((a, b) => b.ultima.criadoEm - a.ultima.criadoEm);
+    // a conversa com o parceiro fica fixa no topo (fora da lista comum)
+    const ids = new Set(this.parceiros.map(c => c.id));
+    this.conversas = this.conversasTodas.filter(c => !ids.has(c.pessoaId));
   }
 
   get pessoasFiltradas(): Participante[] {

@@ -254,7 +254,8 @@ export class PerfilComponent implements OnInit {
     this.isDarkTheme = theme === 'dark';
   }
 
+  /** Sair do evento: volta pra tela inicial do CONNECT (com o menu da conta, se estiver logado). */
   sair(): void {
-    this.router.navigate(['evento/inicio'], { replaceUrl: true });
+    this.router.navigateByUrl('/', { replaceUrl: true });
   }
 }

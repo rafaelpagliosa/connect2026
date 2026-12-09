@@ -58,8 +58,6 @@
             <input type="file" accept="image/*" (change)="escolheuFoto($event)" hidden>
             <ion-icon name="camera-outline"></ion-icon>
           </label>
-          <button type="button" *ngFor="let ex of exemplos" class="img-op" [class.on]="imagem === ex.url"
-            (click)="usarImagem(ex.url)" [attr.aria-label]="ex.nome"><img [src]="ex.url" alt=""></button>
         </div>
         <span class="ed-rotulo">Ou só texto num fundo colorido</span>
         <div class="ed-fundos">
@@ -148,10 +146,6 @@
       <button *ngIf="modo === 'publicacao'" type="button" class="img-op" [class.on]="!imagem" (click)="imagem = undefined"
         aria-label="Sem imagem">
         <ion-icon name="text-outline"></ion-icon>
-      </button>
-      <button type="button" *ngFor="let ex of exemplos" class="img-op" [class.on]="imagem === ex.url"
-        (click)="imagem = ex.url" [attr.aria-label]="ex.nome">
-        <img [src]="ex.url" alt="">
       </button>
     </div>
 

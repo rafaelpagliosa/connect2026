@@ -160,67 +160,6 @@
 
 .cfg-seta { margin-left: auto; color: var(--cf-muted); font-size: 16px; }
 
-// ------------------------------------------------------------ menu de baixo
-.tabbar {
-  position: sticky;
-  bottom: 0;
-  z-index: 3;
-  width: 100%;
-  max-width: var(--cf-app-w);
-  margin: 0 auto;
-  height: calc(var(--cf-dock-h) + env(safe-area-inset-bottom));
-  padding: 0 8px env(safe-area-inset-bottom);
-  display: flex;
-  align-items: center;
-  justify-content: space-around;
-  background: var(--cf-glass);
-  backdrop-filter: saturate(160%) blur(20px);
-  -webkit-backdrop-filter: saturate(160%) blur(20px);
-  border-top: 1px solid var(--cf-border);
-}
-
-.tab {
-  appearance: none;
-  flex: 1;
-  height: 100%;
-  display: grid;
-  place-items: center;
-  border: 0;
-  background: none;
-  color: var(--cf-text);
-  font-size: 27px;
-  cursor: pointer;
-  transition: transform .15s var(--cf-ease);
-
-  &:active { transform: scale(.86); }
-}
-
-.tab-avatar {
-  width: 30px;
-  height: 30px;
-  padding: 2px;
-  border-radius: 50%;
-  border: 2px solid transparent;
-
-  img,
-  span {
-    width: 100%;
-    height: 100%;
-    display: grid;
-    place-items: center;
-    border-radius: 50%;
-    object-fit: cover;
-    background: var(--cf-grad);
-    color: var(--cf-on-grad);
-    font-weight: 700;
-    font-size: 11px;
-    text-transform: uppercase;
-  }
-
-  span.emoji { background: var(--cf-surface-2); font-size: 15px; }
-  .active & { border-color: var(--cf-text); }
-}
-
 // ------------------------------------------------------------ sem conta
 .sem-conta {
   display: flex;

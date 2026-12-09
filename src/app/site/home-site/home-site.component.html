@@ -13,6 +13,16 @@
     <span class="eu-txt"><small>Conectado</small><b>{{ c.nome }}</b></span>
   </button>
 
+  <!-- conta do público logada: o mesmo selo "Conectado", leva pro perfil -->
+  <button *ngIf="contaPublico && !conta" type="button" class="eu" routerLink="/eu"
+    [attr.aria-label]="'Conectado como ' + nomePublico + '. Abrir meu perfil'">
+    <span class="eu-avatar">
+      <img *ngIf="meuPerfil?.foto" [src]="meuPerfil?.foto" alt="">
+      <span *ngIf="!meuPerfil?.foto">{{ meuPerfil?.emoji || iniciais }}</span>
+    </span>
+    <span class="eu-txt"><small>Conectado</small><b>{{ nomePublico }}</b></span>
+  </button>
+
   <main class="tela">
 
     <div class="centro">
@@ -30,39 +40,23 @@
         <span class="cf-acao-txt"><b>Eventos no mapa</b><small>O que rola perto de você</small></span>
         <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
-      <button type="button" class="cf-acao sec" (click)="abrir()">
+      <button *ngIf="!contaPublico" type="button" class="cf-acao sec" (click)="abrir()">
         <span class="cf-acao-ic conhecer"><img src="assets/brand/icon.svg" alt="" draggable="false"></span>
         <span class="cf-acao-txt"><b>Conhecer o CONNECT</b><small>Como funciona e pra quem é</small></span>
         <ion-icon class="cf-acao-seta" name="arrow-forward"></ion-icon>
       </button>
     </div>
 
-    <!-- conta do público: logado (foto + @ + sair) ou entrar/criar, no mesmo padrão da caixa do artista -->
-    <div *ngIf="contaPublico; else entrarPub" class="conta-pub">
-      <a class="pub-link" routerLink="/eu" aria-label="Abrir meu perfil">
-        <span class="pub-avatar">
-          <img *ngIf="meuPerfil?.foto" [src]="meuPerfil?.foto" alt="">
-          <span *ngIf="!meuPerfil?.foto">{{ meuPerfil?.emoji || iniciais }}</span>
-          <i class="logado-ponto" aria-hidden="true"></i>
-        </span>
-        <span class="pub-quem">
-          <b>{{ meuPerfil?.handle ? '@' + meuPerfil?.handle : (meuPerfil?.nome || contaPublico) }}</b>
-          <small>Ver meu perfil e eventos</small>
-        </span>
-      </a>
-      <button type="button" class="conta-pub-sair" (click)="sairPublico()">Sair</button>
+    <!-- público sem conta: entrar / criar (logado, o selo "Conectado" fica no topo) -->
+    <div *ngIf="!logado && !contaPublico" class="caixa caixa-pub">
+      Vai curtir um evento?
+      <button type="button" (click)="entrarPublico()">Entrar</button>
+      <span class="ponto">·</span>
+      <button type="button" (click)="criarPublico()">Criar conta</button>
     </div>
-    <ng-template #entrarPub>
-      <div *ngIf="!logado" class="caixa caixa-pub">
-        Vai curtir um evento?
-        <button type="button" (click)="entrarPublico()">Entrar</button>
-        <span class="ponto">·</span>
-        <button type="button" (click)="criarPublico()">Criar conta</button>
-      </div>
-    </ng-template>
 
     <!-- caixa de baixo, igual ao "Não tem uma conta? Cadastre-se" do Instagram -->
-    <div class="caixa">
+    <div *ngIf="!contaPublico" class="caixa">
       <ng-container *ngIf="!logado; else jaLogado">
         É artista ou organizador?
         <button type="button" (click)="irOrganizador()">Entrar</button>
@@ -127,4 +121,7 @@
 
   <!-- easter egg: 3 toques no logo -->
   <app-jogo *ngIf="jogando" appFechaNoVoltar (voltar)="jogando = false" (fechar)="jogando = false"></app-jogo>
+
+  <!-- menu de baixo (conta logada: público ou organizador) -->
+  <app-menu-conta></app-menu-conta>
 </div>

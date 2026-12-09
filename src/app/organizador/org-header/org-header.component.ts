@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { NavegacaoService } from '../../core/navegacao.service';
 import { Location } from '@angular/common';
 import { Router } from '@angular/router';
@@ -16,6 +16,9 @@ export class OrgHeaderComponent {
   @Input() titulo = '';
   /** Rota pra onde o "voltar" leva (se não tiver, mostra o logo). */
   @Input() voltarPara?: string;
+  /** true = o "voltar" não sai da tela: só avisa (voltou) e a tela decide (ex.: volta pra primeira aba). */
+  @Input() segurarVoltar = false;
+  @Output() voltou = new EventEmitter<void>();
 
   constructor(
     public sessao: SessaoService,
@@ -25,6 +28,7 @@ export class OrgHeaderComponent {
   ) { }
 
   voltar(): void {
+    if (this.segurarVoltar) { this.voltou.emit(); return; }
     if (this.voltarPara) this.nav.voltar(this.voltarPara);
     else this.location.back();
   }

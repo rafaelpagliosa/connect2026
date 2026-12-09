@@ -44,3 +44,190 @@ body {
   overflow: hidden;
   overscroll-behavior: none;
 }
+
+// -----------------------------------------------------------------------------
+// Menu da conta (app-menu-conta) nas telas de fora do evento: abre espaço pra
+// barra fixa embaixo (celular) ou pra barra lateral (PC)
+// -----------------------------------------------------------------------------
+.cf-page:has(.menu-conta) {
+  box-sizing: border-box;
+  padding-bottom: calc(var(--cf-dock-h) + env(safe-area-inset-bottom));
+}
+
+@media (min-width: 1024px) {
+  .cf-page:has(.menu-conta) {
+    padding-bottom: 0;
+    padding-left: var(--cf-lateral);
+  }
+}
+
+// -----------------------------------------------------------------------------
+// Evento finalizado: dá pra entrar e ver tudo, mas não dá mais pra mandar nada.
+// O app-header marca a página com "evento-fim".
+//  .so-aberto → some   ·   .so-trava → fica, mas sem toque   ·   .so-fim → só aparece no fim
+// -----------------------------------------------------------------------------
+.evento-fim .so-aberto { display: none !important; }
+.evento-fim .so-trava { pointer-events: none !important; }
+.so-fim { display: none !important; }
+.evento-fim .so-fim { display: flex !important; }
+
+.aviso-so-ver {
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  margin: 8px auto 16px;
+  padding: 12px 16px;
+  max-width: calc(var(--cf-app-w) - 32px);
+  border: 1px dashed var(--cf-border);
+  border-radius: 14px;
+  color: var(--cf-muted);
+  font-size: 13.5px;
+  text-align: center;
+
+  ion-icon { flex-shrink: 0; font-size: 18px; }
+}
+
+// =====================================================================
+// Painel de notificações (padrão único: evento do público, artista e parceiro)
+// =====================================================================
+.nt-fundo {
+  position: fixed;
+  inset: 0;
+  z-index: 2600;
+  background: rgba(0, 0, 0, .45);
+  display: flex;
+  justify-content: flex-end;
+  align-items: flex-start;
+  padding: calc(64px + env(safe-area-inset-top)) 10px 10px;
+}
+
+.nt {
+  width: min(400px, 100%);
+  max-height: min(70vh, 560px);
+  display: flex;
+  flex-direction: column;
+  border: 1px solid var(--cf-border-strong);
+  border-radius: 20px;
+  background: var(--cf-surface);
+  color: var(--cf-text);
+  box-shadow: var(--cf-shadow-lg);
+  overflow: hidden;
+  transform-origin: top right;
+  animation: ntAbre .22s cubic-bezier(.2, .9, .25, 1.1) both;
+}
+
+@keyframes ntAbre { from { opacity: 0; transform: scale(.94) translateY(-6px); } }
+
+.nt-topo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 16px 14px 12px 20px;
+  border-bottom: 1px solid var(--cf-border);
+
+  b { font-size: 17px; font-weight: 800; }
+}
+
+.nt-x {
+  appearance: none;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border: 0;
+  border-radius: 50%;
+  background: var(--cf-surface-2);
+  color: var(--cf-muted);
+  font-size: 18px;
+  cursor: pointer;
+}
+
+.nt-lista {
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 12px calc(14px + env(safe-area-inset-bottom));
+}
+
+.nt-item {
+  appearance: none;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+  box-sizing: border-box;
+  gap: 14px;
+  padding: 12px 14px;
+  border: 0;
+  border-radius: 16px;
+  background: none;
+  color: var(--cf-text);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+
+  &:hover { background: var(--cf-surface-2); }
+  &.nova { background: color-mix(in srgb, var(--cf-primary) 9%, transparent); }
+}
+
+.nt-ic {
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  font-size: 20px;
+  color: #fff;
+
+  &.c-brand { background: var(--cf-grad); color: var(--cf-on-grad); }
+  &.c-quente { background: linear-gradient(135deg, #F43F5E, #FB923C); }
+  &.c-verde { background: linear-gradient(135deg, #16A34A, #4ADE80); }
+  &.c-roxo { background: linear-gradient(135deg, #7C3AED, #EC4899); }
+}
+
+.nt-txt {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 14px;
+  line-height: 1.35;
+
+  small { color: var(--cf-muted); font-size: 12px; }
+}
+
+.nt-ponto {
+  width: 9px;
+  height: 9px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--cf-primary);
+}
+
+.nt-vazio {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 30px 20px;
+  color: var(--cf-muted);
+  font-size: 13.5px;
+  text-align: center;
+
+  b { color: var(--cf-text); font-size: 15px; }
+}
+
+.nt-vazio-ic {
+  width: 60px;
+  height: 60px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 4px;
+  border-radius: 20px;
+  background: var(--cf-surface-2);
+  font-size: 28px;
+}
+

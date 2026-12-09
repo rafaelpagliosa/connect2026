@@ -16,12 +16,18 @@
     <!-- nada ainda -->
     <button *ngIf="!totalEventos" type="button" class="vazio" (click)="criar()">
       <span class="vazio-ic"><ion-icon name="analytics-outline"></ion-icon></span>
-      <b>{{ periodo === 'tudo' ? 'Seu dashboard começa no primeiro evento' : 'Nenhum evento nesse período' }}</b>
-      <small>{{ periodo === 'tudo' ? 'Crie um evento e acompanhe aqui o público, as interações e os fãs mais engajados.' : 'Escolha outro período ali em cima.' }}</small>
+      <ng-container *ngIf="!ehParceiro">
+        <b>{{ periodo === 'tudo' ? 'Seu dashboard começa no primeiro evento' : 'Nenhum evento nesse período' }}</b>
+        <small>{{ periodo === 'tudo' ? 'Crie um evento e acompanhe aqui o público, as interações e os fãs mais engajados.' : 'Escolha outro período ali em cima.' }}</small>
+      </ng-container>
+      <ng-container *ngIf="ehParceiro">
+        <b>{{ periodo === 'tudo' ? 'Seu dashboard começa no primeiro evento' : 'Nenhum evento nesse período' }}</b>
+        <small>{{ periodo === 'tudo' ? 'Quando um artista te colocar como parceiro de um evento, o público e as interações aparecem aqui. Enquanto isso, publique uma promoção.' : 'Escolha outro período ali em cima.' }}</small>
+      </ng-container>
     </button>
 
     <!-- números principais -->
-    <section class="kpis">
+    <section *ngIf="!ehParceiro" class="kpis">
       <article class="kpi destaque">
         <span class="k-ic"><ion-icon name="flash"></ion-icon></span>
         <small>Interações</small>
@@ -54,9 +60,55 @@
       </article>
     </section>
 
+    <!-- parceiro: os números do estabelecimento no CONNECT -->
+    <section *ngIf="ehParceiro" class="kpis parceiro">
+      <article class="kpi destaque">
+        <span class="k-ic"><ion-icon name="people"></ion-icon></span>
+        <small>Pessoas no seu estabelecimento</small>
+        <b>{{ pessoasUnicas | number }}</b>
+        <span class="k-sub">participaram de eventos CONNECT com você</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="calendar"></ion-icon></span>
+        <small>Eventos CONNECT</small>
+        <b>{{ totalEventos | number }}</b>
+        <span class="k-sub">{{ aoVivo ? aoVivo + ' ao vivo agora' : 'no período' }}</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="person-add"></ion-icon></span>
+        <small>Seguidores</small>
+        <b>{{ seguidores | number }}</b>
+        <span class="k-sub">seguem seu perfil</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="flash"></ion-icon></span>
+        <small>Interações</small>
+        <b>{{ interacoes | number }}</b>
+        <span class="k-sub">músicas, recados, fotos…</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="megaphone"></ion-icon></span>
+        <small>Pessoas alcançadas</small>
+        <b>{{ alcancados | number }}</b>
+        <span class="k-sub">viram ou curtiram o que você postou</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="heart"></ion-icon></span>
+        <small>Curtidas nas publicações</small>
+        <b>{{ curtidasPerfil | number }}</b>
+        <span class="k-sub">em {{ publicacoesPerfil }} {{ publicacoesPerfil === 1 ? 'publicação' : 'publicações' }}</span>
+      </article>
+      <article class="kpi">
+        <span class="k-ic"><ion-icon name="eye"></ion-icon></span>
+        <small>Views nos stories</small>
+        <b>{{ vistosStories | number }}</b>
+        <span class="k-sub">{{ storiesAtivos }} {{ storiesAtivos === 1 ? 'story no ar' : 'stories no ar' }}</span>
+      </article>
+    </section>
+
     <div class="grade" *ngIf="totalEventos">
       <!-- gráfico: interações por evento -->
-      <section class="card largo">
+      <section *ngIf="!ehParceiro" class="card largo">
         <header class="c-head">
           <h2>Interações por evento</h2>
           <small>últimos {{ grafico.length }} {{ grafico.length === 1 ? 'evento' : 'eventos' }}</small>
@@ -73,7 +125,7 @@
       </section>
 
       <!-- de onde vêm -->
-      <section class="card">
+      <section *ngIf="!ehParceiro" class="card">
         <header class="c-head"><h2>De onde vêm as interações</h2></header>
         <p *ngIf="!origens.length" class="c-vazio">Assim que a galera interagir, aparece aqui.</p>
         <ul class="barras">
@@ -86,7 +138,7 @@
       </section>
 
       <!-- fãs -->
-      <section class="card">
+      <section *ngIf="!ehParceiro" class="card">
         <header class="c-head"><h2>Fãs mais engajados</h2></header>
         <p *ngIf="!fas.length" class="c-vazio">Ninguém interagiu ainda.</p>
         <ol class="fas">
@@ -104,7 +156,7 @@
       </section>
 
       <!-- músicas -->
-      <section class="card" *ngIf="musicas.length">
+      <section class="card" *ngIf="musicas.length && !ehParceiro">
         <header class="c-head"><h2>Músicas mais pedidas</h2><small>pedidos + hypes</small></header>
         <ul class="barras">
           <li *ngFor="let m of musicas">
@@ -117,7 +169,7 @@
 
       <!-- tabela de eventos -->
       <section class="card largo">
-        <header class="c-head"><h2>Seus eventos</h2></header>
+        <header class="c-head"><h2>{{ ehParceiro ? 'Eventos em que você é parceiro' : 'Seus eventos' }}</h2></header>
         <div class="tabela" role="table" aria-label="Desempenho por evento">
           <div class="t-linha t-cab" role="row">
             <span role="columnheader">Evento</span>

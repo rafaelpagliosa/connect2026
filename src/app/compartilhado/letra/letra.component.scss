@@ -138,3 +138,6 @@
   color: var(--cf-muted);
   font-size: 11px;
 }
+
+// atalho pra cifra (Cifra Club, nova aba)
+.lt-cifra { display: inline-flex; align-items: center; gap: 4px; width: auto; padding: 0 10px; text-decoration: none; ion-icon { font-size: 15px; } }

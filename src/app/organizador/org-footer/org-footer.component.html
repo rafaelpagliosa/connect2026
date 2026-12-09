@@ -1,14 +1,14 @@
 <nav class="tabbar" aria-label="Navegação do organizador">
   <!-- (só no PC) logo no topo da barra lateral -->
   <app-logo class="tab-logo"></app-logo>
+  <button type="button" class="tab" [class.active]="ativo('/conta/dashboard')" (click)="ir('/conta/dashboard')" aria-label="Dashboard">
+    <ion-icon [name]="ativo('/conta/dashboard') ? 'stats-chart' : 'stats-chart-outline'"></ion-icon>
+    <span class="tab-rotulo">Dashboard</span>
+  </button>
+
   <button type="button" class="tab" [class.active]="ativo('/conta')" (click)="ir('/conta')" aria-label="Meus eventos">
     <ion-icon [name]="ativo('/conta') ? 'calendar' : 'calendar-outline'"></ion-icon>
     <span class="tab-rotulo">Meus eventos</span>
-  </button>
-
-  <button *ngIf="!ehParceiro" type="button" class="tab" [class.active]="ativo('/conta/dashboard')" (click)="ir('/conta/dashboard')" aria-label="Dashboard">
-    <ion-icon [name]="ativo('/conta/dashboard') ? 'stats-chart' : 'stats-chart-outline'"></ion-icon>
-    <span class="tab-rotulo">Dashboard</span>
   </button>
 
   <button type="button" class="tab" [class.active]="ativo(rotaMais)" (click)="ir(rotaMais)"

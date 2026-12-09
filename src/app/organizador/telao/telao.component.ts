@@ -7,6 +7,7 @@ import * as QRCode from 'qrcode';
 import { BackendService } from '../../core/backend.service';
 import {
   Conta, Enquete, Evento, FotoEvento, Mensagem, PerguntaRapida, Pedido, Presente, Recado, Sorteio, Tema, NOMES_TIPO,
+  ConfigTelao, configTelao,
 } from '../../core/modelos';
 
 interface ItemFeed {
@@ -73,6 +74,13 @@ export class TelaoComponent implements OnInit, OnDestroy {
 
   // show: lista dos mais pedidos
   proximas: Pedido[] = [];
+  /** Show: música tocando agora. */
+  tocando?: Pedido;
+
+  /** O que o artista escolheu mostrar (com os padrões). */
+  get cfg(): Required<ConfigTelao> {
+    return configTelao(this.evento);
+  }
 
   // palestra
   rapida?: PerguntaRapida;
@@ -151,8 +159,9 @@ export class TelaoComponent implements OnInit, OnDestroy {
     const fotos = this.backend.fotos(this.codigo);
     if (this.momento === 'artista') {
       // sem fotos, o ciclo recomeça (o vídeo volta a ter o momento dele)
-      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && !fotos.length) this.segundosNoMomento = 0;
-      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && fotos.length && !this.vencedor) {
+      const semAlbum = !fotos.length || !this.cfg.album;
+      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && semAlbum) this.segundosNoMomento = 0;
+      if (this.segundosNoMomento >= this.TEMPO_ARTISTA && !semAlbum && !this.vencedor) {
         // cada passada mostra um pedaço diferente do álbum
         if (this.inicioAlbum >= fotos.length) this.inicioAlbum = 0;
         this.albumFotos = fotos.slice(this.inicioAlbum, this.inicioAlbum + this.FOTOS_POR_VEZ);
@@ -318,11 +327,14 @@ export class TelaoComponent implements OnInit, OnDestroy {
     this.evento = this.backend.evento(c);
     if (!this.evento) return;
     this.dono = this.backend.conta(this.evento.donoId);
-    const v = this.dono?.videoTelao || '';
+    const cfg = this.cfg;
+    const v = cfg.fundo === 'video' ? this.dono?.videoTelao || '' : '';
     if (v !== this.videoComErro) this.video = v;
 
     const fotos = this.backend.fotos(c);
-    this.fundos = [...fotos.slice(0, 10).map(f => f.imagem), ...(this.evento.capa ? [this.evento.capa] : [])];
+    this.fundos = cfg.fundo === 'capa' && this.evento.capa
+      ? [this.evento.capa]
+      : [...fotos.slice(0, 10).map(f => f.imagem), ...(this.evento.capa ? [this.evento.capa] : [])];
     if (this.fundoAtual >= this.fundos.length) this.fundoAtual = 0;
 
     // ---------------------------------------------------- por modo
@@ -330,6 +342,7 @@ export class TelaoComponent implements OnInit, OnDestroy {
       const pedidos = this.backend.pedidos(c);
       this.proximas = pedidos.filter(p => p.status === 'fila')
         .sort((a, b) => b.hypes.length - a.hypes.length || a.criadoEm - b.criadoEm).slice(0, 8);
+      this.tocando = pedidos.find(p => p.status === 'tocando');
     }
     if (this.evento.tipo === 'palestra') {
       this.rapida = this.backend.perguntaRapidaAberta(c);
@@ -346,7 +359,7 @@ export class TelaoComponent implements OnInit, OnDestroy {
       this.backend.reacoesRecentes(c, 5).forEach(r => {
         if (this.vistos.has('r' + r.id)) return;
         this.vistos.add('r' + r.id);
-        if (this.ehNovo(r.criadoEm)) this.soltarGota(r.emoji, 40 + Math.random() * 30);
+        if (this.ehNovo(r.criadoEm) && cfg.reacoes) this.soltarGota(r.emoji, 40 + Math.random() * 30);
       });
     }
 
@@ -379,12 +392,12 @@ export class TelaoComponent implements OnInit, OnDestroy {
     this.backend.presentes(c).slice().reverse().forEach(p => {
       if (this.vistos.has('g' + p.id)) return;
       this.vistos.add('g' + p.id);
-      if (this.ehNovo(p.criadoEm)) this.filaPresentes.push(p);
+      if (this.ehNovo(p.criadoEm) && cfg.presentes) this.filaPresentes.push(p);
     });
     this.mostrarProximoPresente();
 
     // foto nova → aparece em destaque por alguns segundos
-    const fotoNova = fotos.find(f => !this.vistos.has('f' + f.id) && this.ehNovo(f.criadoEm));
+    const fotoNova = cfg.fotoNova ? fotos.find(f => !this.vistos.has('f' + f.id) && this.ehNovo(f.criadoEm)) : undefined;
     fotos.forEach(f => this.vistos.add('f' + f.id));
     if (fotoNova) {
       this.fotoNova = fotoNova;

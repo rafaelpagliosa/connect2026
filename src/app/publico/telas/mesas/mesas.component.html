@@ -18,7 +18,7 @@
         <span class="cf-post-name">{{ perfil.nome }}</span>
         <span class="cf-post-meta">{{ perfil.mesa ? 'Você tá na Mesa ' + perfil.mesa : 'Você tá sem mesa (na pista)' }}</span>
       </div>
-      <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm" (click)="trocarMesa()">Trocar</button>
+      <button type="button" class="cf-btn cf-btn--ghost cf-btn--sm so-aberto" (click)="trocarMesa()">Trocar</button>
     </section>
 
     <!-- Garçom (aparece quando o parceiro do evento liga o atendimento) -->
@@ -37,7 +37,7 @@
           <b>Precisa de algo?</b>
           <small>{{ perfil?.mesa ? 'O garçom vai até a Mesa ' + perfil?.mesa : 'Escolha sua mesa para chamar o garçom' }}</small>
         </span>
-        <button type="button" class="cf-btn cf-btn--sm" (click)="abrirGarcom()">
+        <button type="button" class="cf-btn cf-btn--sm so-aberto" (click)="abrirGarcom()">
           <ion-icon name="hand-left-outline"></ion-icon> {{ perfil?.mesa ? 'Chamar garçom' : 'Escolher mesa' }}
         </button>
       </ng-template>
@@ -111,7 +111,7 @@
       </li>
     </ul>
 
-    <button type="button" class="cf-btn cf-btn--block" (click)="mandarSalve(m)">
+    <button type="button" class="cf-btn cf-btn--block so-aberto" (click)="mandarSalve(m)">
       <ion-icon name="chatbubble-ellipses-outline"></ion-icon> Mandar salve pra mesa
     </button>
   </div>

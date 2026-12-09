@@ -66,7 +66,7 @@ export class NovaSenhaComponent {
       await this.backend.carregarContasEventos();
       const conta = this.backend.conta(this.supabase.contaId);
       if (conta) this.sessao.entrar(conta);
-      this.router.navigateByUrl('/conta', { replaceUrl: true });
+      this.router.navigateByUrl('/conta/dashboard', { replaceUrl: true });
     } catch (e: any) {
       this.erro = e.message;
     } finally {

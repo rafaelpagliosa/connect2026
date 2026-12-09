@@ -1,4 +1,4 @@
-import { Component, OnDestroy, HostListener } from '@angular/core';
+import { Component, OnInit, OnDestroy, HostListener } from '@angular/core';
 import { Router } from '@angular/router';
 
 import { ToastController } from '@ionic/angular';
@@ -29,7 +29,7 @@ interface Destaque {
     styleUrls: ['./home-site.component.scss'],
     standalone: false
 })
-export class HomeSiteComponent implements OnDestroy {
+export class HomeSiteComponent implements OnInit, OnDestroy {
 
   constructor(
     private router: Router,
@@ -57,8 +57,19 @@ export class HomeSiteComponent implements OnDestroy {
     return this.backend.perfilSalvoAtual;
   }
 
+  /** Nome no selo "Conectado" (o @, o nome ou o começo do e-mail). */
+  get nomePublico(): string {
+    const p = this.meuPerfil;
+    return p?.handle ? '@' + p.handle : (p?.nome || this.contaPublico.split('@')[0]);
+  }
+
   get iniciais(): string {
     return ((this.meuPerfil?.nome || this.contaPublico || '?').trim().charAt(0) || '?').toUpperCase();
+  }
+
+  /** Artista / palestrante / comediante / parceiro logado: vai direto pros seus eventos. */
+  ngOnInit(): void {
+    if (this.sessao.conta) this.router.navigateByUrl('/conta/dashboard', { replaceUrl: true });
   }
 
   /** Carrega o perfil salvo assim que a conta aparece (entrou agora ou já estava logado). */
@@ -186,7 +197,7 @@ export class HomeSiteComponent implements OnDestroy {
 
   irOrganizador(cadastro = false): void {
     this.fechar();
-    if (this.logado) this.router.navigateByUrl('/conta');
+    if (this.logado) this.router.navigateByUrl('/conta/dashboard');
     else this.router.navigate(['/conta/entrar'], cadastro ? { queryParams: { modo: 'cadastro' } } : {});
   }
 }
